@@ -539,204 +539,7 @@ body:has(#landing:not([hidden])) #akBrowserLogin{padding:10px;gap:6px}#akBrowser
 #akAuthorLink svg:last-child{opacity:.7}.eco #akAuthorLink,.low-gpu #akAuthorLink{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){#akAuthorLink{transition:none}}
 </style>
-<style id="ak-winter-theme-css">
-html.ak-teaching #akThemeDock,
-html.ak-teaching #akThemeStatus,
-html.ak-teaching #akSnow{visibility:hidden!important}
-#akTour.open ~ #akThemeDock,
-body:has(#akTour.open) #akThemeDock{opacity:.35; pointer-events:none}
 
-/* ============================================================
-   AKATSUKI — Winter Arc + Seven Deadly Sins Themes
-   Premium, subtle, non-destructive overlay on existing app.
-   ============================================================ */
-:root{
-  --tone:#e8c878;
-  --tone-soft:color-mix(in srgb,var(--tone) 28%,transparent);
-  --tone-glow:color-mix(in srgb,var(--tone) 42%,transparent);
-  --tone-ink:#fff6f2;
-  --winter-flake:rgba(255,255,255,.72);
-}
-
-/* Theme-aware atmosphere wash */
-#ak-atmosphere{
-  background:
-    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--tone) 18%, #280a14) 0%, #10070c 44%, #050306 78%) !important;
-  transition: background .7s cubic-bezier(.16,1,.3,1);
-}
-
-/* Snow layer */
-#akSnow{
-  position:fixed; inset:0; z-index:2; pointer-events:none;
-  overflow:hidden;
-}
-#akSnow canvas{display:block;width:100%;height:100%;opacity:.85}
-html.ak-teaching #akSnow{visibility:hidden}
-@media (prefers-reduced-motion:reduce){
-  #akSnow{display:none!important}
-}
-
-/* Theme dock — premium floating selector */
-#akThemeDock{
-  position:fixed;
-  left:50%;
-  bottom:calc(16px + env(safe-area-inset-bottom,0px));
-  transform:translateX(-50%);
-  z-index:9000;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:8px 10px 8px 14px;
-  border-radius:999px;
-  border:1px solid color-mix(in srgb,var(--tone) 40%,#ffffff22);
-  background:
-    radial-gradient(320px 80px at 20% 0%, color-mix(in srgb,var(--tone) 18%,transparent), transparent 70%),
-    linear-gradient(160deg,#1a1118f5,#0a0709f2);
-  box-shadow:
-    0 14px 40px rgba(0,0,0,.55),
-    0 0 28px color-mix(in srgb,var(--tone) 22%,transparent);
-  backdrop-filter:blur(12px) saturate(130%);
-  -webkit-backdrop-filter:blur(12px) saturate(130%);
-  max-width:min(96vw,520px);
-  transition:border-color .35s, box-shadow .35s, background .35s;
-}
-#akThemeDock .ak-theme-label{
-  font:700 9px/1 system-ui;
-  letter-spacing:.2em;
-  text-transform:uppercase;
-  color:color-mix(in srgb,var(--tone) 85%,#fff);
-  white-space:nowrap;
-  padding-right:4px;
-}
-#akThemeDock .ak-theme-row{
-  display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto;
-  scrollbar-width:none; -ms-overflow-style:none;
-  max-width:min(70vw,360px);
-}
-#akThemeDock .ak-theme-row::-webkit-scrollbar{display:none}
-.ak-theme-btn{
-  --c:var(--tone);
-  width:28px; height:28px; border-radius:50%;
-  border:1.5px solid color-mix(in srgb,var(--c) 55%,#fff3);
-  background:
-    radial-gradient(circle at 35% 30%, color-mix(in srgb,var(--c) 70%,#fff), var(--c) 55%, color-mix(in srgb,var(--c) 55%,#000));
-  box-shadow:0 0 0 0 transparent, inset 0 1px 0 #fff4;
-  cursor:pointer; flex:none;
-  transition:transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s, border-color .22s;
-  position:relative;
-}
-.ak-theme-btn:hover,.ak-theme-btn:focus-visible{
-  transform:translateY(-2px) scale(1.08);
-  box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent);
-  outline:none;
-}
-.ak-theme-btn[aria-pressed="true"]{
-  transform:scale(1.12);
-  border-color:#fff;
-  box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 80%,#000), 0 0 22px color-mix(in srgb,var(--c) 55%,transparent);
-}
-.ak-theme-btn .ak-theme-emoji{
-  position:absolute; inset:0; display:grid; place-items:center;
-  font-size:11px; line-height:1; pointer-events:none;
-  filter:drop-shadow(0 1px 1px #0008);
-}
-#akThemeReset{
-  border:0; background:transparent; color:#c9b3a8;
-  font:650 10px/1 system-ui; letter-spacing:.12em; text-transform:uppercase;
-  cursor:pointer; padding:6px 8px; border-radius:999px;
-  transition:color .2s, background .2s;
-}
-#akThemeReset:hover{color:#fff; background:#ffffff12}
-
-/* Hide theme dock on pure landing for cleaner first impression? keep visible */
-body:has(#landing:not([hidden])) #akThemeDock{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
-
-/* Theme propagation — buttons, cards, accents */
-.primary,
-#landing>#joinBtn,
-#landing>#shopBtn,
-#akNext,
-.mbti input:checked+span,
-#home #services .ak-catalog-card:hover,
-#order #submit,
-#join #applySubmit{
-  border-color: color-mix(in srgb, var(--tone) 55%, transparent) !important;
-}
-.primary,
-#order #submit,
-#join #applySubmit{
-  background: linear-gradient(135deg, color-mix(in srgb,var(--tone) 75%,#fff), color-mix(in srgb,var(--tone) 45%,#1a0a10)) !important;
-  color:#140c10 !important;
-  box-shadow: 0 0 24px color-mix(in srgb,var(--tone) 35%,transparent) !important;
-}
-#landing>#joinBtn,
-#landing>#shopBtn{
-  border-color: color-mix(in srgb,var(--tone) 60%, #ff526e) !important;
-  box-shadow:
-    0 0 10px color-mix(in srgb,var(--tone) 40%,transparent),
-    0 0 36px color-mix(in srgb,var(--tone) 22%,transparent),
-    inset 0 0 24px color-mix(in srgb,var(--tone) 18%,transparent) !important;
-}
-.emblem span,
-.emblem h1{
-  text-shadow:
-    0 0 6px #fff8,
-    0 0 18px color-mix(in srgb,var(--tone) 70%,transparent),
-    0 0 48px color-mix(in srgb,var(--tone) 45%,transparent) !important;
-}
-.mbti label span{
-  border-color: color-mix(in srgb, var(--accent, var(--tone)) 42%, #21191f) !important;
-}
-.mbti input:checked+span{
-  border-color: var(--accent, var(--tone)) !important;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent, var(--tone)) 40%, transparent) !important;
-}
-#home #services .ak-catalog-card{
-  border-color: color-mix(in srgb, var(--accent, var(--tone)) 26%, #30262e) !important;
-}
-#home #services .ak-catalog-card:hover{
-  border-color: var(--accent, var(--tone)) !important;
-  box-shadow: 0 12px 32px #0005, 0 0 28px color-mix(in srgb, var(--accent, var(--tone)) 28%, transparent) !important;
-}
-.ak-project-bag,
-#order>.panel,
-#join>.panel{
-  border-color: color-mix(in srgb, var(--tone) 28%, #ffffff18) !important;
-  box-shadow: 0 16px 40px #0004, 0 0 40px color-mix(in srgb, var(--tone) 12%, transparent) !important;
-}
-#notice:not(:empty){
-  border-color: color-mix(in srgb, var(--tone) 35%, #ffffff18) !important;
-}
-/* Active theme status chip */
-#akThemeStatus{
-  position:fixed;
-  top:calc(12px + env(safe-area-inset-top,0px));
-  left:50%;
-  transform:translateX(-50%) translateY(-8px);
-  z-index:9100;
-  padding:8px 14px;
-  border-radius:999px;
-  border:1px solid color-mix(in srgb,var(--tone) 40%,transparent);
-  background:linear-gradient(180deg,#22161df5,#0e0a0df2);
-  color:#fff3f6;
-  font:650 11px/1.3 system-ui;
-  letter-spacing:.06em;
-  box-shadow:0 12px 32px #0008;
-  opacity:0; pointer-events:none;
-  transition:opacity .28s, transform .28s;
-}
-#akThemeStatus.show{opacity:1; transform:translateX(-50%) translateY(0)}
-
-/* Subtle premium frost rim on main surfaces when themed */
-html.ak-themed body:not(:has(#landing:not([hidden]))){
-  background:
-    radial-gradient(ellipse at 18% 0%, color-mix(in srgb,var(--tone) 14%, transparent) 0, transparent 48%),
-    #0c0a0f !important;
-}
-
-/* Tiny emoji accents — restrained */
-.ak-emoji{font-style:normal; font-weight:400; margin:0 .15em; vertical-align:-.05em; opacity:.9}
-</style>
 
 
 
@@ -1113,7 +916,7 @@ html.eco #akTourPointer{ animation: none !important }
 </style>
 
 <style id="ak-premium-winter">
-:root{color-scheme:dark;--ak-ice:#b9dff5;--ak-blue:#76bce8;--ak-silver:#e7f3ff}
+:root{color-scheme:dark;--ink:#070b11;--paper:#e8f1f8;--red:#83c7ef;--line:#263b4d;--ak-ice:#b9dff5;--ak-blue:#76bce8;--ak-silver:#e7f3ff}
 html,body{background:#05080d!important;color:#eaf3fb}body{background:radial-gradient(ellipse at 50% -18%,#142a3b 0%,#080d15 48%,#040609 100%)!important}
 button{transition:transform .28s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s,background .3s}
 button:hover{border-color:#8ccdf3;box-shadow:0 0 0 1px #9bd8ff22,0 8px 28px #4ca9e522}
@@ -1141,7 +944,7 @@ header{border-color:#8bc7ed2b!important}
 .ak-settings-type strong{font:700 13px system-ui;letter-spacing:.08em}.ak-settings-type small{font:10px system-ui;color:#8eaabd}.ak-settings-type.is-selected{border-color:#9dd9ff;box-shadow:inset 0 0 20px #84c9f51a,0 0 20px #7bc6f322;background:linear-gradient(145deg,#1b3b52,#102131)}
 .ak-settings-note{min-height:18px;color:#9ec5df;font:11px/1.5 system-ui;margin:12px 0}.ak-settings-apply{width:100%;text-align:center;border:1px solid #e1f2ff;background:linear-gradient(110deg,#dff2ff,#86c8ef);color:#07121b;border-radius:13px;font:700 13px system-ui;padding:14px;box-shadow:0 8px 26px #7dc8f32b}
 .ak-settings-footer{display:flex;justify-content:space-between;gap:10px;padding-top:17px;color:#637f94;font:8px system-ui;letter-spacing:.13em}
-.ak-cinematic .emblem,.ak-cinematic .ak-author-link,.ak-cinematic #landing>#shopBtn{animation:akIceBreath 6s ease-in-out infinite}
+.ak-cinematic .emblem,.ak-cinematic .ak-author-link,.ak-cinematic #landing>#shopBtn{animation:akIceBreath 6s ease-in-out infinite}\n.ak-cinematic .scene img{animation:akSlowCinema 24s ease-in-out infinite alternate;transform-origin:center}\n.ak-cinematic .emblem h1{text-shadow:0 0 8px #dff4ff,0 0 24px #8ed2ff88,0 0 55px #6db7e855}\n@keyframes akSlowCinema{from{transform:scale(1)}to{transform:scale(1.055)}}
 .ak-cinematic #landing>#shopBtn{position:relative;overflow:hidden}.ak-cinematic #landing>#shopBtn:after{content:"";position:absolute;inset:-60% auto -60% -35%;width:24%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff9,transparent);animation:akLightSweep 5.8s ease-in-out infinite}
 .ak-cinematic .scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#c5eaff0a 48%,transparent 64%);animation:akSceneSheen 12s linear infinite}
 .ak-cinematic #akSettings[open]{animation:akSettingsIn .42s cubic-bezier(.16,1,.3,1) both}
