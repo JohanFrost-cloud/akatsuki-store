@@ -1226,7 +1226,7 @@ function akFly(source,j,target,done=()=>{}){const end=()=>{if(finished)return;fi
 function akChoose(j,card){if(sending||akAnimating||window.akGuide?.active())return;const source=card?.querySelector('.ak-service-art')?.getBoundingClientRect();if(akEditing!==null)akDrafts.set(akEditing,akFields());const item=akBag.get(j);const draft=akDrafts.get(j)||(item?[item.brief,item.budget,item.deadline]:['','','']);['brief','budget','deadline'].forEach((k,n)=>$(k).value=draft[n]);chosen=j;akEditing=j;$('selected').textContent=names[j][i];akRefreshOrder();page('order');try{tg?.HapticFeedback?.impactOccurred('light')}catch{}akPulse($('akOrderIntro'),'ak-arrive');akFly(source,j,$('akOrderVisual'))}
 function akAddToBag(e){e.preventDefault();if(sending||akAnimating||window.akGuide?.active())return;const f=$('form');if(!f.reportValidity())return;const [brief,budget,deadline]=akFields();if(brief.length<5||!budget||!deadline){$('brief').focus();return}const j=chosen,previous=akBag.get(j),same=previous&&previous.brief===brief&&previous.budget===budget&&previous.deadline===deadline;const id=same?previous.id:(crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2));const item={brief,budget,deadline,id};akDrafts.set(j,[brief,budget,deadline]);const source=$('akOrderVisual').getBoundingClientRect();akAnimating=true;page('home');$('akProjectBag').scrollIntoView({block:'nearest',behavior:'instant'});akFly(source,j,$('akBagBadge'),()=>{akBag.set(j,item);akAnimating=false;akRenderBag();akSyncCardState();akPulse($('akBagBadge'),'ak-badge-pulse');akPulse($('akProjectBag'),'ak-bag-bump');akPulse($('akBagTotal'),'ak-total-bump');try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}statusMessage(akL('added'))})}
 function render(){keys.forEach((k,j)=>$(k).textContent=words[j][i]);$('services').replaceChildren();names.forEach((n,j)=>{let b=document.createElement('button');b.type='button';b.className='service ak-catalog-card';b.style.setProperty('--card-i',j);b.dataset.service=String(j);b.innerHTML='<span class="ak-service-art">'+akArt(j)+'</span><strong>'+n[i]+'</strong><span class="ak-service-short">'+akServiceData[j].short[i]+'</span><span class="ak-card-state"></span><span class="ak-service-bottom"><span class="price">'+akPrice(j)+'</span><span aria-hidden="true">↗</span></span>';b.setAttribute('aria-label',n[i]+' · '+akPrice(j)+' · '+akOrderCopy.tap[i]);b.onclick=()=>akChoose(j,b);$('services').append(b)});$('selected').textContent=names[chosen][i];akRefreshOrder()}$('lang').onchange=e=>{i=['en','uz','ru'].indexOf(e.target.value);render()};$('back').onclick=()=>{$('home').hidden=false;$('order').hidden=true};function legacySend(data){if(!tg || typeof tg.sendData !== 'function' || (!tg.initData && (!tg.platform || tg.platform === 'unknown'))){$('notice').textContent='Preview mode — open from the bot’s storefront keyboard to submit.';return}try{tg.sendData(JSON.stringify({...data,lang:['en','uz','ru'][i]}))}catch(e){$('notice').textContent='Unable to send. Open using the bot keyboard.'}}$('form').onsubmit=akAddToBag;$('orders').onclick=()=>send({action:'orders'});$('support').onclick=()=>send({action:'support'});render();
-const copy={tagline:['Clear. Fast. Reliable.','Oddiy. Tez. Ishonchli.','Просто. Быстро. Надёжно.'],joinTitle:['Join the community','Kanalga qo‘shilish','Вступить в сообщество'],joinSub:['Chess, IELTS, neuroscience, anime, coding and genuine friendships.','Shaxmat, IELTS, neyrofan, anime, dasturlash va haqiqiy do‘stlik.','Шахматы, IELTS, нейронаука, аниме, программирование и дружба.'],shopTitle:['Order a service','Xizmat buyurtma qilish','Заказать услугу'],shopSub:['Choose a service and send your request.','Xizmatni tanlang va so‘rov yuboring.','Выберите услугу и отправьте запрос.'],applyTitle:['Membership form','Kanalga a’zo bo‘lish','Форма вступления'],mbtiLabel:['Choose your MBTI type','MBTI turini tanlang','Выберите свой тип MBTI'],reasonLabel:['Why do you want to join?','Nega qo‘shilmoqchisiz?','Почему хотите вступить?'],skillsLabel:['What can you do? Interests and experience','Nimalarga qiziqasiz? Nimalarni bilasiz?','Что вы умеете? Интересы и опыт'],privacy:['Your answers and Telegram profile data will be sent to the admin for review.','Javoblaringiz va Telegram profilingiz ma’lumotlari ko‘rib chiqish uchun adminga yuboriladi.','Ваши ответы и данные профиля Telegram будут отправлены администратору на проверку.'],applySubmit:['Send application','Ariza yuborish','Отправить заявку']};function localize(){Object.entries(copy).forEach(([k,v])=>$(k).textContent=v[i]);$('reason').placeholder=['I want to meet people and learn together…','Yangi do‘stlar orttirib, birga o‘rganmoqchiman…','Хочу познакомиться с людьми и учиться вместе…'][i];$('skills').placeholder=['Choose interests above or write your own…','Yuqoridan qiziqishlarni tanlang yoki o‘zingiz yozing…','Выберите интересы выше или напишите свои…'][i];$('memberLink').textContent=['Request join link','Kirish havolasini olish','Получить ссылку для вступления'][i];$('memberRefresh').textContent=['Refresh status','Holatni yangilash','Обновить статус'][i];$('akMemberLabel').textContent=['Application','Ariza','Заявка'][i];$('akOrdersLabel').textContent=['Orders','Buyurtmalar','Заказы'][i];$('akDeliveredLabel').textContent=['Delivered','Bajarilgan','Выполнено'][i];$('akProfileRefresh').textContent=['Refresh profile','Profilni yangilash','Обновить профиль'][i]}$('lang').addEventListener('change',localize);localize();
+const copy={tagline:['Clear. Fast. Reliable.','Oddiy. Tez. Ishonchli.','Просто. Быстро. Надёжно.'],joinTitle:['Join the community','Kanalga qo‘shilish','Вступить в сообщество'],joinSub:['Chess, IELTS, neuroscience, anime, coding and genuine friendships.','Shaxmat, IELTS, neyrofan, anime, dasturlash va haqiqiy do‘stlik.','Шахматы, IELTS, нейронаука, аниме, программирование и дружба.'],shopTitle:['Order a service','Xizmat buyurtma qilish','Заказать услугу'],shopSub:['Choose a service and send your request.','Xizmatni tanlang va so‘rov yuboring.','Выберите услугу и отправьте запрос.'],applyTitle:['Profile application','Profil arizasi','Анкета профиля'],mbtiLabel:['Choose your MBTI type','MBTI turini tanlang','Выберите свой тип MBTI'],reasonLabel:['What brings you here?','Nima sababdan ariza bermoqchisiz?','Что привело вас сюда?'],skillsLabel:['What can you do? Interests and experience','Nimalarga qiziqasiz? Nimalarni bilasiz?','Что вы умеете? Интересы и опыт'],privacy:['Your answers and Telegram profile data will be sent to the admin for review.','Javoblaringiz va Telegram profilingiz ma’lumotlari ko‘rib chiqish uchun adminga yuboriladi.','Ваши ответы и данные профиля Telegram будут отправлены администратору на проверку.'],applySubmit:['Send application','Ariza yuborish','Отправить заявку']};function localize(){Object.entries(copy).forEach(([k,v])=>$(k).textContent=v[i]);$('reason').placeholder=['I want to contribute and learn with the team…','Jamoa bilan o‘rganib, hissa qo‘shmoqchiman…','Хочу учиться и вносить вклад в команду…'][i];$('skills').placeholder=['Choose interests above or write your own…','Yuqoridan qiziqishlarni tanlang yoki o‘zingiz yozing…','Выберите интересы выше или напишите свои…'][i];$('memberLink').textContent=['Request join link','Kirish havolasini olish','Получить ссылку для вступления'][i];$('memberRefresh').textContent=['Refresh status','Holatni yangilash','Обновить статус'][i];$('akMemberLabel').textContent=['Application','Ariza','Заявка'][i];$('akOrdersLabel').textContent=['Orders','Buyurtmalar','Заказы'][i];$('akDeliveredLabel').textContent=['Delivered','Bajarilgan','Выполнено'][i];$('akProfileRefresh').textContent=['Refresh profile','Profilni yangilash','Обновить профиль'][i]}$('lang').addEventListener('change',localize);localize();
 for(const a of 'EI')for(const b of 'SN')for(const c of 'TF')for(const d of 'JP'){const t=a+b+c+d;const label=document.createElement('label');label.innerHTML=`<input type="radio" name="mbti" value="${t}" required><span>${t}</span>`;$('types').append(label)}
 function page(id){for(const k of ['landing','join','home','order'])$(k).hidden=k!==id;$('notice').textContent='';window.scrollTo(0,0);if(tg?.BackButton){id==='landing'?tg.BackButton.hide():tg.BackButton.show()}}$('joinBtn').onclick=()=>page('join');$('shopBtn').onclick=()=>page('home');$('joinBack').onclick=$('shopBack').onclick=()=>page('landing');$('back').onclick=()=>page('home');$('joinForm').onsubmit=e=>{e.preventDefault();send({action:'join',mbti:new FormData(e.target).get('mbti'),reason:$('reason').value.trim(),skills:$('skills').value.trim()})};
 
@@ -1540,9 +1540,9 @@ const steps=[
    "Добро пожаловать в AKATSUKI"
   ],
   [
-   "Two paths: Order a service, or Join the community. Language defaults to English.",
-   "Ikki yo‘l: xizmat buyurtma yoki hamjamiyat. Til — inglizcha.",
-   "Два пути: заказ услуги или сообщество. Язык — английский."
+   "Order a service. Language defaults to English.",
+   "Xizmat buyurtma qiling. Til — inglizcha.",
+   "Закажите услугу. Язык — английский."
   ]
  ],
  [
@@ -1650,81 +1650,6 @@ const steps=[
    "В корзину → проверка → отправка. Цена в Telegram. Практика ничего не шлёт."
   ]
  ],
- [
-  "landing",
-  "joinBtn",
-  "tap",
-  [
-   "2. Join the channel",
-   "2. Kanalga qo‘shilish",
-   "2. Вступить в канал"
-  ],
-  [
-   "Community hub — chess, fitness, IELTS, coding, anime & more. No purchase needed.",
-   "Hamjamiyat — shaxmat, sport, IELTS, kod, anime va boshqalar. Xarid shart emas.",
-   "Сообщество — шахматы, спорт, IELTS, код, аниме и др. Покупка не нужна."
-  ]
- ],
- [
-  "join",
-  "types",
-  "choice",
-  [
-   "Choose your MBTI type",
-   "MBTI turini tanlang",
-   "Выберите тип MBTI"
-  ],
-  [
-   "Your MBTI type (e.g. INTP). Unknown? Pick any for practice.",
-   "MBTI turi (masalan INTP). Bilmasangiz — mashq uchun istalganini tanlang.",
-   "Ваш тип MBTI (напр. INTP). Не знаете — выберите любой для практики."
-  ]
- ],
- [
-  "join",
-  "reason",
-  "field",
-  [
-   "Why do you want to join?",
-   "Nega kanalga qo‘shilmoqchisiz?",
-   "Почему хотите вступить?"
-  ],
-  [
-   "Why join? One short honest line is enough.",
-   "Nega a’zo? Qisqa, ochiq javob yetarli.",
-   "Почему вступаете? Достаточно одной короткой фразы."
-  ]
- ],
- [
-  "join",
-  "skills",
-  "field",
-  [
-   "Tell us about yourself",
-   "O‘zingiz haqingizda yozing",
-   "Расскажите о себе"
-  ],
-  [
-   "Interests or skills. Optional — tap cards or type.",
-   "Qiziqish yoki ko‘nikma. Ixtiyoriy — kartalar yoki yozuv.",
-   "Интересы или навыки. По желанию — карточки или текст."
-  ]
- ],
- [
-  "join",
-  "applySubmit",
-  "tap",
-  [
-   "Send your application",
-   "Arizani yuboring",
-   "Отправьте заявку"
-  ],
-  [
-   "Submit application. Admin reviews; approval is not automatic.",
-   "Arizani yuboring. Admin ko‘radi; avto-tasdiq yo‘q.",
-   "Отправьте заявку. Админ проверит; авто-одобрения нет."
-  ]
- ]
 ];
 function syncLang(){root.lang=sel.value;el('akLangName').textContent=L(['English','O‘zbekcha','Русский']);el('akLangTitle').textContent=L(['Choose your language','Tilni tanlang','Выберите язык']);el('akHelpBtn').title=L(['Tutorial','Yo‘riqnoma','Обучение']);el('akHelpBtn').setAttribute('aria-label',el('akHelpBtn').title);panel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.akLang===sel.value)));['joinBack','shopBack','back'].forEach(k=>el(k).textContent=L(['← Back','← Orqaga','← Назад']));el('brief').placeholder=L(['Example: a bot that answers customers','Masalan: mijozlarga javob beradigan bot','Например: бот для ответов клиентам']);el('budget').placeholder=L(['Example: $30','Masalan: 400 000 so‘m','Например: $30']);el('deadline').placeholder=L(['Example: one week','Masalan: bir hafta','Например: одна неделя']);}
 function setLang(v){if(!langs.includes(v))v='en';sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));save('ak-language',v);syncLang()}
