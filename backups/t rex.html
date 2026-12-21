@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>T-Rex Runner</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0b0b12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: monospace;
+  }
+  canvas { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="game" width="800" height="220"></canvas>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const GROUND_Y = H - 34;
+
+// ---------- Audio ----------
+let AC = null;
+function ensureAudio() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(freq, dur, type = 'square', vol = 0.12, slideTo = null) {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const osc = AC.createOscillator();
+  const g = AC.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(AC.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+function noiseBurst(dur, vol = 0.12, filterFreq = 1200) {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const len = Math.floor(AC.sampleRate * dur);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+  const src = AC.createBufferSource();
+  src.buffer = buf;
+  const g = AC.createGain();
+  const bp = AC.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = filterFreq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp).connect(g).connect(AC.destination);
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+const SFX = {
+  jump()   { tone(520, 0.10, 'square', 0.10, 900); },
+  land()   { noiseBurst(0.06, 0.06, 400); },
+  duck()   { tone(220, 0.06, 'square', 0.06, 160); },
+  point()  { tone(880, 0.08, 'square', 0.08); setTimeout(() => tone(1320, 0.10, 'square', 0.08), 70); },
+  shoot()  { noiseBurst(0.14, 0.20, 900); tone(160, 0.10, 'sawtooth', 0.10, 60); },
+  shellHit(){ noiseBurst(0.22, 0.18, 260); tone(90, 0.18, 'square', 0.14, 40); },
+  die() {
+    tone(420, 0.12, 'square', 0.14, 200);
+    setTimeout(() => tone(300, 0.14, 'square', 0.14, 120), 120);
+    setTimeout(() => tone(180, 0.30, 'square', 0.14, 60), 260);
+    noiseBurst(0.4, 0.10, 200);
+  },
+  night()  { tone(660, 0.20, 'sine', 0.06); setTimeout(() => tone(880, 0.25, 'sine', 0.05), 120); },
+  day()    { tone(880, 0.18, 'sine', 0.06); setTimeout(() => tone(1100, 0.22, 'sine', 0.05), 110); },
+  start()  { tone(600, 0.08, 'square', 0.09); setTimeout(() => tone(900, 0.10, 'square', 0.09), 80); }
+};
+
+// ---------- State ----------
+let state = 'ready';
+let speed = 6;
+let meters = 0;
+let highMeters = 0;
+let frame = 0;
+let spawnTimer = 40;
+let night = 0;
+let nightTarget = 0;
+let nextNightToggle = 600;
+let shootCooldown = 0;
+let lastMeterMilestone = 0;
+
+// ---------- Dino ----------
+const dino = {
+  x: 60, y: GROUND_Y, vy: 0,
+  onGround: true, ducking: false,
+  legFrame: 0, legTimer: 0,
+  blinkTimer: 0, blink: false,
+  dead: false,
+  deathTimer: 0,
+  deathVx: 0, deathVy: 0,
+  deathRot: 0
+};
+const GRAVITY = 0.72;
+const JUMP_V = -13.2;
+
+// ---------- Entities ----------
+let obstacles = [];
+let humans = [];
+let particles = [];
+let bloodParticles = [];
+
+const CACTUS_DEFS = [
+  { w: 17, h: 36, count: 1 },
+  { w: 17, h: 36, count: 2 },
+  { w: 17, h: 36, count: 3 },
+  { w: 26, h: 52, count: 1 },
+  { w: 26, h: 52, count: 2 }
+];
+
+// ---------- Input ----------
+const keys = {};
+addEventListener('keydown', e => {
+  if (['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  ensureAudio();
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    if (state === 'ready') { SFX.start(); start(); }
+    else if (state === 'running') jump();
+    else if (state === 'over' && dino.deathTimer > 40) { SFX.start(); start(); }
+  }
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+canvas.addEventListener('pointerdown', () => {
+  ensureAudio();
+  if (state === 'ready') { SFX.start(); start(); }
+  else if (state === 'over' && dino.deathTimer > 40) { SFX.start(); start(); }
+  else if (state === 'running') jump();
+});
+
+function start() {
+  state = 'running';
+  speed = 6;
+  meters = 0;
+  frame = 0;
+  spawnTimer = 40;
+  obstacles = [];
+  humans = [];
+  particles = [];
+  bloodParticles = [];
+  dino.x = 60;
+  dino.y = GROUND_Y;
+  dino.vy = 0;
+  dino.onGround = true;
+  dino.ducking = false;
+  dino.dead = false;
+  dino.deathTimer = 0;
+  dino.deathVx = 0;
+  dino.deathVy = 0;
+  dino.deathRot = 0;
+  night = 0; nightTarget = 0;
+  nextNightToggle = 600;
+  shootCooldown = 0;
+  lastMeterMilestone = 0;
+}
+
+function jump() {
+  if (dino.onGround) {
+    dino.vy = JUMP_V;
+    dino.onGround = false;
+    dino.ducking = false;
+    SFX.jump();
+    for (let i = 0; i < 6; i++) spawnDust(dino.x + 14, GROUND_Y, -1);
+  }
+}
+
+function gameOver(hitType) {
+  if (state !== 'running') return;
+  state = 'over';
+  dino.dead = true;
+  dino.deathTimer = 0;
+  dino.deathVy = -6;
+  dino.deathVx = hitType === 'shell' ? 2 : -1.2;
+  dino.deathRot = 0;
+  highMeters = Math.max(highMeters, Math.floor(meters));
+  if (hitType === 'shell') {
+    SFX.shellHit();
+    spawnBlood(dino.x + 22, dino.y - 26, 26);
+  }
+  SFX.die();
+  for (let i = 0; i < 14; i++) spawnDust(dino.x + 20, GROUND_Y - 10, 0, true);
+}
+
+function spawnDust(x, y, dir, big) {
+  particles.push({
+    x, y,
+    vx: (dir * 0.5) + (Math.random() - 0.5) * 1.6,
+    vy: -Math.random() * 1.4 - 0.2,
+    life: big ? 30 : 18,
+    maxLife: big ? 30 : 18,
+    size: big ? 3 + Math.random() * 3 : 2 + Math.random() * 2
+  });
+}
+function spawnBlood(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1.5 + Math.random() * 4;
+    bloodParticles.push({
+      x, y,
+      vx: Math.cos(ang) * spd + 1.5,
+      vy: Math.sin(ang) * spd - 2,
+      life: 40 + Math.random() * 20,
+      maxLife: 60,
+      size: 2 + Math.random() * 3
+    });
+  }
+}
+
+// ---------- Update ----------
+function update() {
+  frame++;
+
+  if (state === 'running' && frame >= nextNightToggle) {
+    nightTarget = nightTarget ? 0 : 1;
+    nextNightToggle += 600;
+    if (nightTarget === 1) SFX.night(); else SFX.day();
+  }
+  night += (nightTarget - night) * 0.03;
+
+  if (state === 'running' && dino.onGround && frame % 6 === 0) {
+    spawnDust(dino.x + 8, GROUND_Y, -1);
+  }
+
+  for (const p of particles) {
+    p.x += p.vx - (state === 'running' ? speed * 0.15 : 0);
+    p.y += p.vy;
+    p.vy += 0.08;
+    p.life--;
+  }
+  particles = particles.filter(p => p.life > 0);
+
+  for (const b of bloodParticles) {
+    b.x += b.vx - (state === 'running' ? speed * 0.15 : 0);
+    b.y += b.vy;
+    b.vy += 0.22;
+    b.vx *= 0.99;
+    b.life--;
+  }
+  bloodParticles = bloodParticles.filter(b => b.life > 0);
+
+  if (state === 'over' && dino.dead) {
+    dino.deathTimer++;
+    dino.deathVy += GRAVITY;
+    dino.y += dino.deathVy;
+    dino.x += dino.deathVx;
+    dino.deathRot += 0.12;
+    if (dino.y >= GROUND_Y) {
+      dino.y = GROUND_Y;
+      dino.deathVy = 0;
+      dino.deathVx *= 0.7;
+      if (Math.abs(dino.deathVx) < 0.1) dino.deathVx = 0;
+    }
+    return;
+  }
+
+  if (state !== 'running') return;
+
+  speed = 6 + Math.min(6.5, meters / 120);
+
+  meters += 12.5 / 60;
+
+  if (Math.floor(meters / 100) > lastMeterMilestone) {
+    lastMeterMilestone = Math.floor(meters / 100);
+    SFX.point();
+  }
+
+  const wantDuck = (keys['ArrowDown'] || keys['KeyS']) && dino.onGround;
+  if (wantDuck && !dino.ducking) SFX.duck();
+  dino.ducking = wantDuck;
+
+  if (!dino.onGround) {
+    dino.vy += GRAVITY;
+    dino.y += dino.vy;
+    if (dino.y >= GROUND_Y) {
+      dino.y = GROUND_Y;
+      dino.vy = 0;
+      dino.onGround = true;
+      SFX.land();
+      for (let i = 0; i < 4; i++) spawnDust(dino.x + 18, GROUND_Y, -1);
+    }
+  }
+
+  dino.legTimer++;
+  const legInterval = dino.onGround ? Math.max(4, 7 - speed * 0.3) : 10;
+  if (dino.legTimer > legInterval) {
+    dino.legTimer = 0;
+    dino.legFrame = (dino.legFrame + 1) % 2;
+  }
+  dino.blinkTimer++;
+  if (dino.blinkTimer > 120 + Math.random() * 180) {
+    dino.blinkTimer = 0;
+    dino.blink = true;
+    setTimeout(() => { dino.blink = false; }, 90);
+  }
+
+  spawnTimer--;
+  if (spawnTimer <= 0) {
+    spawnObstacle();
+    const minGap = Math.max(48, 105 - speed * 4.5);
+    const maxGap = Math.max(85, 175 - speed * 6);
+    spawnTimer = minGap + Math.random() * (maxGap - minGap);
+  }
+
+  if (meters > 150 && shootCooldown <= 0 && Math.random() < 0.006) {
+    spawnHuman();
+    shootCooldown = 120 + Math.random() * 150; // slightly longer cooldown now
+  }
+  shootCooldown--;
+
+  for (const o of obstacles) {
+    o.x -= speed;
+    if (o.type === 'shell') {
+      o.x += o.vx;
+    } else if (o.type === 'bird') {
+      o.wingTimer++;
+      if (o.wingTimer > 6) { o.wingTimer = 0; o.wingFrame = (o.wingFrame + 1) % 2; }
+      o.bob = Math.sin((frame + o.seed) * 0.08) * 2;
+    }
+  }
+  obstacles = obstacles.filter(o => o.x + o.w > -40);
+
+  // Humans — WALK → AIM → SHOOT → WALK (never shoots again)
+  for (const h of humans) {
+    h.x -= speed;
+    h.timer++;
+    if (h.phase === 'walk' && !h.hasShot && h.timer > 20) {
+      h.phase = 'aim'; h.timer = 0;
+    } else if (h.phase === 'aim' && h.timer > 18) {
+      h.phase = 'shoot'; h.timer = 0;
+      h.hasShot = true;
+      obstacles.push({
+        type: 'shell',
+        x: h.x - 10,
+        y: GROUND_Y - 22,
+        w: 16, h: 10,
+        vx: -12
+      });
+      SFX.shoot();
+    } else if (h.phase === 'shoot' && h.timer > 14) {
+      // Done shooting — walk away, never shoot again
+      h.phase = 'walk'; h.timer = 0;
+    }
+  }
+  humans = humans.filter(h => h.x + h.w > -30);
+
+  const db = dinoBox();
+  for (const o of obstacles) {
+    const ob = obstacleBox(o);
+    if (overlap(db, ob)) {
+      gameOver(o.type);
+      break;
+    }
+  }
+}
+
+function dinoBox() {
+  if (dino.ducking) return { x: dino.x + 2, y: dino.y - 24, w: 52, h: 24 };
+  return { x: dino.x + 8, y: dino.y - 44, w: 32, h: 44 };
+}
+function obstacleBox(o) {
+  if (o.type === 'cactus') return { x: o.x + 3, y: o.y + 2, w: o.w - 6, h: o.h - 2 };
+  if (o.type === 'bird')   return { x: o.x + 6, y: o.y + 8 + (o.bob || 0), w: 40, h: 20 };
+  return { x: o.x + 1, y: o.y + 1, w: o.w - 2, h: o.h - 2 };
+}
+function overlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function spawnObstacle() {
+  const isBird = meters > 320 && Math.random() < 0.28;
+  if (isBird) {
+    const heights = [GROUND_Y - 78, GROUND_Y - 42];
+    obstacles.push({
+      type: 'bird',
+      x: W + 20,
+      y: heights[Math.floor(Math.random() * heights.length)],
+      w: 50, h: 30,
+      wingFrame: 0, wingTimer: 0,
+      seed: Math.random() * 1000, bob: 0
+    });
+  } else {
+    const d = CACTUS_DEFS[Math.floor(Math.random() * CACTUS_DEFS.length)];
+    obstacles.push({
+      type: 'cactus',
+      x: W + 10,
+      y: GROUND_Y - d.h,
+      w: d.w * d.count,
+      h: d.h,
+      count: d.count,
+      unitW: d.w
+    });
+  }
+}
+function spawnHuman() {
+  humans.push({
+    x: W + 20,
+    y: GROUND_Y,
+    w: 28, h: 46,
+    phase: 'walk',
+    hasShot: false,
+    timer: 0,
+    legFrame: 0, legTimer: 0
+  });
+}
+
+// ---------- Drawing ----------
+function mix(a, b, t) { return Math.round(a + (b - a) * t); }
+function bg()  { return `rgb(${mix(247,22,night)},${mix(247,22,night)},${mix(247,38,night)})`; }
+function fg()  { return `rgb(${mix(83,235,night)},${mix(83,235,night)},${mix(83,245,night)})`; }
+function dim() { return `rgb(${mix(153,130,night)},${mix(153,130,night)},${mix(153,145,night)})`; }
+
+function draw() {
+  ctx.fillStyle = bg();
+  ctx.fillRect(0, 0, W, H);
+
+  if (night > 0.15) {
+    ctx.fillStyle = '#ebebf5';
+    for (let i = 0; i < 44; i++) {
+      const sx = (i * 197) % W;
+      const sy = (i * 73) % 100 + 10;
+      const tw = (Math.sin(frame * 0.05 + i) + 1) / 2;
+      ctx.globalAlpha = night * (0.4 + 0.6 * tw);
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (night > 0.1) {
+    ctx.globalAlpha = night;
+    ctx.fillStyle = '#e8e8f0';
+    ctx.beginPath(); ctx.arc(W - 120, 55, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = bg();
+    ctx.beginPath(); ctx.arc(W - 113, 50, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  drawGround();
+  drawParticles();
+  drawHumans();
+  drawObstacles();
+  drawBloodParticles();
+  drawDino();
+  drawScore();
+
+  if (state === 'ready') drawReady();
+  if (state === 'over') drawGameOver();
+}
+
+function drawGround() {
+  ctx.strokeStyle = fg();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y + 2);
+  ctx.lineTo(W, GROUND_Y + 2);
+  ctx.stroke();
+
+  ctx.fillStyle = fg();
+  const offset = (frame * speed) % 120;
+  for (let x = -offset; x < W + 120; x += 120) {
+    ctx.fillRect(x + 8, GROUND_Y + 10, 5, 2);
+    ctx.fillRect(x + 40, GROUND_Y + 16, 8, 2);
+    ctx.fillRect(x + 75, GROUND_Y + 8, 3, 2);
+    ctx.fillRect(x + 100, GROUND_Y + 20, 6, 2);
+  }
+}
+function drawParticles() {
+  for (const p of particles) {
+    const a = p.life / p.maxLife;
+    ctx.fillStyle = `rgba(${mix(83,235,night)},${mix(83,235,night)},${mix(83,245,night)},${a * 0.7})`;
+    ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+  }
+}
+function drawBloodParticles() {
+  for (const b of bloodParticles) {
+    const a = b.life / b.maxLife;
+    ctx.fillStyle = `rgba(${200 + Math.floor(40 * (1-a))},${20},${30},${a})`;
+    ctx.fillRect(Math.floor(b.x), Math.floor(b.y), b.size, b.size);
+    if (b.size > 3) {
+      ctx.fillStyle = `rgba(120,0,0,${a})`;
+      ctx.fillRect(Math.floor(b.x) + 1, Math.floor(b.y) + 1, b.size - 2, b.size - 2);
+    }
+  }
+}
+
+function drawDino() {
+  if (dino.dead) {
+    ctx.save();
+    ctx.translate(dino.x + 20, dino.y - 20);
+    ctx.rotate(dino.deathRot);
+    ctx.translate(-(dino.x + 20), -(dino.y - 20));
+    ctx.fillStyle = fg();
+    drawDinoStand(Math.floor(dino.x), Math.floor(dino.y));
+    if (dino.deathTimer > 70) {
+      ctx.globalAlpha = Math.max(0, 1 - (dino.deathTimer - 70) / 40);
+      ctx.fillStyle = bg();
+      ctx.fillRect(dino.x - 20, dino.y - 80, 100, 90);
+    }
+    ctx.restore();
+    return;
+  }
+  const x = Math.floor(dino.x), y = Math.floor(dino.y);
+  ctx.fillStyle = fg();
+  if (dino.ducking && dino.onGround) drawDinoDuck(x, y);
+  else drawDinoStand(x, y);
+}
+function drawDinoStand(x, y) {
+  const c = ctx;
+  c.fillRect(x + 28, y - 46, 16, 14);
+  c.fillRect(x + 40, y - 40, 8, 6);
+  c.fillRect(x + 40, y - 34, 6, 4);
+  c.fillStyle = bg();
+  if (!dino.blink && !dino.dead) {
+    c.fillRect(x + 38, y - 42, 4, 4);
+    c.fillStyle = fg(); c.fillRect(x + 39, y - 41, 2, 2);
+  } else if (dino.dead) {
+    c.fillRect(x + 38, y - 42, 1, 4); c.fillRect(x + 41, y - 42, 1, 4);
+    c.fillRect(x + 38, y - 39, 4, 1);
+    c.fillStyle = fg();
+  } else {
+    c.fillRect(x + 38, y - 40, 4, 1);
+    c.fillStyle = fg();
+  }
+  c.fillStyle = fg();
+  c.fillRect(x + 22, y - 40, 10, 12);
+  c.fillRect(x + 26, y - 34, 8, 6);
+  c.fillRect(x + 12, y - 34, 22, 18);
+  c.fillRect(x + 10, y - 26, 4, 10);
+  c.fillRect(x - 2, y - 30, 14, 8);
+  c.fillRect(x - 6, y - 32, 6, 6);
+  if (state === 'running' && dino.onGround && !dino.dead) {
+    const wag = dino.legFrame === 0 ? 0 : -2;
+    c.fillRect(x - 8, y - 32 + wag, 4, 4);
+  }
+  c.fillRect(x + 30, y - 22, 8, 3);
+  c.fillRect(x + 34, y - 19, 3, 4);
+  if (dino.onGround && state === 'running' && !dino.dead) {
+    if (dino.legFrame === 0) {
+      c.fillRect(x + 14, y - 16, 8, 12); c.fillRect(x + 12, y - 4, 12, 4);
+      c.fillRect(x + 26, y - 16, 8, 8);  c.fillRect(x + 28, y - 8, 10, 4);
+      c.fillRect(x + 28, y - 4, 4, 4);
+    } else {
+      c.fillRect(x + 14, y - 16, 8, 8);  c.fillRect(x + 12, y - 8, 10, 4);
+      c.fillRect(x + 14, y - 4, 4, 4);
+      c.fillRect(x + 26, y - 16, 8, 12); c.fillRect(x + 26, y - 4, 12, 4);
+    }
+  } else if (!dino.onGround || dino.dead) {
+    c.fillRect(x + 14, y - 14, 8, 8); c.fillRect(x + 14, y - 6, 6, 4);
+    c.fillRect(x + 26, y - 14, 8, 8); c.fillRect(x + 28, y - 6, 6, 4);
+  } else {
+    c.fillRect(x + 14, y - 14, 8, 14); c.fillRect(x + 26, y - 14, 8, 14);
+    c.fillRect(x + 12, y - 4, 12, 4);  c.fillRect(x + 26, y - 4, 12, 4);
+  }
+}
+function drawDinoDuck(x, y) {
+  const c = ctx;
+  c.fillRect(x + 2, y - 20, 40, 14);
+  c.fillRect(x + 40, y - 26, 16, 12);
+  c.fillRect(x + 52, y - 20, 6, 5);
+  c.fillStyle = bg(); c.fillRect(x + 48, y - 22, 4, 4);
+  c.fillStyle = fg(); c.fillRect(x + 49, y - 21, 2, 2);
+  c.fillRect(x - 4, y - 18, 8, 6);
+  if (state === 'running') {
+    if (dino.legFrame === 0) {
+      c.fillRect(x + 8, y - 8, 8, 8);
+      c.fillRect(x + 24, y - 8, 8, 8);
+      c.fillRect(x + 38, y - 8, 8, 8);
+    } else {
+      c.fillRect(x + 12, y - 6, 8, 6);
+      c.fillRect(x + 28, y - 8, 8, 8);
+      c.fillRect(x + 42, y - 6, 8, 6);
+    }
+  }
+}
+
+function drawObstacles() {
+  for (const o of obstacles) {
+    if (o.type === 'cactus') drawCactus(o);
+    else if (o.type === 'bird') drawBird(o);
+    else if (o.type === 'shell') drawShell(o);
+  }
+}
+function drawCactus(o) {
+  ctx.fillStyle = fg();
+  for (let i = 0; i < o.count; i++) {
+    const cx = o.x + i * o.unitW;
+    const w = o.unitW, h = o.h;
+    ctx.fillRect(cx + 5, o.y, w - 10, h);
+    ctx.fillRect(cx + 3, o.y + 4, w - 6, 4);
+    ctx.fillRect(cx - 2, o.y + h * 0.35, 8, 4);
+    ctx.fillRect(cx - 2, o.y + h * 0.35, 4, h * 0.35);
+    ctx.fillRect(cx, o.y + h * 0.7, 4, 4);
+    ctx.fillRect(cx + w - 6, o.y + h * 0.25, 8, 4);
+    ctx.fillRect(cx + w - 2, o.y + h * 0.25, 4, h * 0.4);
+    ctx.fillRect(cx + w / 2 - 1, o.y - 2, 2, 4);
+    ctx.fillRect(cx + 2, o.y + h * 0.5, 2, 4);
+    ctx.fillRect(cx + w - 4, o.y + h * 0.6, 2, 4);
+  }
+}
+function drawBird(o) {
+  ctx.fillStyle = fg();
+  const bx = Math.floor(o.x), by = Math.floor(o.y + (o.bob || 0));
+  ctx.fillRect(bx + 10, by + 12, 28, 8);
+  ctx.fillRect(bx + 34, by + 8, 10, 10);
+  ctx.fillRect(bx + 44, by + 12, 8, 3);
+  ctx.fillRect(bx + 44, by + 15, 6, 2);
+  ctx.fillStyle = bg(); ctx.fillRect(bx + 38, by + 10, 3, 3);
+  ctx.fillStyle = fg(); ctx.fillRect(bx + 39, by + 11, 1, 1);
+  ctx.fillRect(bx, by + 14, 12, 4);
+  if (o.wingFrame === 0) {
+    ctx.fillRect(bx + 12, by, 20, 10);
+    ctx.fillRect(bx + 16, by - 2, 12, 4);
+  } else {
+    ctx.fillRect(bx + 12, by + 20, 20, 8);
+    ctx.fillRect(bx + 16, by + 26, 12, 4);
+  }
+}
+function drawShell(o) {
+  const x = Math.floor(o.x), y = Math.floor(o.y);
+  for (let i = 1; i <= 4; i++) {
+    const a = 0.55 - i * 0.12;
+    ctx.fillStyle = `rgba(255,180,60,${a})`;
+    ctx.fillRect(x + 14 + i * 6, y + 3, 6, 4);
+    ctx.fillStyle = `rgba(255,120,20,${a * 0.6})`;
+    ctx.fillRect(x + 14 + i * 6, y + 5, 6, 2);
+  }
+  ctx.fillStyle = 'rgba(255,220,120,0.35)';
+  ctx.fillRect(x - 3, y - 3, 22, 16);
+  ctx.fillStyle = '#ffe14d';
+  ctx.fillRect(x + 1, y + 1, 14, 8);
+  ctx.fillStyle = '#fff6a8';
+  ctx.fillRect(x + 2, y + 1, 5, 3);
+  ctx.fillStyle = '#ff7a1a';
+  ctx.fillRect(x + 5, y + 4, 8, 4);
+  ctx.fillStyle = '#a8420a';
+  ctx.fillRect(x + 1, y + 8, 14, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 3, y + 2, 2, 2);
+}
+
+function drawHumans() {
+  for (const h of humans) drawHuman(h);
+}
+function drawHuman(h) {
+  const x = Math.floor(h.x), y = Math.floor(h.y);
+  h.legTimer++;
+  if (h.legTimer > 6) { h.legTimer = 0; h.legFrame = (h.legFrame + 1) % 2; }
+
+  ctx.fillStyle = fg();
+
+  if (h.phase === 'walk') {
+    if (h.legFrame === 0) {
+      ctx.fillRect(x + 6, y - 16, 5, 16);
+      ctx.fillRect(x + 14, y - 16, 5, 16);
+      ctx.fillRect(x + 6, y - 3, 7, 3);
+      ctx.fillRect(x + 13, y - 3, 7, 3);
+    } else {
+      ctx.fillRect(x + 7, y - 16, 5, 12);
+      ctx.fillRect(x + 14, y - 16, 5, 12);
+      ctx.fillRect(x + 5, y - 4, 8, 4);
+      ctx.fillRect(x + 14, y - 4, 8, 4);
+    }
+  } else {
+    ctx.fillRect(x + 6, y - 16, 5, 16);
+    ctx.fillRect(x + 14, y - 16, 5, 16);
+    ctx.fillRect(x + 5, y - 3, 8, 3);
+    ctx.fillRect(x + 13, y - 3, 8, 3);
+  }
+  ctx.fillRect(x + 6, y - 32, 14, 16);
+  ctx.fillRect(x + 7, y - 42, 10, 10);
+  ctx.fillRect(x + 6, y - 44, 12, 4);
+  ctx.fillStyle = bg(); ctx.fillRect(x + 9, y - 38, 2, 2);
+  ctx.fillStyle = fg();
+  ctx.fillStyle = bg(); ctx.fillRect(x + 8, y - 34, 4, 1); ctx.fillStyle = fg();
+
+  if (h.phase === 'walk') {
+    // Rifle slung / in hand while walking
+    ctx.fillRect(x + 4, y - 28, 4, 8);
+    if (h.hasShot) {
+      // After firing, gun lowered/dangling
+      ctx.fillRect(x + 2, y - 22, 6, 3);
+    }
+  } else if (h.phase === 'aim') {
+    ctx.fillRect(x + 0, y - 30, 6, 4);
+    ctx.fillRect(x - 8, y - 29, 10, 3);
+    ctx.fillRect(x - 6, y - 27, 4, 3);
+    ctx.fillStyle = '#ff4d4d';
+    ctx.fillRect(x + 8, y - 40, 2, 2);
+    ctx.fillStyle = fg();
+  } else {
+    ctx.fillRect(x + 2, y - 30, 6, 4);
+    ctx.fillRect(x - 6, y - 29, 10, 3);
+    ctx.fillRect(x - 4, y - 27, 4, 3);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillRect(x - 14, y - 32, 8, 8);
+    ctx.fillStyle = '#ff8c2a';
+    ctx.fillRect(x - 12, y - 30, 4, 4);
+    ctx.fillStyle = fg();
+  }
+}
+
+function drawScore() {
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 18px monospace';
+  ctx.fillStyle = dim();
+  if (highMeters > 0) ctx.fillText('HI ' + highMeters.toString().padStart(4, '0') + ' m', W - 130, 32);
+  ctx.fillStyle = fg();
+  ctx.fillText(Math.floor(meters).toString().padStart(4, '0') + ' m', W - 24, 32);
+}
+function drawReady() {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = fg();
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('PRESS SPACE TO START', W / 2, 80);
+  ctx.font = '12px monospace';
+  ctx.fillStyle = dim();
+  ctx.fillText('jump: space/↑   duck: ↓', W / 2, 102);
+}
+function drawGameOver() {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = fg();
+  ctx.font = 'bold 30px monospace';
+  ctx.fillText('G A M E   O V E R', W / 2, 70);
+  if (dino.deathTimer > 40) {
+    ctx.font = '15px monospace';
+    ctx.fillStyle = dim();
+    ctx.fillText('press space or tap to restart', W / 2, 100);
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

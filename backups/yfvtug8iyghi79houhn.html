@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>ORB · SOUND REACTOR</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+    body {
+      background: #05070a;
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+    }
+
+    .vignette, .grain, .glow-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    }
+    .vignette {
+      box-shadow: inset 0 0 300px rgba(0, 0, 0, 0.95);
+      background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,0.8) 100%);
+    }
+    .grain {
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.1"/></svg>');
+      background-repeat: repeat; mix-blend-mode: overlay; opacity: 0.45;
+    }
+    .glow-overlay {
+      background: radial-gradient(circle at 50% 50%, rgba(0, 200, 255, 0.07), transparent 70%);
+      mix-blend-mode: screen;
+    }
+
+    .game-container {
+      width: 1400px; max-width: 96vw; height: 900px; max-height: 96vh;
+      background: rgba(8, 12, 18, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 56px;
+      border: 1px solid rgba(80, 210, 255, 0.2);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.9), 0 0 0 1px rgba(0, 255, 255, 0.08) inset, 0 0 80px rgba(0, 160, 255, 0.25);
+      display: flex; flex-direction: column;
+      padding: 28px 40px 32px;
+      position: relative; z-index: 10;
+      transition: box-shadow 0.4s ease;
+      overflow: hidden;
+    }
+
+    /* The blur is applied ONLY to the orb stage, not the overlay */
+    .orb-stage {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin: 10px 0 10px;
+      transition: filter 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.6s ease;
+    }
+    .orb-stage.blurred {
+      filter: blur(8px) brightness(0.4);
+    }
+
+    .hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: filter 0.6s ease, opacity 0.6s ease;
+    }
+    .hud.blurred { filter: blur(4px) brightness(0.5); }
+
+    .visualizer {
+      display: flex; justify-content: center; align-items: center;
+      gap: 6px; height: 80px; margin: 12px 0 8px;
+      transition: filter 0.6s ease, opacity 0.6s ease;
+    }
+    .visualizer.blurred { filter: blur(4px) brightness(0.5); }
+
+    .status-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: 8px; min-height: 52px;
+      transition: filter 0.6s ease, opacity 0.6s ease;
+    }
+    .status-bar.blurred { filter: blur(4px) brightness(0.5); }
+
+    .hud-left { display: flex; gap: 32px; }
+    .hud-item {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 600; letter-spacing: 0.6px;
+      text-shadow: 0 0 18px rgba(0,200,255,0.5);
+    }
+    .hud-item i {
+      font-size: 1.5rem; color: #7ed6ff;
+      filter: drop-shadow(0 0 10px #00b4ff);
+    }
+    .hud-item .label {
+      font-size: 0.75rem; text-transform: uppercase; opacity: 0.65;
+    }
+    .hud-item .value {
+      font-size: 1.6rem; font-weight: 800;
+      background: linear-gradient(135deg, #fff, #a0e0ff);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent; min-width: 50px;
+    }
+    .hud-right { display: flex; gap: 16px; }
+    .icon-btn {
+      background: rgba(20, 40, 60, 0.7);
+      border: 1px solid rgba(100, 200, 255, 0.3);
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #8ad0ff; font-size: 1.5rem;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px); cursor: pointer;
+    }
+    .icon-btn:hover {
+      border-color: #00e0ff; color: #fff;
+      background: rgba(0, 120, 200, 0.5);
+      transform: scale(1.08);
+      box-shadow: 0 0 28px #00aaff;
+    }
+
+    .orb-wrapper {
+      position: relative; width: 420px; height: 420px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    .orb-core {
+      position: absolute; width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #b0f0ff, #0077ff 60%, #001a33);
+      box-shadow: 0 0 80px #00aaff, 0 0 160px #0066ff, 0 0 300px #0044aa inset;
+      transition: all 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      filter: brightness(1.2);
+      will-change: transform, box-shadow;
+      z-index: 5;
+    }
+
+    .orb-ring {
+      position: absolute; width: 320px; height: 320px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 220, 255, 0.5);
+      box-shadow: 0 0 60px #00aaff, 0 0 120px #0066ff inset;
+      transition: all 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      will-change: transform, opacity;
+      z-index: 4; pointer-events: none;
+    }
+
+    .orb-ring-outer {
+      position: absolute; width: 390px; height: 390px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 255, 255, 0.25);
+      box-shadow: 0 0 80px #00aaff;
+      transition: all 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      will-change: transform, opacity;
+      z-index: 3; pointer-events: none;
+    }
+
+    .orb-particles {
+      position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    }
+
+    .bar {
+      width: 10px; height: 6px;
+      background: linear-gradient(to top, #00aaff, #b0f0ff);
+      border-radius: 12px 12px 4px 4px;
+      box-shadow: 0 0 12px #00aaff;
+      transition: height 0.06s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.12s;
+      min-height: 4px;
+    }
+
+    .status-text {
+      font-size: 0.9rem; font-weight: 400;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: rgba(200, 230, 255, 0.7);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .status-text i {
+      font-size: 1.2rem; color: #00b4ff;
+      filter: drop-shadow(0 0 6px #00aaff);
+    }
+    .status-text span {
+      background: rgba(0, 40, 70, 0.6);
+      padding: 6px 18px; border-radius: 40px;
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ---------- CENTER OVERLAY · SHARP ON TOP OF EVERYTHING ---------- */
+    .center-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 400; pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.5), transparent 78%);
+    }
+    .center-overlay.active { opacity: 1; }
+
+    /* Perfect circle icon frame with ATOMIC PARTICLES INSIDE */
+    .center-icon-wrap {
+      position: relative;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, rgba(10, 40, 70, 0.95), rgba(0, 10, 25, 0.98));
+      border: 2.5px solid #00c8ff;
+      box-shadow: 0 0 60px #00aaff, 0 0 120px #0066ff inset, 0 0 240px rgba(0,136,255,0.5);
+      margin-bottom: 30px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      animation: pulseCircle 1.6s infinite alternate ease-in-out;
+    }
+    @keyframes pulseCircle {
+      0% { transform: scale(0.97); box-shadow: 0 0 40px #00aaff, 0 0 100px #0066ff inset; }
+      100% { transform: scale(1.05); box-shadow: 0 0 90px #00aaff, 0 0 180px #0066ff inset, 0 0 300px rgba(0,136,255,0.6); }
+    }
+    /* canvas of atomic particles inside the circle */
+    #atomCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    .center-icon {
+      position: relative;
+      z-index: 2;
+      font-size: 4.5rem; color: #fff;
+      text-shadow: 0 0 30px #00aaff, 0 0 70px #0066ff;
+      line-height: 1;
+    }
+
+    .center-message {
+      font-size: 3.2rem; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 10px;
+      color: #ffffff;
+      text-shadow: 0 0 30px #00aaff, 0 0 60px #0066ff, 0 6px 16px rgba(0,0,0,0.95);
+      margin-bottom: 18px; text-align: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .center-sub {
+      font-size: 1.6rem; font-weight: 800;
+      letter-spacing: 6px; color: #e0f4ff;
+      text-shadow: 0 0 24px #00aaff, 0 6px 14px rgba(0,0,0,0.95);
+      text-transform: uppercase;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 40px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(0, 30, 50, 0.95);
+      padding: 14px 34px;
+      border-radius: 40px;
+      border: 1.5px solid #00aaff;
+      font-weight: 700;
+      color: #e0f4ff;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 40px #0088ff, 0 0 80px rgba(0,136,255,0.5);
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+      z-index: 900;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="glow-overlay"></div>
+
+  <div class="game-container" id="gameContainer">
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <div class="hud-item">
+          <i class="fas fa-microphone-alt"></i>
+          <div>
+            <div class="label">Input Level</div>
+            <div class="value" id="inputLevel">0</div>
+          </div>
+        </div>
+        <div class="hud-item">
+          <i class="fas fa-heartbeat"></i>
+          <div>
+            <div class="label">Reactivity</div>
+            <div class="value" id="reactivity">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="icon-btn" id="soundToggle"><i class="fas fa-volume-up"></i></div>
+        <div class="icon-btn" id="micToggle"><i class="fas fa-microphone"></i></div>
+      </div>
+    </div>
+
+    <div class="orb-stage" id="orbStage">
+      <div class="orb-wrapper" id="orbWrapper">
+        <div class="orb-ring-outer" id="orbRingOuter"></div>
+        <div class="orb-ring" id="orbRing"></div>
+        <div class="orb-core" id="orbCore"></div>
+        <canvas class="orb-particles" id="particleCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="visualizer" id="visualizer"></div>
+
+    <div class="status-bar" id="statusBar">
+      <div class="status-text">
+        <i class="fas fa-wave-square"></i>
+        <span id="statusText">LISTENING · MAKE SOME NOISE</span>
+      </div>
+      <div class="status-text" style="opacity:0.5;">
+        <i class="fas fa-circle"></i>
+        <span id="fpsCounter">60 FPS</span>
+      </div>
+    </div>
+
+    <!-- Center overlay is NOT blurred — stays crisp -->
+    <div class="center-overlay" id="centerOverlay">
+      <div class="center-icon-wrap">
+        <canvas id="atomCanvas"></canvas>
+        <i class="fas fa-hands-clapping center-icon" id="centerIcon"></i>
+      </div>
+      <div class="center-message" id="centerMessage">GOT BORED?</div>
+      <div class="center-sub" id="centerSub">TRY CLAPPING</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">ORB READY</div>
+
+  <script>
+    (function() {
+      const state = {
+        soundOn: true,
+        micActive: false,
+        audioContext: null,
+        analyser: null,
+        microphone: null,
+        dataArray: null,
+        inputLevel: 0,
+        smoothLevel: 0,
+        reactivity: 0,
+        lastTime: performance.now(),
+        boredTimer: null,
+        boredPhase: 0,
+        boredTimeout: null,
+        boredomDone: false,
+        particleList: [],
+        targetLevel: 0,
+        peakLevel: 0,
+        // atoms inside circle
+        atoms: [],
+        atomCtx: null,
+        atomCanvas: null,
+        atomRunning: false,
+      };
+
+      const gameContainer = document.getElementById('gameContainer');
+      const hud = document.getElementById('hud');
+      const orbStage = document.getElementById('orbStage');
+      const orbCore = document.getElementById('orbCore');
+      const orbRing = document.getElementById('orbRing');
+      const orbRingOuter = document.getElementById('orbRingOuter');
+      const visualizer = document.getElementById('visualizer');
+      const statusBar = document.getElementById('statusBar');
+      const inputLevelEl = document.getElementById('inputLevel');
+      const reactivityEl = document.getElementById('reactivity');
+      const statusText = document.getElementById('statusText');
+      const fpsCounter = document.getElementById('fpsCounter');
+      const centerOverlay = document.getElementById('centerOverlay');
+      const centerIcon = document.getElementById('centerIcon');
+      const centerMessage = document.getElementById('centerMessage');
+      const centerSub = document.getElementById('centerSub');
+      const toastEl = document.getElementById('toast');
+      const soundToggle = document.getElementById('soundToggle');
+      const micToggle = document.getElementById('micToggle');
+      const particleCanvas = document.getElementById('particleCanvas');
+      const ctx = particleCanvas.getContext('2d');
+      const atomCanvas = document.getElementById('atomCanvas');
+      state.atomCanvas = atomCanvas;
+      state.atomCtx = atomCanvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = document.getElementById('orbWrapper').getBoundingClientRect();
+        particleCanvas.width = rect.width;
+        particleCanvas.height = rect.height;
+      }
+      function resizeAtomCanvas() {
+        const rect = atomCanvas.getBoundingClientRect();
+        atomCanvas.width = rect.width || 200;
+        atomCanvas.height = rect.height || 200;
+      }
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        resizeAtomCanvas();
+      });
+      resizeCanvas();
+      resizeAtomCanvas();
+
+      const BAR_COUNT = 48;
+      const bars = [];
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        visualizer.appendChild(bar);
+        bars.push(bar);
+      }
+
+      let toastTimeout;
+      function showToast(msg, duration = 2200) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toastEl.classList.remove('show'), duration);
+      }
+
+      // ---------- ATOMIC PARTICLES INSIDE THE CIRCLE ----------
+      function initAtoms() {
+        state.atoms = [];
+        const w = atomCanvas.width || 200;
+        const h = atomCanvas.height || 200;
+        const cx = w / 2, cy = h / 2;
+        const radius = Math.min(w, h) * 0.38;
+        for (let i = 0; i < 90; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * radius * 0.9;
+          state.atoms.push({
+            x: cx + Math.cos(angle) * dist,
+            y: cy + Math.sin(angle) * dist,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            size: 0.8 + Math.random() * 2.2,
+            hue: 170 + Math.random() * 70,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.5 + Math.random() * 2,
+          });
+        }
+      }
+
+      function drawAtoms(intensity) {
+        if (!state.atomCtx || !atomCanvas) return;
+        const w = atomCanvas.width, h = atomCanvas.height;
+        const ctx2 = state.atomCtx;
+        ctx2.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const maxR = Math.min(w, h) * 0.46;
+
+        for (let a of state.atoms) {
+          // orbit motion
+          a.phase += 0.012 * a.speed * (0.4 + intensity * 2.5);
+          const orbitR = Math.min(maxR * 0.9, Math.hypot(a.x - cx, a.y - cy) + 0.5);
+          // drift + orbit
+          a.x += a.vx * (0.5 + intensity * 3.5);
+          a.y += a.vy * (0.5 + intensity * 3.5);
+
+          // keep inside circle
+          const dx = a.x - cx, dy = a.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            const nx = dx / dist, ny = dy / dist;
+            a.x = cx + nx * (maxR - 0.5);
+            a.y = cy + ny * (maxR - 0.5);
+            a.vx *= -0.6;
+            a.vy *= -0.6;
+          }
+          // jitter based on intensity (atomic vibration)
+          a.x += Math.sin(a.phase) * 0.5 * intensity;
+          a.y += Math.cos(a.phase * 1.3) * 0.5 * intensity;
+
+          const sizeBoost = 1 + intensity * 2.2;
+          const glow = 4 + intensity * 14;
+          ctx2.beginPath();
+          ctx2.arc(a.x, a.y, a.size * sizeBoost, 0, Math.PI * 2);
+          ctx2.fillStyle = `hsla(${a.hue}, 100%, ${60 + intensity * 25}%, ${0.5 + intensity * 0.5})`;
+          ctx2.shadowColor = `hsl(${a.hue}, 100%, 60%)`;
+          ctx2.shadowBlur = glow;
+          ctx2.fill();
+        }
+        // central bright core
+        const coreGrd = ctx2.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.8);
+        coreGrd.addColorStop(0, `rgba(180, 240, 255, ${0.15 + intensity * 0.35})`);
+        coreGrd.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx2.fillStyle = coreGrd;
+        ctx2.beginPath();
+        ctx2.arc(cx, cy, maxR * 0.9, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.shadowBlur = 0;
+      }
+
+      function startAtoms() {
+        if (state.atomRunning) return;
+        state.atomRunning = true;
+        resizeAtomCanvas();
+        initAtoms();
+        let last = performance.now();
+        function loop(now) {
+          if (!state.atomRunning) return;
+          const intensity = state.smoothLevel;
+          drawAtoms(intensity);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function stopAtoms() {
+        state.atomRunning = false;
+        if (state.atomCtx) state.atomCtx.clearRect(0, 0, atomCanvas.width, atomCanvas.height);
+      }
+
+      async function initMicrophone() {
+        if (state.micActive) return;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const source = state.audioContext.createMediaStreamSource(stream);
+          state.analyser = state.audioContext.createAnalyser();
+          state.analyser.fftSize = 256;
+          state.analyser.smoothingTimeConstant = 0.4;
+          state.analyser.minDecibels = -90;
+          state.analyser.maxDecibels = -10;
+          source.connect(state.analyser);
+          state.dataArray = new Uint8Array(state.analyser.frequencyBinCount);
+          state.microphone = stream;
+          state.micActive = true;
+          micToggle.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+          micToggle.style.borderColor = '#00ffaa';
+          showToast('MICROPHONE ACTIVE', 1500);
+          if (state.audioContext.state === 'suspended') await state.audioContext.resume();
+          if (!state.boredomDone) scheduleBoredEvent();
+        } catch (err) {
+          showToast('MIC ACCESS DENIED · SIMULATION MODE', 2500);
+          state.micActive = false;
+          micToggle.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+          document.addEventListener('mousemove', (e) => {
+            const sim = Math.abs(e.clientY / window.innerHeight - 0.5) * 2;
+            state.targetLevel = sim * 0.9;
+          });
+          if (!state.boredomDone) scheduleBoredEvent();
+        }
+      }
+
+      function stopMicrophone() {
+        if (state.microphone) {
+          state.microphone.getTracks().forEach(t => t.stop());
+          state.microphone = null;
+        }
+        state.micActive = false;
+        state.analyser = null;
+        micToggle.innerHTML = '<i class="fas fa-microphone"></i>';
+        micToggle.style.borderColor = 'rgba(100, 200, 255, 0.3)';
+        showToast('MICROPHONE OFF', 1200);
+      }
+
+      micToggle.addEventListener('click', () => {
+        if (state.micActive) stopMicrophone();
+        else initMicrophone();
+      });
+
+      soundToggle.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        soundToggle.innerHTML = state.soundOn ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+        showToast(state.soundOn ? 'SOUND ON' : 'SOUND OFF', 1000);
+      });
+
+      // ---------- BORED EVENT (blur only background, keep overlay sharp) ----------
+      function scheduleBoredEvent() {
+        if (state.boredomDone) return;
+        if (state.boredTimer) clearTimeout(state.boredTimer);
+        state.boredTimer = setTimeout(() => {
+          if (state.boredomDone) return;
+          triggerBoredEvent();
+        }, 5000);
+      }
+
+      function applyBackgroundBlur(on) {
+        if (on) {
+          orbStage.classList.add('blurred');
+          hud.classList.add('blurred');
+          visualizer.classList.add('blurred');
+          statusBar.classList.add('blurred');
+        } else {
+          orbStage.classList.remove('blurred');
+          hud.classList.remove('blurred');
+          visualizer.classList.remove('blurred');
+          statusBar.classList.remove('blurred');
+        }
+      }
+
+      function triggerBoredEvent() {
+        if (state.boredomDone || state.boredPhase > 0) return;
+        state.boredPhase = 1;
+
+        // blur background only
+        applyBackgroundBlur(true);
+        // show overlay sharply
+        centerOverlay.classList.add('active');
+        centerIcon.className = 'fas fa-hands-clapping center-icon';
+        centerMessage.textContent = 'GOT BORED?';
+        centerSub.textContent = 'TRY CLAPPING';
+        startAtoms(); // live atomic particles inside the circle
+        showToast('CLAP YOUR HANDS NOW!', 3000);
+        if (state.soundOn) playTone(440, 0.15, 'sine');
+
+        state.boredTimeout = setTimeout(() => {
+          if (state.boredPhase !== 1) return;
+          state.boredPhase = 2;
+          centerIcon.className = 'fas fa-comment-dots center-icon';
+          centerMessage.textContent = 'NOW MURMUR';
+          centerSub.textContent = 'LOW FREQUENCY';
+          showToast('MURMUR SOFTLY...', 3000);
+          if (state.soundOn) playTone(220, 0.2, 'triangle');
+
+          state.boredTimeout = setTimeout(() => {
+            state.boredPhase = 0;
+            state.boredomDone = true;
+            applyBackgroundBlur(false);
+            centerOverlay.classList.remove('active');
+            stopAtoms();
+            showToast('EVENT COMPLETE · REACTOR READY', 2500);
+          }, 5000);
+        }, 5000);
+      }
+
+      function playTone(freq, dur, type) {
+        try {
+          if (!state.audioContext) {
+            state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (state.audioContext.state === 'suspended') state.audioContext.resume();
+          const osc = state.audioContext.createOscillator();
+          const gain = state.audioContext.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, state.audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, state.audioContext.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(state.audioContext.destination);
+          osc.start();
+          osc.stop(state.audioContext.currentTime + dur);
+        } catch (e) {}
+      }
+
+      // ---------- AUDIO ----------
+      function updateAudioLevel() {
+        if (state.analyser && state.micActive) {
+          state.analyser.getByteFrequencyData(state.dataArray);
+          let sum = 0;
+          for (let i = 0; i < state.dataArray.length; i++) sum += state.dataArray[i];
+          const avg = sum / state.dataArray.length / 255;
+          const amplified = Math.pow(avg, 0.45) * 2.2;
+          state.targetLevel = Math.min(1, amplified);
+          if (state.targetLevel > state.peakLevel) state.peakLevel = state.targetLevel;
+        } else if (!state.micActive) {
+          state.targetLevel *= 0.94;
+        }
+        if (state.targetLevel > state.smoothLevel) {
+          state.smoothLevel += (state.targetLevel - state.smoothLevel) * 0.55;
+        } else {
+          state.smoothLevel += (state.targetLevel - state.smoothLevel) * 0.2;
+        }
+        state.smoothLevel = Math.min(1, state.smoothLevel);
+        state.inputLevel = state.smoothLevel;
+        state.reactivity = Math.min(100, Math.floor(state.inputLevel * 150));
+
+        inputLevelEl.textContent = Math.round(state.inputLevel * 100);
+        reactivityEl.textContent = state.reactivity;
+      }
+
+      function updateVisuals() {
+        const level = state.smoothLevel;
+
+        const coreScale = 1 + level * 0.85;
+        const ringScale = 1 + level * 0.55;
+        const outerScale = 1 + level * 0.35;
+
+        orbCore.style.transform = `scale(${coreScale})`;
+        orbCore.style.boxShadow = `0 0 ${60 + level * 160}px #00aaff, 0 0 ${120 + level * 240}px #0066ff, 0 0 300px #0044aa inset`;
+        orbCore.style.filter = `brightness(${1.2 + level * 1.0})`;
+        orbRing.style.transform = `scale(${ringScale})`;
+        orbRing.style.opacity = 0.5 + level * 0.5;
+        orbRingOuter.style.transform = `scale(${outerScale})`;
+        orbRingOuter.style.opacity = 0.3 + level * 0.4;
+
+        if (state.analyser && state.micActive) {
+          const data = state.dataArray;
+          const step = Math.floor(data.length / BAR_COUNT);
+          for (let i = 0; i < BAR_COUNT; i++) {
+            let val = 0;
+            for (let j = 0; j < step; j++) val += data[i * step + j] || 0;
+            val = (val / step) / 255;
+            val = Math.min(1, Math.pow(val, 0.5) * 1.6);
+            const h = 4 + val * 66;
+            bars[i].style.height = h + 'px';
+            bars[i].style.opacity = 0.4 + val * 0.8;
+            bars[i].style.background = `linear-gradient(to top, #00aaff, ${val > 0.5 ? '#ff4d4d' : '#b0f0ff'})`;
+          }
+        } else {
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const val = state.smoothLevel * (0.5 + 0.5 * Math.sin(Date.now() * 0.01 + i * 0.4));
+            const h = 4 + val * 66;
+            bars[i].style.height = h + 'px';
+            bars[i].style.opacity = 0.3 + val * 0.8;
+          }
+        }
+
+        if (level > 0.06) {
+          const burstCount = Math.floor(level * 32) + 4;
+          for (let b = 0; b < burstCount; b++) spawnParticle(level);
+        }
+        if (state.peakLevel > 0.5 && Math.random() < 0.6) {
+          for (let b = 0; b < 12; b++) spawnParticle(state.peakLevel);
+          state.peakLevel *= 0.85;
+        } else {
+          state.peakLevel *= 0.97;
+        }
+        updateParticles();
+      }
+
+      function spawnParticle(level) {
+        const rect = document.getElementById('orbWrapper').getBoundingClientRect();
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 80 + Math.random() * 130;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+        const speed = 1 + Math.random() * 2.5 * (0.4 + level);
+        state.particleList.push({
+          x, y,
+          vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 1.5,
+          vy: Math.sin(angle) * speed + (Math.random() - 0.5) * 1.5,
+          life: 1,
+          size: 1 + Math.random() * 2.2 * (0.5 + level),
+          color: `hsl(${165 + Math.random() * 90}, 100%, ${55 + Math.random() * 35}%)`,
+          glow: 8 + level * 18,
+        });
+      }
+
+      function updateParticles() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.fillRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+        for (let i = state.particleList.length - 1; i >= 0; i--) {
+          const p = state.particleList[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+          p.life -= 0.012;
+          if (p.life <= 0) {
+            state.particleList.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = p.glow * p.life;
+          ctx.globalAlpha = p.life;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+
+      function gameLoop(now) {
+        const delta = Math.min(33, now - state.lastTime);
+        state.lastTime = now;
+
+        updateAudioLevel();
+        updateVisuals();
+
+        if (delta > 0) {
+          const fps = Math.round(1000 / delta);
+          fpsCounter.textContent = Math.min(fps, 120) + ' FPS';
+        }
+
+        if (state.boredPhase === 1) statusText.textContent = 'CLAP YOUR HANDS!';
+        else if (state.boredPhase === 2) statusText.textContent = 'MURMUR SOFTLY...';
+        else statusText.textContent = 'LISTENING · MAKE SOME NOISE';
+
+        requestAnimationFrame(gameLoop);
+      }
+      requestAnimationFrame(gameLoop);
+
+      document.addEventListener('click', function initOnce() {
+        if (!state.micActive) initMicrophone();
+        document.removeEventListener('click', initOnce);
+      });
+      document.addEventListener('keydown', function initKey() {
+        if (!state.micActive) initMicrophone();
+        document.removeEventListener('keydown', initKey);
+      });
+
+      setTimeout(() => showToast('CLICK ANYWHERE TO ENABLE MIC', 3000), 400);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (state.boredTimeout) clearTimeout(state.boredTimeout);
+          if (state.boredTimer) clearTimeout(state.boredTimer);
+        } else {
+          if (state.micActive && !state.boredomDone) scheduleBoredEvent();
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (state.microphone) state.microphone.getTracks().forEach(t => t.stop());
+        if (state.boredTimer) clearTimeout(state.boredTimer);
+        if (state.boredTimeout) clearTimeout(state.boredTimeout);
+        state.atomRunning = false;
+      });
+    })();
+  </script>
+</body>
+</html>
