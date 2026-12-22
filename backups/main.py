@@ -894,9 +894,9 @@ CASH_STORE = [
  {"id":"custom","name":"Custom digital project","from":"Quote"}
 ]
 HOSTING_PLANS = [
- {"id":"kerit-bot","name":"Bot hosting · Kerit Cloud","description":"For eligible Telegram/Discord bots and supported web services. Check the provider's current limits and acceptable-use policy before deployment.","provider":"Kerit Cloud"},
- {"id":"fly-app","name":"Application hosting · Fly.io","description":"For production web apps and APIs that comply with Fly.io's terms and acceptable-use policy.","provider":"Fly.io"},
- {"id":"cloudflare-tunnel","name":"Cloudflare Tunnel setup","description":"Securely publish an eligible origin using outbound-only cloudflared connections. This does not bypass host/provider rules.","provider":"Cloudflare"}
+ {"id":"kerit-bot","name":"Bot hosting · Kerit Cloud","description":"Deploy eligible bots or web services inside the customer's own Kerit Cloud account. The customer contracts with and pays Kerit Cloud directly; provider rules and resource limits apply.","provider":"Kerit Cloud"},
+ {"id":"fly-app","name":"Application hosting · Fly.io","description":"Deploy an eligible app inside the customer's own Fly.io account. The customer contracts with and pays Fly.io directly; DAIKO does not resell or sublicense Fly.io resources.","provider":"Fly.io"},
+ {"id":"cloudflare-tunnel","name":"Cloudflare Tunnel setup","description":"Configure an eligible origin in the customer's own Cloudflare account using outbound-only cloudflared connections. This does not bypass host/provider rules.","provider":"Cloudflare"}
 ]
 
 def ensure_account(uid):
@@ -1001,7 +1001,7 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
  title,items=data[key]
  rows=[[InlineKeyboardButton(text=f"{n:02d} · {item}",callback_data=f"offer:{key}:{n-1}")] for n,item in enumerate(items,1)]
  rows.append([InlineKeyboardButton(text="Back to services",callback_data="catalog:home")])
- note=("\n\nDeployment is subject to the selected provider's current terms, usage limits and account approval. We will not use tunnels to evade restrictions."
+ note=("\n\nDeployment is configured in the customer's own provider account. The customer pays the provider directly and remains responsible for its terms, usage limits and account approval. Tunnels are not used to evade restrictions."
        if key=="hosting" else "\n\nChoose an option to describe your requirements. We will confirm scope, timeline and price before work begins.")
  await c.message.answer(f"<b>{title}</b>{note}",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
