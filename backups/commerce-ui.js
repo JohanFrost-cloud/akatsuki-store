@@ -12,9 +12,9 @@
    {icon:'⚡',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
   ],
   hosting:[
-   {icon:'☁️',title:'Kerit Cloud · bot hosting',desc:'Managed deployment for eligible bot and web workloads. We will check the current plan, supported runtime, resource limits and provider policy before provisioning.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
-   {icon:'🚀',title:'Fly.io · application hosting',desc:'Deploy supported web applications and APIs with explicit resource and billing configuration.',bullets:['App and API deployment','Secrets and environment configuration','Health checks and scaling','Persistent storage only when configured'],price:'Provider usage + setup · quoted separately',link:'https://www.fly.io/legal/acceptable-use-policy/'},
-   {icon:'🔐',title:'Cloudflare Tunnel',desc:'Publish an eligible private origin through outbound-only cloudflared connections. This is a secure routing method, not a way to evade hosting-provider rules.',bullets:['Tunnel and hostname configuration','Origin service routing','Access policy and DNS setup','Health checks and troubleshooting'],price:'Setup service · hosting billed separately',link:'https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/'},
+   {icon:'☁️',title:'Kerit Cloud · bot hosting',desc:'Deployment setup in your own Kerit Cloud account. You contract with and pay Kerit Cloud directly; current provider terms and resource limits apply.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
+   {icon:'🚀',title:'Fly.io · application hosting',desc:'Deploy an eligible app in your own Fly.io account. You contract with and pay Fly.io directly; DAIKO does not resell or sublicense Fly.io resources.',bullets:['App and API deployment','Secrets and environment configuration','Health checks and scaling','Persistent storage only when configured'],price:'Provider usage + setup · quoted separately',link:'https://www.fly.io/legal/acceptable-use-policy/'},
+   {icon:'🔐',title:'Cloudflare Tunnel',desc:'Configure your own eligible origin through outbound-only cloudflared connections in your Cloudflare account. This is secure routing, not a way to evade hosting-provider rules.',bullets:['Tunnel and hostname configuration','Origin service routing','Access policy and DNS setup','Health checks and troubleshooting'],price:'Setup service · hosting billed separately',link:'https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/'},
    {icon:'🌍',title:'Website hosting & domain',desc:'Choose a suitable hosting setup for a static site, API-backed site or full web application.',bullets:['Domain and DNS setup','HTTPS and deployment','Backups and monitoring','Handover documentation'],price:'Monthly infrastructure · quoted separately'}
   ],
   cash:[
@@ -48,7 +48,7 @@
    catalogue.services.forEach(x=>content.append(card(x,'Request project ↗',v=>openOrder(v.title))));
    content.append(el('div','dc-note','The Store admin bot is a service we can build for your shop. It is separate from the private DAIKO owner/admin controls.'));
   }else if(tab==='hosting'){
-   content.append(intro('Hosting & deployment','Infrastructure costs are separate from development costs. We will confirm the provider, plan, region, resource needs and recurring charge before setup.'));
+   content.append(intro('Hosting & deployment','Infrastructure costs are separate from development costs. Deployment is configured in your own provider account; you pay that provider directly. We confirm the plan, region, resource needs and recurring charge before setup.'));
    catalogue.hosting.forEach(x=>content.append(card(x,'Request hosting ↗',v=>openOrder(v.title))));
    content.append(el('div','dc-note','We will not bypass provider limits or acceptable-use rules. Cloudflare Tunnel is used only for legitimate origin connectivity.'));
   }else if(tab==='cash'){
@@ -101,7 +101,7 @@
   try{
    const w=await callAPI({action:'wallet'});content.replaceChildren(intro('Wallet history','Approved ledger entries only.'));
    if(!w.transactions.length)content.append(el('div','dc-note','No coin transactions yet.'));
-   w.transactions.forEach(t=>{const sign=t.delta_milli>=0?'+':'';content.append(card({icon:t.delta_milli>=0?'↗':'↘',title:t.reason,desc:new Date(t.created_at*1000).toLocaleString(),price:sign+(t.delta_milli/1000).toFixed(3)+' coins'},'Recorded',()=>{}));});
+   w.transactions.forEach(t=>{const sign=t.delta_milli>=0?'+':'';const c=el('article','dc-card');c.append(el('h4','',t.reason),el('p','',new Date(t.created_at*1000).toLocaleString()),el('div','dc-price',sign+(t.delta_milli/1000).toFixed(3)+' coins'));content.append(c);});
   }catch(e){content.append(el('div','dc-note',e.message));}
  }
  async function redeem(){
@@ -129,6 +129,7 @@
    const request_id=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
    const r=await callAPI({action:'catalog_order',request_id,service_name:selectedService,brief,budget,deadline});
    $('dcFormStatus').textContent=r.message||'Request received.';
+   if(typeof statusMessage==='function')statusMessage(r.message||'Project request received.');
    $('dcOrderForm').reset();$('dcOrderForm').hidden=true;
    if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
    window.dispatchEvent(new Event('ak-profile-refresh'));
