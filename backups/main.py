@@ -999,7 +999,7 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
   items=["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"]
   rows=[[InlineKeyboardButton(text=f"{n:02d} · {item}",callback_data=f"offer:cash:{n-1}")] for n,item in enumerate(items,1)]
   rows.append([InlineKeyboardButton(text="Back to services",callback_data="catalog:home")])
-  await c.message.answer("<b>💵 CASH STORE</b>\\n\\nDevelopment is quoted separately from hosting. Choose a service to request a scope and price.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
+  await c.message.answer("<b>💵 CASH STORE</b>\n\nDevelopment is quoted separately from hosting. Choose a service to request a scope and price.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
  if key=="coins":
   a=account_payload(uid)
   rows=[[InlineKeyboardButton(text=f"🎁 Free digital service · 60 coins",callback_data="redeem:free-service")],
@@ -1031,7 +1031,8 @@ async def catalog_offer(c:CallbackQuery,state:FSMContext):
   "store":["Store admin bot · full catalogue and order dashboard","Store admin bot · inventory and payment review","Store admin bot · custom workflow"],
   "bots":["Store / shop bot","Customer support bot","Order management bot","Channel management bot","Booking and appointment bot","Membership / subscription bot","Custom Telegram bot"],
   "websites":["Business website","Portfolio / personal website","Landing page","Online catalogue / storefront","Blog / content website","Web application / dashboard","Booking website","Custom website"],
-  "hosting":["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"]
+  "hosting":["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"],
+  "cash":["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"]
  }
  if category not in data or not 0<=index<len(data[category]): return
  service=data[category][index]
