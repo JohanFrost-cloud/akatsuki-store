@@ -1,4 +1,4 @@
-import asyncio, os, sqlite3, logging, json, hmac, hashlib, time, secrets
+import asyncio, os, sqlite3, logging, json, hmac, hashlib, time, secrets, shutil
 from urllib.parse import parse_qsl
 from pathlib import Path
 from aiohttp import web
@@ -129,10 +129,16 @@ bot.session.middleware(DaikoPresentation())
 CHANNEL_ID=int(os.getenv('CHANNEL_ID','0'))
 FRONTEND_ORIGIN=os.getenv('FRONTEND_ORIGIN','https://johanfrost-cloud.github.io').rstrip('/')
 ROOT=Path(__file__).resolve().parent
-_legacy=ROOT/'akatsuki.db'
-_dbpath=ROOT/'daiko.db'
-if not _dbpath.exists() and _legacy.exists():
- _legacy.replace(_dbpath)
+DATA_DIR=Path(os.getenv('DATA_DIR','/data' if os.getenv('FLY_APP_NAME') else str(ROOT)))
+if os.getenv('FLY_APP_NAME') and not os.path.ismount('/data'):
+ raise RuntimeError('Fly persistent volume is missing. Create and mount daiko_data at /data before starting the bot.')
+DATA_DIR.mkdir(parents=True,exist_ok=True)
+_dbpath=Path(os.getenv('DATABASE_PATH',str(DATA_DIR/'daiko.db')))
+if not _dbpath.exists():
+ for _candidate in (ROOT/'daiko.db',ROOT/'akatsuki.db'):
+  if _candidate.exists() and _candidate.resolve()!=_dbpath.resolve():
+   shutil.copy2(_candidate,_dbpath)
+   break
 invite_lock=asyncio.Lock()
 db=sqlite3.connect(_dbpath, check_same_thread=False); db.row_factory=sqlite3.Row
 db.execute('PRAGMA journal_mode=WAL')
