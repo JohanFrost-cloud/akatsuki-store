@@ -787,6 +787,23 @@ async def api(request):
    ctx=dp.fsm.get_context(bot=bot,chat_id=uid,user_id=uid); await ctx.set_state(Form.contact)
    ok=await notify(uid,tr(uid,10)); me=await bot.get_me()
    return web.json_response({'message':'Continue in the bot chat.' if ok else 'Open the bot chat, press Start, and choose Contact admin.','bot_url':f'https://t.me/{me.username}'})
+  if action=='catalog_order':
+   rid=d.get('request_id'); service_name=d.get('service_name'); brief=d.get('brief','').strip()
+   budget=d.get('budget','').strip(); deadline=d.get('deadline','').strip()
+   if not isinstance(rid,str) or not 8<=len(rid)<=80: raise ValueError('Invalid request ID.')
+   if not isinstance(service_name,str) or not 3<=len(service_name)<=120: raise ValueError('Invalid service.')
+   if not 10<=len(brief)<=1500 or len(budget)>100 or len(deadline)>100: raise ValueError('Check your project details.')
+   old=db.execute('SELECT result FROM native_requests WHERE uid=? AND request_id=?',(uid,rid)).fetchone()
+   if old: return web.json_response(json.loads(old['result']))
+   details=brief+'\nBudget: '+(budget or 'Not specified')+'\nDeadline: '+(deadline or 'Not specified')
+   n=db.execute('INSERT INTO orders(uid,service,brief,status) VALUES(?,?,?,?)',(uid,service_name,details,'pending')).lastrowid
+   result={'status':'pending','id':n,'message':f'Project request #{n} received. The studio will review it and send a quotation in Telegram.'}
+   db.execute('INSERT INTO native_requests VALUES(?,?,?)',(uid,rid,json.dumps(result))); db.commit()
+   try:
+    await send_support_customer_card(user,f'New catalogue request #{n} · {service_name}\nCustomer:\n{identity_text(uid,identity_fields(user))}\n{details}',kb([[('Review order',f'view:{n}')]]))
+   except Exception: logging.exception('Catalogue request %s saved; admin notification failed',n)
+   await notify(uid,result['message'])
+   return web.json_response(result)
   if action not in ('join','order'): raise ValueError('Invalid action.')
   rid=d['request_id']
   if not isinstance(rid,str) or not 8<=len(rid)<=80: raise ValueError('Invalid request ID.')
