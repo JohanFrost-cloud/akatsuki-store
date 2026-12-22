@@ -946,7 +946,8 @@ def commerce_keyboard(uid):
   [("🤖 Telegram botlar","catalog:bots"),("🌐 Veb-saytlar","catalog:websites")],
   [("🖥️ Hosting va deploy","catalog:hosting")],
   [("⭐ Premium xizmatlar","catalog:premium")],
-  [("🪙 Coin do‘koni","catalog:coins"),("💳 Buyurtmalarim","orders")],
+  [("🪙 Coin do‘koni","catalog:coins"),("💵 Cash do‘koni","catalog:cash")],
+  [("💳 Buyurtmalarim","orders")],
   [("📖 Yordam","help_menu")]
  ])
 
@@ -994,6 +995,11 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
  if key=="premium":
   a=account_payload(uid)
   await c.message.answer("⭐ <b>DAIKO PREMIUM · $2 / 30 DAYS</b>\n\nPremium gives access to premium service tiers, priority project review, and a DAIKO Premium profile badge. Payment is manually verified; no access is granted just by tapping the payment link.\n\nPay to @xF50EuhKy, then submit your receipt here.",parse_mode="HTML",reply_markup=premium_keyboard()); return
+ if key=="cash":
+  items=["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"]
+  rows=[[InlineKeyboardButton(text=f"{n:02d} · {item}",callback_data=f"offer:cash:{n-1}")] for n,item in enumerate(items,1)]
+  rows.append([InlineKeyboardButton(text="Back to services",callback_data="catalog:home")])
+  await c.message.answer("<b>💵 CASH STORE</b>\\n\\nDevelopment is quoted separately from hosting. Choose a service to request a scope and price.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
  if key=="coins":
   a=account_payload(uid)
   rows=[[InlineKeyboardButton(text=f"🎁 Free digital service · 60 coins",callback_data="redeem:free-service")],
@@ -1003,7 +1009,8 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
   "store":("🛍️ STORE ADMIN BOT",["Product catalogue and inventory","Order intake and order status","Admin dashboard and customer management","Payment proof review and notifications","Custom store workflow"]),
   "bots":("🤖 TELEGRAM BOTS",["Store / shop bot","Customer support bot","Order management bot","Channel management bot","Booking and appointment bot","Membership / subscription bot","Custom Telegram bot"]),
   "websites":("🌐 WEBSITE DEVELOPMENT",["Business website","Portfolio / personal website","Landing page","Online catalogue / storefront","Blog / content website","Web application / dashboard","Booking website","Custom website"]),
-  "hosting":("🖥️ HOSTING & DEPLOYMENT",["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"])
+  "hosting":("🖥️ HOSTING & DEPLOYMENT",["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"]),
+  "cash":("💵 CASH STORE",["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"])
  }
  if key not in data: return
  title,items=data[key]
