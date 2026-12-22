@@ -914,7 +914,7 @@ def credit_coins(uid,delta_milli,reason,reference):
 
 def commerce_keyboard(uid):
  return kb([
-  [("🛍️ Do‘kon uchun admin","catalog:store")],
+  [("🛍️ Do‘kon uchun admin bot","catalog:store")],
   [("🤖 Telegram botlar","catalog:bots"),("🌐 Veb-saytlar","catalog:websites")],
   [("🖥️ Hosting va deploy","catalog:hosting")],
   [("⭐ Premium xizmatlar","catalog:premium")],
@@ -1231,6 +1231,23 @@ async def unban_command(m:Message):
  ensure_account(uid); db.execute("UPDATE commerce_accounts SET banned=0,ban_reason='' WHERE uid=?",(uid,)); db.commit()
  await m.answer(f"User {uid} unbanned.")
 
+
+
+# Reject banned accounts across both bot messages and inline callbacks.
+from aiogram import BaseMiddleware
+class BanGuard(BaseMiddleware):
+ async def __call__(self,handler,event,data):
+  user=getattr(event,"from_user",None)
+  if user and user.id!=ADMIN and is_banned(user.id):
+   try:
+    if isinstance(event,CallbackQuery): await event.answer("This DAIKO account is restricted.",show_alert=True)
+    else: await event.answer("This DAIKO account is restricted. Contact the administrator.")
+   except Exception: pass
+   return
+  return await handler(event,data)
+
+dp.message.middleware(BanGuard())
+dp.callback_query.middleware(BanGuard())
 
 async def main():
  logging.basicConfig(level=logging.INFO)
