@@ -914,6 +914,7 @@ def account_payload(uid):
 
 def is_banned(uid):
  r=ensure_account(uid)
+ db.commit()
  return bool(r["banned"])
 
 def credit_coins(uid,delta_milli,reason,reference):
