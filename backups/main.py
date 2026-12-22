@@ -202,11 +202,11 @@ def tr(uid,i): return T[lang(uid)][i]
 def ix(uid): return ['en','uz','ru'].index(lang(uid))
 def kb(rows): return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t,callback_data=c) for t,c in row] for row in rows])
 def menu(uid):
- rows=commerce_keyboard(uid).inline_keyboard
- rows += [[(tr(uid,2),'orders'),(tr(uid,9),'contact')]]
- rows += [[(tr(uid,3),'language'),(L(uid,'Help','Yordam','Помощь'),'help_menu')]]
- if uid==ADMIN: rows += [[('⚙️ Store admin','panel'),('🛡️ Commerce admin','commerce_admin')]]
- return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t,callback_data=c) for t,c in row] for row in rows])
+ rows=list(commerce_keyboard(uid).inline_keyboard)
+ rows += [[InlineKeyboardButton(text=tr(uid,2),callback_data='orders'),InlineKeyboardButton(text=tr(uid,9),callback_data='contact')]]
+ rows += [[InlineKeyboardButton(text=tr(uid,3),callback_data='language'),InlineKeyboardButton(text=L(uid,'Help','Yordam','Помощь'),callback_data='help_menu')]]
+ if uid==ADMIN: rows += [[InlineKeyboardButton(text='⚙️ Store admin',callback_data='panel'),InlineKeyboardButton(text='🛡️ Commerce admin',callback_data='commerce_admin')]]
+ return InlineKeyboardMarkup(inline_keyboard=rows)
 def L(u,en,uz,ru): return (en,uz,ru)[ix(u)]
 def languages(): return kb([[('English','lang:en'),('O‘zbekcha','lang:uz'),('Русский','lang:ru')]])
 class Form(StatesGroup): brief=State(); contact=State(); budget=State(); deadline=State(); attachment=State(); admin_quote=State(); admin_reply=State()
@@ -891,17 +891,18 @@ def is_banned(uid):
 
 def credit_coins(uid,delta_milli,reason,reference):
  if not isinstance(delta_milli,int) or delta_milli==0: return False
- db.execute("BEGIN IMMEDIATE")
+ db.execute("SAVEPOINT coin_credit")
  try:
   ensure_account(uid)
   cur=db.execute("INSERT OR IGNORE INTO coin_ledger(uid,delta_milli,reason,reference,created_at) VALUES(?,?,?,?,?)",
                  (uid,delta_milli,reason,reference,int(time.time())))
   if cur.rowcount:
    db.execute("UPDATE commerce_accounts SET coins_milli=MAX(0,coins_milli+?) WHERE uid=?",(delta_milli,uid))
-  db.commit()
+  db.execute("RELEASE SAVEPOINT coin_credit")
   return bool(cur.rowcount)
  except Exception:
-  db.rollback()
+  db.execute("ROLLBACK TO SAVEPOINT coin_credit")
+  db.execute("RELEASE SAVEPOINT coin_credit")
   raise
 
 def commerce_keyboard(uid):
@@ -1060,7 +1061,7 @@ async def redeem_callback(c:CallbackQuery):
  product=next((x for x in COIN_STORE if x["id"]==item),None)
  if not product:
   await c.message.answer("Unknown store item."); return
- a=ensure_account(uid); cost=product["price_milli"]
+ a=ensure_account(uid); db.commit(); cost=product["price_milli"]
  if a["banned"]:
   await c.message.answer("This account is restricted."); return
  if a["coins_milli"]<cost:
