@@ -186,6 +186,7 @@ function jump() {
 function gameOver(hitType) {
   if (state !== 'running') return;
   state = 'over';
+  try { window.parent.postMessage({type:'daiko-game-result',game:'t-rex',score:Math.floor(meters),distance_m:Math.floor(meters),duration_s:Math.max(5,Math.floor(meters/8))},location.origin); } catch(e) {}
   dino.dead = true;
   dino.deathTimer = 0;
   dino.deathVy = -6;
