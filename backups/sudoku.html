@@ -496,6 +496,7 @@ function checkWin() {
       if (board[r][c] !== solution[r][c]) return;
   gameOver = true;
   clearInterval(timerInterval);
+  try { window.parent.postMessage({type:'daiko-game-result',game:'sudoku',score:Math.max(100,1000-mistakes*100),distance_m:0,duration_s:Math.max(5,seconds)},location.origin); } catch(e) {}
   showMessage(`🎉 Solved in ${timerEl.textContent} with ${mistakes} mistake(s)!`, '#38ef7d');
   Sound.win();
   boardEl.classList.add('win-glow');
