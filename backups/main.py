@@ -210,9 +210,6 @@ def menu(uid):
 def L(u,en,uz,ru): return (en,uz,ru)[ix(u)]
 def languages(): return kb([[('English','lang:en'),('O‘zbekcha','lang:uz'),('Русский','lang:ru')]])
 class Form(StatesGroup): brief=State(); contact=State(); budget=State(); deadline=State(); attachment=State(); admin_quote=State(); admin_reply=State()
-@dp.message(Command('shop'))
-async def shop(m:Message):
- await commerce_shop(m)
 @dp.message(F.web_app_data)
 async def web_order(m:Message,state:FSMContext):
  if m.chat.type!='private': return
@@ -724,7 +721,10 @@ async def api(request):
    if old: return web.json_response({'status':'pending','id':old['id'],'payment_contact':PAYMENT_CONTACT})
    n=db.execute('INSERT INTO premium_requests(uid,created_at) VALUES(?,?)',(uid,int(time.time()))).lastrowid; db.commit()
    await notify(ADMIN,f"⭐ Premium payment verification requested\nUser: {uid}\nName: {identity_fields(user)[0]}\nRequest: #{n}")
-   return web.json_response({'status':'pending','id':n,'payment_contact':PAYMENT_CONTACT,'message':'Pay $2 to @xF50EuhKy, then submit your receipt in the bot chat.'})
+   me=await bot.get_me()
+   try: await bot.send_message(uid,"⭐ DAIKO Premium · $2 / 30 days\nPay @xF50EuhKy, then tap “I have paid” and send your receipt.",reply_markup=premium_keyboard())
+   except Exception: logging.info("Could not send premium instructions to user %s",uid)
+   return web.json_response({'status':'pending','id':n,'payment_contact':PAYMENT_CONTACT,'bot_url':f'https://t.me/{me.username}','message':'Pay $2 to @xF50EuhKy, then submit your receipt in the bot chat.'})
   if action=='game_start':
    game=d.get('game')
    if game not in ALLOWED_GAMES: raise ValueError('Unknown game.')
@@ -758,12 +758,19 @@ async def api(request):
   if action=='redeem':
    item=d.get('item','free-service')
    if item!='free-service': raise ValueError('This item is not currently redeemable.')
-   a=ensure_account(uid)
-   if a['coins_milli']<REDEEM_COST_MILLI: return web.json_response({'error':'60 approved coins are required.'},status=400)
-   n=db.execute('INSERT INTO redemptions(uid,item,cost_milli,created_at) VALUES(?,?,?,?)',(uid,item,REDEEM_COST_MILLI,int(time.time()))).lastrowid
-   db.execute('UPDATE commerce_accounts SET coins_milli=coins_milli-? WHERE uid=?',(REDEEM_COST_MILLI,uid))
-   db.execute('INSERT INTO coin_ledger(uid,delta_milli,reason,reference,created_at) VALUES(?,?,?,?,?)',(uid,-REDEEM_COST_MILLI,'Free service redemption',f'redeem:{n}',int(time.time())))
-   db.commit()
+   db.execute("BEGIN IMMEDIATE")
+   try:
+    a=ensure_account(uid)
+    if a['coins_milli']<REDEEM_COST_MILLI:
+     db.rollback(); return web.json_response({'error':'60 approved coins are required.'},status=400)
+    n=db.execute('INSERT INTO redemptions(uid,item,cost_milli,created_at) VALUES(?,?,?,?)',(uid,item,REDEEM_COST_MILLI,int(time.time()))).lastrowid
+    changed=db.execute('UPDATE commerce_accounts SET coins_milli=coins_milli-? WHERE uid=? AND coins_milli>=?',(REDEEM_COST_MILLI,uid,REDEEM_COST_MILLI)).rowcount
+    if not changed:
+     db.rollback(); return web.json_response({'error':'Balance changed. Refresh and try again.'},status=409)
+    db.execute('INSERT INTO coin_ledger(uid,delta_milli,reason,reference,created_at) VALUES(?,?,?,?,?)',(uid,-REDEEM_COST_MILLI,'Free service redemption',f'redeem:{n}',int(time.time())))
+    db.commit()
+   except Exception:
+    db.rollback(); raise
    await notify(ADMIN,f"🎁 FREE SERVICE REDEMPTION #{n}\nUser: {uid}\n60 coins deducted.")
    return web.json_response({'status':'pending','redemption_id':n,'message':'Redemption submitted. Admin will confirm service scope.'})
   if action=='membership': return web.json_response(await membership(uid))
@@ -1006,7 +1013,8 @@ async def premium_paid(c:CallbackQuery,state:FSMContext):
   await c.message.answer("This account is restricted. Contact the administrator."); return
  existing=db.execute("SELECT id FROM premium_requests WHERE uid=? AND status='pending'",(uid,)).fetchone()
  if existing:
-  await c.message.answer(f"Premium request #{existing['id']} is already awaiting review. Send your receipt/reference in this chat."); return
+  await state.clear(); await state.set_state(PremiumForm.receipt); await state.update_data(premium_request_id=existing['id'])
+  await c.message.answer(f"Premium request #{existing['id']} is already awaiting review. Send your receipt/reference or screenshot in this chat."); return
  n=db.execute("INSERT INTO premium_requests(uid,created_at) VALUES(?,?)",(uid,int(time.time()))).lastrowid
  db.commit()
  await state.clear(); await state.set_state(PremiumForm.receipt); await state.update_data(premium_request_id=n)
@@ -1043,6 +1051,8 @@ async def premium_review(c:CallbackQuery):
  now=int(time.time())
  db.execute("UPDATE premium_requests SET status=?,reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(status,now,ADMIN,n))
  if status=="approved":
+  if not (r["proof"] or "").strip():
+   db.rollback(); await c.answer("Receipt/reference is missing.",show_alert=True); return
   ensure_account(r["uid"])
   db.execute("UPDATE commerce_accounts SET premium_until=MAX(premium_until,?)+? WHERE uid=?",(now,PREMIUM_DAYS*86400,r["uid"]))
  db.commit()
@@ -1149,13 +1159,14 @@ async def commerce_user(c:CallbackQuery):
  status="BANNED" if a["banned"] else "Active"
  premium="Premium" if a["premium_until"]>int(time.time()) else "Standard"
  await c.answer()
- photos=await bot.get_user_profile_photos(uid,limit=1)
+ try: photos=await bot.get_user_profile_photos(uid,limit=1)
+ except Exception: photos=None
  text=(f"👤 USER · {uid}\\nName: {customer['first_name']} {customer['last_name']}\\n"
        f"Username: @{customer['username'] or 'not set'}\\nCoins: {a['coins_milli']/1000:.3f}\\n"
        f"Premium: {premium}\\nStatus: {status}\\nBan reason: {a['ban_reason'] or '—'}")
  action="unban" if a["banned"] else "ban"
  rows=[[InlineKeyboardButton(text="Unban user" if action=="unban" else "Ban user",callback_data=f"user_{action}:{uid}")]]
- if photos.total_count:
+ if photos and photos.total_count:
   ph=photos.photos[0][-1].file_id
   await c.message.answer_photo(ph,caption=text,reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
  else:
@@ -1185,17 +1196,24 @@ async def commerce_admin(c:CallbackQuery):
  await c.message.answer(f"DAIKO COMMERCE ADMIN\\nUsers: {users}\\nGame rewards awaiting review: {pending_games}\\nPremium requests awaiting review: {pending_premium}",
   reply_markup=kb([[("Game rewards","game_reviews"),("Premium payments","premium_reviews")],[("User directory","commerce_users")],[("Back","panel")]]))
 
-@dp.callback_query(F.data=="commerce_users")
+@dp.callback_query(F.data.startswith("commerce_users"))
 async def commerce_users(c:CallbackQuery):
  if not private_admin(c):
   await c.answer("Not authorized.",show_alert=True); return
- await c.answer()
- rows=db.execute("SELECT uid,first_name,last_name,username FROM support_customers ORDER BY number DESC LIMIT 30").fetchall()
- await c.message.answer(f"USER DIRECTORY · {len(rows)} recent users")
+ try: offset=int(c.data.split(":",1)[1]) if ":" in c.data else 0
+ except ValueError: offset=0
+ offset=max(0,offset); await c.answer()
+ rows=db.execute("SELECT uid,first_name,last_name,username FROM support_customers ORDER BY number DESC LIMIT 30 OFFSET ?",(offset,)).fetchall()
+ total=db.execute("SELECT COUNT(*) FROM support_customers").fetchone()[0]
+ await c.message.answer(f"USER DIRECTORY · {offset+1}-{offset+len(rows)} / {total}")
  for r in rows:
   label=(" ".join(filter(None,(r["first_name"],r["last_name"]))) or "Telegram user")
   await c.message.answer(f"{label} · @{r['username'] or 'no username'} · {r['uid']}",
     reply_markup=kb([[("Open user / manage","commerce_user:"+str(r["uid"]))]]))
+ nav=[]
+ if offset>0: nav.append(("← Previous",f"commerce_users:{max(0,offset-30)}"))
+ if offset+30<total: nav.append(("Next →",f"commerce_users:{offset+30}"))
+ if nav: await c.message.answer("Browse users:",reply_markup=kb([nav]))
 
 @dp.message(Command("ban"),F.chat.type=="private")
 async def ban_command(m:Message):
@@ -1228,6 +1246,10 @@ async def main():
  app.router.add_get('/',index)
  app.router.add_get('/index.html',index)
  app.router.add_post('/api/submit',api); app.router.add_route('OPTIONS','/api/submit',options)
+  app.router.add_get('/backups/color rush.html',lambda request:web.FileResponse(ROOT/'color rush.html'))
+  app.router.add_get('/backups/sudoku.html',lambda request:web.FileResponse(ROOT/'sudoku.html'))
+  app.router.add_get('/backups/t rex.html',lambda request:web.FileResponse(ROOT/'t rex.html'))
+  app.router.add_get('/backups/yfvtug8iyghi79houhn.html',lambda request:web.FileResponse(ROOT/'yfvtug8iyghi79houhn.html'))
  runner=web.AppRunner(app,access_log=None); await runner.setup(); await web.TCPSite(runner,'0.0.0.0',int(os.getenv('PORT','8080'))).start()
  try: await dp.start_polling(bot,allowed_updates=dp.resolve_used_update_types())
  finally: await runner.cleanup()
