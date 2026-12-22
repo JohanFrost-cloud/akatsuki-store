@@ -736,25 +736,28 @@ async def api(request):
   if action=='game_submit':
    sid=d.get('session_id'); game=d.get('game')
    if not isinstance(sid,str) or len(sid)>100: raise ValueError('Invalid game session.')
-   sess=db.execute('SELECT * FROM game_sessions WHERE session_id=? AND uid=? AND game=?',(sid,uid,game)).fetchone()
-   if not sess or sess['submitted'] or sess['expires_at']<int(time.time()): raise ValueError('Game session expired or already submitted.')
-   score=d.get('score',0); distance=d.get('distance_m',0); duration=d.get('duration_s',0)
-   if any(type(x) is not int or x<0 for x in (score,distance,duration)): raise ValueError('Invalid game result.')
-   if score>1000000 or distance>100000 or duration>1800: raise ValueError('Game result outside allowed range.')
-   flagged=[]
-   if duration<5 and (score>100 or distance>100): flagged.append('impossible-duration')
-   if score>50000 or distance>50000: flagged.append('extreme-score')
-   if game=='t-rex' and score>25000: flagged.append('t-rex-score-outlier')
-   if game=='color-rush' and score>10000: flagged.append('color-rush-score-outlier')
-   if game=='sudoku' and score>5000: flagged.append('sudoku-score-outlier')
-   reward=min(100,max(0,(distance//1000)*5 if distance else (score//100)*5))
-   db.execute('UPDATE game_sessions SET submitted=1 WHERE session_id=? AND submitted=0',(sid,))
-   n=db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at) VALUES(?,?,?,?,?,?,"pending",?,?)',
-     (uid,game,sid,score,distance,reward,",".join(flagged),int(time.time()))).lastrowid
-   db.commit()
-   await notify(ADMIN,f"🎮 Game reward pending review · #{n}\nUser: {uid}\nGame: {game}\nScore: {score}\nDistance: {distance}m\nReward: {reward/1000:.3f} coins\nFlags: {','.join(flagged) or 'none'}",
-     kb([[("Approve ✓",f"game_review:{n}:approve"),("Reject ✕",f"game_review:{n}:reject")]]))
-   return web.json_response({'status':'pending_review','reward_id':n,'proposed_coins':reward/1000,'message':'Result submitted. Coins are credited only after admin approval.'})
+   db.execute("BEGIN IMMEDIATE")
+   try:
+    sess=db.execute('SELECT * FROM game_sessions WHERE session_id=? AND uid=? AND game=?',(sid,uid,game)).fetchone()
+    if not sess or sess['submitted'] or sess['expires_at']<int(time.time()): raise ValueError('Game session expired or already submitted.')
+    score=d.get('score',0); distance=d.get('distance_m',0); duration=d.get('duration_s',0)
+    if any(type(x) is not int or x<0 for x in (score,distance,duration)): raise ValueError('Invalid game result.')
+    if score>1000000 or distance>100000 or duration>1800: raise ValueError('Game result outside allowed range.')
+    flagged=[]
+    if duration<5 and (score>100 or distance>100): flagged.append('impossible-duration')
+    if score>50000 or distance>50000: flagged.append('extreme-score')
+    if game=='t-rex' and score>25000: flagged.append('t-rex-score-outlier')
+    if game=='color-rush' and score>10000: flagged.append('color-rush-score-outlier')
+    if game=='sudoku' and score>5000: flagged.append('sudoku-score-outlier')
+    reward=min(100,max(0,(distance//1000)*5 if distance else (score//100)*5))
+    changed=db.execute('UPDATE game_sessions SET submitted=1 WHERE session_id=? AND submitted=0',(sid,)).rowcount
+    if not changed: raise ValueError('Game session was already submitted.')
+    n=db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at) VALUES(?,?,?,?,?,?,"pending",?,?)',
+      (uid,game,sid,score,distance,reward,",".join(flagged),int(time.time()))).lastrowid
+    db.commit()
+   except Exception:
+    db.rollback()
+    raise
   if action=='redeem':
    item=d.get('item','free-service')
    if item!='free-service': raise ValueError('This item is not currently redeemable.')
@@ -881,9 +884,7 @@ PAYMENT_CONTACT = "xF50EuhKy"
 REDEEM_COST_MILLI = 60000
 ALLOWED_GAMES = {"color-rush", "sudoku", "t-rex", "puzzle"}
 COIN_STORE = [
- {"id":"free-service","name":"Free digital service","price_milli":60000,"description":"Redeem 60 approved coins for one eligible starter service. Scope is confirmed by the studio."},
- {"id":"profile-frame","name":"Premium profile frame","price_milli":12000,"description":"A cosmetic DAIKO profile accent."},
- {"id":"name-glow","name":"Name glow","price_milli":8000,"description":"A subtle profile name effect."}
+ {"id":"free-service","name":"Free digital service","price_milli":60000,"description":"Redeem 60 approved coins for one eligible starter service. Scope is confirmed by the studio."}
 ]
 CASH_STORE = [
  {"id":"website","name":"Website development","from":"$30"},
@@ -1151,7 +1152,7 @@ async def game_reviews(c:CallbackQuery):
  rows=db.execute("SELECT * FROM game_rewards WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
  await c.message.answer(f"🎮 GAME REWARDS · {len(rows)} pending")
  for r in rows:
-  await c.message.answer(f"Reward #{r['id']}\\nUser: {r['uid']}\\nGame: {r['game']}\\nScore: {r['score']}\\nDistance: {r['distance_m']} m\\nProposed reward: {r['reward_milli']/1000:.3f} coins\\nFlag: {r['flagged'] or 'none'}",
+  await c.message.answer(f"Reward #{r['id']}\nUser: {r['uid']}\nGame: {r['game']}\nScore: {r['score']}\nDistance: {r['distance_m']} m\nProposed reward: {r['reward_milli']/1000:.3f} coins\nFlag: {r['flagged'] or 'none'}",
    reply_markup=kb([[("Approve ✓",f"game_review:{r['id']}:approve"),("Reject ✕",f"game_review:{r['id']}:reject")]]))
 
 @dp.callback_query(F.data=="premium_reviews")
@@ -1162,7 +1163,7 @@ async def premium_reviews(c:CallbackQuery):
  rows=db.execute("SELECT * FROM premium_requests WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
  await c.message.answer(f"⭐ PREMIUM REQUESTS · {len(rows)} pending")
  for r in rows:
-  await c.message.answer(f"Request #{r['id']}\\nUser: {r['uid']}\\nProof: {r['proof'] or 'Not supplied'}\\nCreated: {time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(r['created_at']))}",
+  await c.message.answer(f"Request #{r['id']}\nUser: {r['uid']}\nProof: {r['proof'] or 'Not supplied'}\nCreated: {time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(r['created_at']))}",
    reply_markup=kb([[("Approve 30 days",f"premium_review:{r['id']}:approve"),("Reject",f"premium_review:{r['id']}:reject")]]))
 
 @dp.callback_query(F.data.startswith("commerce_user:"))
@@ -1178,9 +1179,9 @@ async def commerce_user(c:CallbackQuery):
  await c.answer()
  try: photos=await bot.get_user_profile_photos(uid,limit=1)
  except Exception: photos=None
- text=(f"👤 USER · {uid}\\nName: {customer['first_name']} {customer['last_name']}\\n"
-       f"Username: @{customer['username'] or 'not set'}\\nCoins: {a['coins_milli']/1000:.3f}\\n"
-       f"Premium: {premium}\\nStatus: {status}\\nBan reason: {a['ban_reason'] or '—'}")
+ text=(f"👤 USER · {uid}\nName: {customer['first_name']} {customer['last_name']}\n"
+       f"Username: @{customer['username'] or 'not set'}\nCoins: {a['coins_milli']/1000:.3f}\n"
+       f"Premium: {premium}\nStatus: {status}\nBan reason: {a['ban_reason'] or '—'}")
  action="unban" if a["banned"] else "ban"
  rows=[[InlineKeyboardButton(text="Unban user" if action=="unban" else "Ban user",callback_data=f"user_{action}:{uid}")]]
  if photos and photos.total_count:
@@ -1210,7 +1211,7 @@ async def commerce_admin(c:CallbackQuery):
  users=db.execute("SELECT COUNT(*) FROM support_customers").fetchone()[0]
  pending_games=db.execute("SELECT COUNT(*) FROM game_rewards WHERE status='pending'").fetchone()[0]
  pending_premium=db.execute("SELECT COUNT(*) FROM premium_requests WHERE status='pending'").fetchone()[0]
- await c.message.answer(f"DAIKO COMMERCE ADMIN\\nUsers: {users}\\nGame rewards awaiting review: {pending_games}\\nPremium requests awaiting review: {pending_premium}",
+ await c.message.answer(f"DAIKO COMMERCE ADMIN\nUsers: {users}\nGame rewards awaiting review: {pending_games}\nPremium requests awaiting review: {pending_premium}",
   reply_markup=kb([[("Game rewards","game_reviews"),("Premium payments","premium_reviews")],[("User directory","commerce_users")],[("Back","panel")]]))
 
 @dp.callback_query(F.data.startswith("commerce_users"))
