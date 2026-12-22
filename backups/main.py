@@ -718,7 +718,9 @@ async def api(request):
    return web.json_response({'account':a,'transactions':[dict(x) for x in rows]})
   if action=='premium_request':
    old=db.execute("SELECT id FROM premium_requests WHERE uid=? AND status='pending'",(uid,)).fetchone()
-   if old: return web.json_response({'status':'pending','id':old['id'],'payment_contact':PAYMENT_CONTACT})
+   if old:
+    me=await bot.get_me()
+    return web.json_response({'status':'pending','id':old['id'],'payment_contact':PAYMENT_CONTACT,'bot_url':f'https://t.me/{me.username}','message':'A premium request is already pending. Submit your receipt in the bot chat.'})
    n=db.execute('INSERT INTO premium_requests(uid,created_at) VALUES(?,?)',(uid,int(time.time()))).lastrowid; db.commit()
    await notify(ADMIN,f"⭐ Premium payment verification requested\nUser: {uid}\nName: {identity_fields(user)[0]}\nRequest: #{n}")
    me=await bot.get_me()
@@ -987,8 +989,6 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
  if key=="coins":
   a=account_payload(uid)
   rows=[[InlineKeyboardButton(text=f"🎁 Free digital service · 60 coins",callback_data="redeem:free-service")],
-        [InlineKeyboardButton(text="◈ Profile frame · 12 coins",callback_data="redeem:profile-frame")],
-        [InlineKeyboardButton(text="◈ Name glow · 8 coins",callback_data="redeem:name-glow")],
         [InlineKeyboardButton(text="Back",callback_data="catalog:home")]]
   await c.message.answer(f"🪙 <b>COIN STORE</b>\n\nYour approved balance: <b>{a['coins']:.3f}</b> coins.\nPending game rewards are not spendable.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
  data={
