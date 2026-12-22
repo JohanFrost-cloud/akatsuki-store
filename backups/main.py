@@ -782,7 +782,8 @@ async def api(request):
     db.commit()
    except Exception:
     db.rollback(); raise
-   await notify(ADMIN,f"🎁 FREE SERVICE REDEMPTION #{n}\nUser: {uid}\n60 coins deducted.")
+   await notify(ADMIN,f"🎁 FREE SERVICE REDEMPTION #{n}\nUser: {uid}\n60 coins deducted.",
+     kb([[("Mark fulfilled",f"redemption_done:{n}"),("Cancel / refund",f"redemption_refund:{n}")]]))
    return web.json_response({'status':'pending','redemption_id':n,'message':'Redemption submitted. Admin will confirm service scope.'})
   if action=='membership': return web.json_response(await membership(uid))
   if action=='profile':
