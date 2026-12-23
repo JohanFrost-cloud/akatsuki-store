@@ -838,6 +838,7 @@ async def api(request):
    except Exception:
     db.rollback()
     raise
+   return web.json_response({'status':'pending','reward_id':n,'proposed_coins':reward/1000,'message':'Result submitted for administrator review. Pending coins are not spendable.'})
   if action=='redeem':
    item=d.get('item','free-service')
    if item!='free-service': raise ValueError('This item is not currently redeemable.')
