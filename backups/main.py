@@ -736,7 +736,11 @@ async def api(request):
     for item in d['remote_games'][:12]:
      if not isinstance(item,dict): continue
      gid=item.get('id'); url=item.get('url'); name=item.get('name','Game')
-     try: valid=urlparse(url); ok=valid.scheme=='https' and valid.hostname and valid.hostname.endswith('.github.io') and not valid.username and not valid.password
+     try:
+      valid=urlparse(url)
+      relative=isinstance(url,str) and url.startswith('./backups/') and '..' not in valid.path and valid.path.endswith('.html')
+      hosted=valid.scheme=='https' and valid.hostname and valid.hostname.endswith('.github.io') and not valid.username and not valid.password
+      ok=relative or hosted
      except Exception: ok=False
      if gid in ALLOWED_GAMES and ok and isinstance(name,str):
       items.append({'id':gid,'name':name[:40],'desc':str(item.get('desc','HTML game'))[:100],'symbol':str(item.get('symbol','◇'))[:4],'url':url[:500]})
