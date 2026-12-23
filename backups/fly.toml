@@ -1,4 +1,4 @@
-app = 'daiko'
+app = "akatsuki-new"
 primary_region = 'fra'
 
 [build]
