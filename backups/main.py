@@ -714,6 +714,62 @@ async def api(request):
   if acc['banned']: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
   if l not in T: raise ValueError('Invalid language.')
   if action in ('orders','delivery_get'): return await delivery.api(uid,d)
+  if action=='public_config':
+   row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
+   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
+   return web.json_response(cfg)
+  if action=='admin_config':
+   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
+   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
+   if isinstance(d.get('games'),dict):
+    cfg['games']={g:bool(d['games'].get(g,False)) for g in ALLOWED_GAMES}
+   if isinstance(d.get('remote_games'),list):
+    items=[]
+    for item in d['remote_games'][:12]:
+     if not isinstance(item,dict): continue
+     gid=item.get('id'); url=item.get('url'); name=item.get('name','Game')
+     try: valid=urlparse(url); ok=valid.scheme=='https' and valid.hostname and valid.hostname.endswith('.github.io') and not valid.username and not valid.password
+     except Exception: ok=False
+     if gid in ALLOWED_GAMES and ok and isinstance(name,str):
+      items.append({'id':gid,'name':name[:40],'desc':str(item.get('desc','HTML game'))[:100],'symbol':str(item.get('symbol','◇'))[:4],'url':url[:500]})
+    cfg['remote_games']=items
+   if isinstance(d.get('channels'),list):
+    chans=[]
+    for item in d['channels'][:2]:
+     if not isinstance(item,dict): continue
+     url=item.get('url','')
+     try: valid=urlparse(url); ok=valid.scheme=='https' and valid.hostname=='t.me'
+     except Exception: ok=False
+     if ok: chans.append({'url':url[:300],'name':str(item.get('name','Channel'))[:50]})
+    cfg['channels']=chans
+   db.execute("INSERT OR REPLACE INTO daiko_web_config(key,value) VALUES('public',?)",(json.dumps(cfg),)); db.commit()
+   return web.json_response({'status':'saved','config':cfg})
+  if action=='admin_users':
+   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   rows=db.execute("""SELECT s.uid id,s.first_name,s.last_name,s.username,
+     COALESCE(a.coins_milli,0)/1000.0 coins,COALESCE(a.banned,0) banned
+     FROM support_customers s LEFT JOIN commerce_accounts a ON a.uid=s.uid
+     ORDER BY s.number DESC LIMIT 100""").fetchall()
+   return web.json_response({'users':[dict(x) for x in rows]})
+  if action=='admin_command':
+   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
+   if not isinstance(target,str) or not target.isdigit() or len(target)>20: raise ValueError('Invalid target user.')
+   target_id=int(target); ensure_account(target_id)
+   if command in ('ban','unban'):
+    banned=1 if command=='ban' else 0
+    db.execute("UPDATE commerce_accounts SET banned=?,ban_reason=? WHERE uid=?",(banned,'Administrator action' if banned else '',target_id)); db.commit()
+    await notify(target_id,'Your DAIKO account access has been restricted.' if banned else 'Your DAIKO account restriction has been lifted.')
+   elif command in ('notify','warn'):
+    if not message: raise ValueError('Enter a message.')
+    await notify(target_id,('⚠️ Warning: ' if command=='warn' else '')+message)
+   elif command in ('coin_add','coin_remove'):
+    delta=1000 if command=='coin_add' else -1000
+    credit_coins(target_id,delta,'Administrator adjustment',f'admin:{uid}:{target_id}:{secrets.token_hex(8)}'); db.commit()
+    await notify(target_id,('1 coin was added to' if delta>0 else '1 coin was deducted from')+' your DAIKO balance.')
+   else: raise ValueError('Unsupported admin command.')
+   return web.json_response({'status':'ok'})
   if action=='commerce':
    a=account_payload(uid)
    pending=db.execute("SELECT COUNT(*) FROM game_rewards WHERE uid=? AND status='pending'",(uid,)).fetchone()[0]
@@ -884,6 +940,7 @@ CREATE TABLE IF NOT EXISTS redemptions(
 CREATE INDEX IF NOT EXISTS game_rewards_pending ON game_rewards(status,id);
 CREATE INDEX IF NOT EXISTS premium_requests_pending ON premium_requests(status,id);
 CREATE INDEX IF NOT EXISTS coin_ledger_uid ON coin_ledger(uid,id);
+CREATE TABLE IF NOT EXISTS daiko_web_config(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 """)
 db.commit()
 
