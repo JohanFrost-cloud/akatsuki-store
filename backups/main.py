@@ -714,6 +714,13 @@ async def api(request):
   if acc['banned']: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
   if l not in T: raise ValueError('Invalid language.')
   if action in ('orders','delivery_get'): return await delivery.api(uid,d)
+  if action=='assessment_result':
+   result=d.get('result'); answers=d.get('answers')
+   if result not in MBTI or not isinstance(answers,list) or len(answers)!=25: raise ValueError('Invalid assessment result.')
+   if any(not isinstance(x,dict) or x.get('choice') not in ('A','B') for x in answers): raise ValueError('Invalid assessment answers.')
+   db.execute("INSERT OR REPLACE INTO daiko_assessments(uid,result,answers,updated_at) VALUES(?,?,?,?)",(uid,result,json.dumps(answers),int(time.time())))
+   db.commit()
+   return web.json_response({'status':'saved','result':result})
   if action=='public_config':
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
    cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
@@ -944,6 +951,7 @@ CREATE INDEX IF NOT EXISTS game_rewards_pending ON game_rewards(status,id);
 CREATE INDEX IF NOT EXISTS premium_requests_pending ON premium_requests(status,id);
 CREATE INDEX IF NOT EXISTS coin_ledger_uid ON coin_ledger(uid,id);
 CREATE TABLE IF NOT EXISTS daiko_web_config(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS daiko_assessments(uid INTEGER PRIMARY KEY,result TEXT NOT NULL,answers TEXT NOT NULL,updated_at INTEGER NOT NULL);
 """)
 db.commit()
 
