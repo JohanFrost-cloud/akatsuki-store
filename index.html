@@ -478,7 +478,7 @@ html.mbx-open .ak-wm-particle,html.mbx-open .ak-wm-aura{animation-play-state:pau
 
 </style><script>
 // Set to your deployed HTTPS backend origin, without a trailing slash.
-window.AK_CONFIG = { apiBase: 'https://lean-improving-disabilities-flour.trycloudflare.com' };
+window.AK_CONFIG = { apiBase: 'https://akatsuki-new.fly.dev' };
 
 </script>
 <style>
@@ -1922,36 +1922,28 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   syncAccount();
   window.addEventListener('ak-profile-refresh',()=>{setTimeout(syncAccount,50)});
 
-  // Local preview wallet. Production balances must be calculated and stored by the bot backend.
-  let wallet=read('ak-wallet:'+userId,{balance:1,lastClaim:'',boostUntil:0,inventory:[]}); // One-time 1-coin preview starter balance so a first-time player can enter a game. The backend must seed the same welcome credit for real accounts.
-  wallet.balance=Math.max(0,Number(wallet.balance)||0); wallet.inventory=Array.isArray(wallet.inventory)?wallet.inventory:[];
-  function saveWallet(){write('ak-wallet:'+userId,wallet);window.akCoinBalance=wallet.balance;syncWallet();try{window.akRenderBag?.()}catch{}}
+  // Wallet is server-authoritative. Never mint, spend or persist coins in browser storage.
+  let wallet={balance:0,lastClaim:'',boostUntil:0,inventory:[]};
   function fmt(n){return (Number(n)||0).toFixed(5)}
+  function saveWallet(){syncWallet();try{window.akRenderBag?.()}catch{}}
   function syncWallet(){
     window.akCoinBalance=wallet.balance;
     $('akCoinAmount').textContent=fmt(wallet.balance);$('akCrBalance').textContent=fmt(wallet.balance);$('akGamesBalance').textContent=fmt(wallet.balance)+' ◈';
-    $('akWalletSync').textContent=window.akBackendReady?'SERVER SYNC':'DEVICE PREVIEW';
-    const review=$('akBagReview'); if(review){if(wallet.balance>60){review.textContent='30% discount unlocked · 60+ coins';review.style.color='#8ee5ac'}else{review.textContent='';}}
+    $('akWalletSync').textContent=window.akBackendReady?'SERVER SYNC':'CONNECTING';
+    const review=$('akBagReview');if(review){if(wallet.balance>=60){review.textContent='60+ approved coins · free service available';review.style.color='#8ee5ac'}else{review.textContent='';}}
   }
-  const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  async function claimDaily(){
-    const day=localDay(); if(wallet.lastClaim===day){syncWallet();return;}
-    const boosted=Number(wallet.boostUntil)>Date.now(); const amount=boosted?0.0005:0.00025;
-    try{
-      const r=await api({action:'daily_claim',amount,boosted});
-      if(Number.isFinite(Number(r.balance))) wallet.balance=Number(r.balance); else wallet.balance+=amount;
-      wallet.lastClaim=day; if(Number(r.boost_until))wallet.boostUntil=Number(r.boost_until); window.akBackendReady=true;
-      toast('DAILY COIN · +'+fmt(amount));
-    }catch(e){ wallet.balance+=amount; wallet.lastClaim=day; toast('DAILY COIN · +'+fmt(amount)+' · DEVICE PREVIEW'); }
-    saveWallet();
+  async function refreshWallet(){
+    const r=await api({action:'wallet'});
+    const account=r.account||{};
+    wallet.balance=Math.max(0,Number(account.coins)||0);
+    window.akPremiumActive=account.premium===true;
+    window.akBackendReady=true;saveWallet();
+    return r;
   }
-  function addCoins(n){wallet.balance=Math.max(0,Math.round((wallet.balance+n)*100000)/100000);saveWallet()}
-  function spendCoins(n){if(wallet.balance+1e-9<n)return false;wallet.balance=Math.round((wallet.balance-n)*100000)/100000;saveWallet();return true}
-  claimDaily();
-
+  refreshWallet().catch(()=>{wallet.balance=0;window.akBackendReady=false;saveWallet();toast('Connect through Telegram to load your verified wallet.')});
   // Channel boost. Telegram membership must be confirmed by the bot, not by a browser button.
-  const defaultChannels=[{name:'@qwastui',url:'https://t.me/qwastui'}];
-  let channels=read('ak-channel-tasks',defaultChannels); if(!Array.isArray(channels))channels=defaultChannels;
+  const defaultChannels=[];
+  let channels=[];
   function validTelegramUrl(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='t.me'}catch{return false}}
   function renderChannels(){
     const list=$('akChannelList');list.replaceChildren();
@@ -1969,9 +1961,11 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     });
   }
   renderChannels();
+  const channelTaskPanel=$('akChannelList')?.closest('.ak-channel-tasks');if(channelTaskPanel)channelTaskPanel.hidden=true;
+  const adminChannelPanel=$('akAdminChannels')?.closest('.ak-admin-section');if(adminChannelPanel)adminChannelPanel.hidden=true;
 
   // Games are user-authored HTML documents hosted on GitHub Pages.
-  const defaultGameLinks=[{id:'dino-run',name:'Dino Run',desc:'T-Rex runner · add its GitHub Pages HTML URL in Admin.',symbol:'D',url:''}];
+  const defaultGameLinks=[{id:'t-rex',name:'Dino Run',desc:'T-Rex runner · add its GitHub Pages HTML URL in Admin.',symbol:'D',url:''}];
   let remoteGames=read('ak-remote-game-links',defaultGameLinks);
   if(!Array.isArray(remoteGames))remoteGames=defaultGameLinks.slice();
   remoteGames=remoteGames.filter(g=>g&&typeof g==='object').map(g=>({
@@ -1983,6 +1977,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   }));
   let gameState=read('ak-games-open',{});if(!gameState||typeof gameState!=='object')gameState={};
   function slug(v){return String(v||'game').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'game'}
+  function allowedGameId(name){const n=slug(name);if(n.includes('color')||n.includes('rush'))return 'color-rush';if(n.includes('sudoku'))return 'sudoku';if(n.includes('dino')||n.includes('rex'))return 't-rex';if(n.includes('puzzle'))return 'puzzle';return ''}
   function validGameUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&(/(^|\.)github\.io$/i).test(u.hostname)&&!u.username&&!u.password}catch{return false}}
   function renderGameCards(){
     const host=$('akGameCards');host.replaceChildren();
@@ -1991,7 +1986,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
       const card=document.createElement('article');card.className='ak-game-card ak-remote-game-card';
       const symbol=document.createElement('span');symbol.className='ak-game-symbol';symbol.textContent=g.symbol||'◇';
       const title=document.createElement('strong');title.textContent=g.name;
-      const desc=document.createElement('small');desc.textContent=(g.desc||'HTML game')+' · 1 coin';
+      const desc=document.createElement('small');desc.textContent=(g.desc||'HTML game')+' · FREE ENTRY · rewards reviewed';
       const btn=document.createElement('button');btn.type='button';
       const ready=!!g.url,open=!!gameState[g.id];
       btn.textContent=!ready?'LINK REQUIRED':open?'PLAY':'CLOSED';btn.disabled=!ready||!open;
@@ -2003,21 +1998,28 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   (async()=>{try{const r=await api({action:'public_config'});if(r.games&&typeof r.games==='object'){gameState={...gameState,...r.games};write('ak-games-open',gameState)}if(Array.isArray(r.remote_games)){remoteGames=r.remote_games.filter(g=>g&&typeof g==='object'&&validGameUrl(g.url)).map(g=>({id:String(g.id||slug(g.name)),name:String(g.name||'Game'),desc:String(g.desc||'HTML game'),symbol:String(g.symbol||'◇'),url:g.url}));write('ak-remote-game-links',remoteGames)}if(Array.isArray(r.channels)){channels=r.channels.slice(0,2);write('ak-channel-tasks',channels)}window.akBackendReady=true;renderGameCards();renderChannels();renderAdminSwitches()}catch{}})();
   function showGames(){openControl('akCrGames','GAMES');renderGameCards();renderChannels()}
   $('akOpenGames').addEventListener('click',showGames);$('akGamesBack').addEventListener('click',()=>openControl());
-  function gameStageBack(){const stage=$('akGameStage');stage.replaceChildren();stage.hidden=true;$('akGameCards').hidden=false;activeRemoteGame=null;renderGameCards();}
+  function gameStageBack(){const stage=$('akGameStage');stage.replaceChildren();stage.hidden=true;$('akGameCards').hidden=false;activeRemoteGame=null;activeGameSession='';activeGameStartedAt=0;renderGameCards();}
   let activeRemoteGame=null;
-  function entryRemote(g){if(!gameState[g.id]){toast('GAME CLOSED BY ADMIN');return false;}if(!g.url||!validGameUrl(g.url)){toast('GAME PAGE NOT CONNECTED');return false;}if(!spendCoins(1)){toast('NOT ENOUGH COINS · 1 REQUIRED');return false;}try{tg?.HapticFeedback?.impactOccurred('medium')}catch{}window.akAudio?.play('open');return true;}
+  let activeGameSession='',activeGameStartedAt=0;
+  function entryRemote(g){if(!gameState[g.id]){toast('GAME CLOSED BY ADMIN');return false;}if(!g.url||!validGameUrl(g.url)){toast('GAME PAGE NOT CONNECTED');return false;}if(!['color-rush','sudoku','t-rex','puzzle'].includes(g.id)){toast('THIS GAME IS NOT ENABLED FOR VERIFIED REWARDS');return false;}return true;}
   async function startRemoteGame(g){
     if(!entryRemote(g))return;
-    try{const result=await api({action:'game_play',game:g.id,entry_fee:1});if(result&&Number.isFinite(Number(result.balance))){wallet.balance=Number(result.balance);saveWallet();}}
-    catch{/* Device preview: the one-coin local wallet was already updated. Production must check the server. */}
-    activeRemoteGame=g;$('akGameCards').hidden=true;const host=$('akGameStage');host.replaceChildren();host.hidden=false;
+    let session;
+    try{session=await api({action:'game_start',game:g.id});}
+    catch(e){toast(e.message||'SERVER SESSION REQUIRED · GAME NOT STARTED');return;}
+    if(!session?.session_id){toast('SERVER DID NOT ISSUE A GAME SESSION');return;}
+    try{tg?.HapticFeedback?.impactOccurred('medium')}catch{}window.akAudio?.play('open');
+    activeRemoteGame=g;activeGameSession=session.session_id;activeGameStartedAt=Date.now();
+    $('akGameCards').hidden=true;const host=$('akGameStage');host.replaceChildren();host.hidden=false;
     const bar=document.createElement('div');bar.className='ak-remote-game-bar';
     const name=document.createElement('strong');name.textContent=g.name;
     const actions=document.createElement('div');actions.className='ak-remote-game-actions';
     const open=document.createElement('a');open.href=g.url;open.target='_blank';open.rel='noopener';open.textContent='OPEN ↗';open.className='ak-remote-game-open';
     const back=document.createElement('button');back.type='button';back.className='ak-game-back';back.textContent='CLOSE GAME';back.addEventListener('click',gameStageBack);
     actions.append(open,back);bar.append(name,actions);
-    const frame=document.createElement('iframe');frame.id='akRemoteGameFrame';frame.title=g.name;frame.src=g.url;frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gamepad; autoplay';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups');
+    const frame=document.createElement('iframe');frame.id='akRemoteGameFrame';frame.title=g.name;
+    const gameUrl=new URL(g.url);gameUrl.searchParams.set('daikoSession',activeGameSession);frame.src=gameUrl.href;
+    frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gamepad; autoplay';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups');
     host.append(bar,frame);
   }
   const paidDistanceSessions=new Set();
@@ -2027,15 +2029,16 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     if(event.origin!==expectedOrigin)return;
     const payload=event.data;if(!payload||payload.type!=='daiko-game-distance')return;
     const distance=Math.floor(Number(payload.distanceM));if(!Number.isFinite(distance)||distance<1000){toast('1,000 METRES REQUIRED');return;}
-    const session=String(payload.sessionId||'').slice(0,100);const sessionKey=game.id+':'+(session||String(distance));
-    if(paidDistanceSessions.has(sessionKey)){toast('THIS RUN WAS ALREADY SUBMITTED');return;}
+    const sessionKey=game.id+':'+activeGameSession;
+    if(!activeGameSession||paidDistanceSessions.has(sessionKey)){toast('THIS RUN HAS NO VALID SERVER SESSION');return;}
     paidDistanceSessions.add(sessionKey);
-    const reward=Math.round(Math.floor(distance/1000)*0.005*100000)/100000;
+    const duration=Math.max(1,Math.floor((Date.now()-activeGameStartedAt)/1000));
     try{
-      const result=await api({action:'game_distance_reward',game:game.id,distance_m:distance,reward,session_id:session});
-      if(result?.granted===true){if(Number.isFinite(Number(result.balance)))wallet.balance=Number(result.balance);else wallet.balance=Math.round((wallet.balance+reward)*100000)/100000;saveWallet();toast('DISTANCE VERIFIED · +'+fmt(reward)+' COINS');window.akAudio?.play('success');purchaseFX();}
-      else{paidDistanceSessions.delete(sessionKey);toast(result?.message||'DISTANCE NOT VERIFIED');}
-    }catch{paidDistanceSessions.delete(sessionKey);toast('DISTANCE RECEIVED · SERVER VERIFICATION REQUIRED');}
+      const result=await api({action:'game_submit',game:game.id,distance_m:distance,score:0,duration_s:duration,session_id:activeGameSession});
+      toast(result?.message||'RUN SUBMITTED · PENDING ADMIN REVIEW');
+      await refreshWallet().catch(()=>{});
+      window.akAudio?.play('success');
+    }catch(e){paidDistanceSessions.delete(sessionKey);toast(e.message||'SUBMISSION FAILED · SESSION NOT CREDITED');}
   });
   function purchaseFX(){const bag=$('akProjectBag');if(bag){bag.classList.remove('ak-success-flash');void bag.offsetWidth;bag.classList.add('ak-success-flash')}window.akAudio?.play('success');try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}}
   window.addEventListener('ak-purchase-success',purchaseFX);
@@ -2126,23 +2129,23 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     catch(e){toast('NOT SENT · ADMIN BACKEND REQUIRED');adminNote('Action not applied: '+e.message);}
   }
   $('akOpenAdmin').addEventListener('click',()=>{if(!isAdmin){toast('ADMIN ACCESS DENIED');return}openControl('akCrAdmin','ADMIN');renderAdminSwitches();renderAdminChannels();loadAdminUsers()});
-  $('akAddGameUrl').addEventListener('click',()=>{const name=$('akNewGameName').value.trim(),url=$('akNewGameUrl').value.trim();if(!name){toast('ENTER A GAME NAME');return;}if(!validGameUrl(url)){toast('USE A VALID HTTPS GITHUB PAGES URL');return;}const id=slug(name);const existing=remoteGames.find(g=>g.id===id);const game={id,name:name.slice(0,40),desc:existing?.desc||'Custom HTML game',symbol:existing?.symbol||'◇',url};if(existing)Object.assign(existing,game);else remoteGames.push(game);if(!(id in gameState))gameState[id]=false;write('ak-remote-game-links',remoteGames);write('ak-games-open',gameState);$('akNewGameName').value='';$('akNewGameUrl').value='';renderGameCards();renderAdminSwitches();toast(existing?'GAME LINK UPDATED':'GAME ADDED · CLOSED BY DEFAULT');});
+  $('akAddGameUrl').addEventListener('click',()=>{const name=$('akNewGameName').value.trim(),url=$('akNewGameUrl').value.trim();if(!name){toast('ENTER A GAME NAME');return;}if(!validGameUrl(url)){toast('USE A VALID HTTPS GITHUB PAGES URL');return;}const id=allowedGameId(name);if(!id){toast('USE ONE OF: COLOR RUSH, SUDOKU, DINO RUN OR PUZZLE');return;}const existing=remoteGames.find(g=>g.id===id);const game={id,name:name.slice(0,40),desc:existing?.desc||'Custom HTML game',symbol:existing?.symbol||'◇',url};if(existing)Object.assign(existing,game);else remoteGames.push(game);if(!(id in gameState))gameState[id]=false;write('ak-remote-game-links',remoteGames);write('ak-games-open',gameState);$('akNewGameName').value='';$('akNewGameUrl').value='';renderGameCards();renderAdminSwitches();toast(existing?'GAME LINK UPDATED':'GAME ADDED · CLOSED BY DEFAULT');});
   $('akSaveGameLinks').addEventListener('click',async()=>{write('ak-remote-game-links',remoteGames);write('ak-games-open',gameState);try{await api({action:'admin_config',remote_games:remoteGames,games:gameState});window.akBackendReady=true;adminNote('Game library published to the server.');toast('GAME LIST PUBLISHED');}catch{adminNote('Saved on this device only. Backend must store remote_games for all users.');toast('LOCAL SAVE · SERVER NOT CONNECTED');}});
   $('akAdminBack').addEventListener('click',()=>openControl());$('akLoadUsers').addEventListener('click',loadAdminUsers);
-  $('akAddChannel').addEventListener('click',()=>{const url=$('akNewChannelUrl').value.trim(),name=$('akNewChannelName').value.trim();if(!validTelegramUrl(url)){toast('ENTER A VALID HTTPS T.ME LINK');return}if(channels.length>=2){toast('MAXIMUM TWO CHANNEL TASKS');return}channels.push({url,name:name||url.replace('https://t.me/','@')});$('akNewChannelUrl').value='';$('akNewChannelName').value='';renderAdminChannels();renderChannels()});
-  $('akSaveChannels').addEventListener('click',async()=>{write('ak-channel-tasks',channels);renderChannels();try{await api({action:'admin_config',channels,remote_games:remoteGames,games:gameState});window.akBackendReady=true;adminNote('Channel tasks saved for all users.')}catch{adminNote('Saved on this device only. Add backend support to publish to all users.')}});
+  $('akAddChannel').addEventListener('click',()=>toast('Channel bonus verification is not enabled on this backend yet.'));
+  $('akSaveChannels').addEventListener('click',()=>toast('Channel bonus verification is not enabled on this backend yet.'));
   $('akAdminSendNotice').addEventListener('click',()=>sendAdminCommand('notify',$('akAdminTargetId').value.trim(),$('akAdminNoticeText').value.trim()));
   syncWallet();
 
   // Service bag / order submission receives a 30% requested discount after 60 coins.
-  const oldOrderSubmit=$('submit');if(oldOrderSubmit){oldOrderSubmit.addEventListener('click',()=>{if(wallet.balance>60){const review=$('akBagReview');if(review)review.textContent='30% discount requested · server confirmation required';}},true)}
+  const oldOrderSubmit=$('submit');if(oldOrderSubmit){oldOrderSubmit.addEventListener('click',()=>{if(wallet.balance>=60){const review=$('akBagReview');if(review)review.textContent='60+ approved coins · redeem a free service in the coin store';}},true)}
   // Existing store animations remain intact; add the green confirmed-order flash only after backend success.
   const notice=$('notice');if(notice){const observer=new MutationObserver(()=>{if((notice.textContent||'').toLowerCase().includes('received')){purchaseFX()}});observer.observe(notice,{childList:true,subtree:true,characterData:true})}
 
   // Existing sound engine uses original WebAudio tones. Add a crisp two-part digital tap and retain its success chime.
   window.akControlToast=toast;
   window.akControlAPI=api;
-  window.akControlWallet={get balance(){return wallet.balance},add:addCoins,spend:spendCoins};
+  window.akControlWallet={get balance(){return wallet.balance},refresh:refreshWallet};
   if(isAdmin){$('akOpenAdmin').hidden=false;}
   if(!user?.id){$('akCrVerify').textContent='GUEST';}
   if(user?.id&&idNode)idNode.textContent='TELEGRAM ID · '+String(user.id);
