@@ -792,6 +792,9 @@ async def api(request):
   if action=='game_start':
    game=d.get('game')
    if game not in ALLOWED_GAMES: raise ValueError('Unknown game.')
+   config_row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
+   game_config=json.loads(config_row['value']) if config_row else {'games':{g:True for g in ALLOWED_GAMES}}
+   if not game_config.get('games',{}).get(game,False): return web.json_response({'error':'This game is currently disabled.'},status=403)
    recent=db.execute('SELECT COUNT(*) FROM game_sessions WHERE uid=? AND created_at>?',(uid,int(time.time())-3600)).fetchone()[0]
    if recent>=12: return web.json_response({'error':'Game session limit reached. Try again later.'},status=429)
    sid=secrets.token_urlsafe(24); now=int(time.time())
