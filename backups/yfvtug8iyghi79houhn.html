@@ -625,6 +625,7 @@
           state.boredTimeout = setTimeout(() => {
             state.boredPhase = 0;
             state.boredomDone = true;
+            try { window.parent.postMessage({type:'daiko-game-result',game:'puzzle',score:100,distance_m:0,duration_s:10},location.origin); } catch(e) {}
             applyBackgroundBlur(false);
             centerOverlay.classList.remove('active');
             stopAtoms();

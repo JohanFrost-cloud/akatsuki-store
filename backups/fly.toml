@@ -1,4 +1,4 @@
-app = 'daiko'
+app = "akatsuki-new"
 primary_region = 'fra'
 
 [build]
@@ -16,3 +16,7 @@ primary_region = 'fra'
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
+
+[mounts]
+  source = 'daiko_data'
+  destination = '/data'

@@ -276,6 +276,7 @@
           }
         } else {
           gameOver = true;
+          try { window.parent.postMessage({type:'daiko-game-result',game:'color-rush',score:score,distance_m:0,duration_s:Math.max(5,Math.floor(t/60))},location.origin); } catch(e) {}
           gameoverEl.classList.add('show');
           for (let j = 0; j < 40; j++) {
             particles.push({
