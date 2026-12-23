@@ -1,0 +1,35 @@
+name: Validate DAIKO
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile Python backend
+        run: python -m py_compile backups/main.py backups/telegram_login.py backups/delivery.py
+      - name: Check HTML and inline JavaScript
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text(encoding='utf-8')
+          backup = Path('backups/index.html').read_text(encoding='utf-8')
+          assert html == backup, 'Root and Fly-served index.html must remain synchronized'
+          blocks = re.findall(r'<script(?![^>]*src=)([^>]*)>(.*?)</script>', html, re.I | re.S)
+          for i, (attrs, code) in enumerate(blocks):
+              suffix = '.mjs' if re.search(r'type=["\\']module["\\']', attrs, re.I) else '.js'
+              Path(f'/tmp/daiko-inline-{i}{suffix}').write_text(code, encoding='utf-8')
+          print(f'Extracted {len(blocks)} inline script blocks.')
+          PY
+          for f in /tmp/daiko-inline-*; do node --check "$f"; done
