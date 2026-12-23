@@ -28,7 +28,7 @@ jobs:
           assert html == backup, 'Root and Fly-served index.html must remain synchronized'
           blocks = re.findall(r'<script(?![^>]*src=)([^>]*)>(.*?)</script>', html, re.I | re.S)
           for i, (attrs, code) in enumerate(blocks):
-              suffix = '.mjs' if re.search(r'type=["\\']module["\\']', attrs, re.I) else '.js'
+              suffix = '.mjs' if re.search(r'type=.*module', attrs, re.I) else '.js'
               Path(f'/tmp/daiko-inline-{i}{suffix}').write_text(code, encoding='utf-8')
           print(f'Extracted {len(blocks)} inline script blocks.')
           PY
