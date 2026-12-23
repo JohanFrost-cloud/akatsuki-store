@@ -1891,12 +1891,12 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     </div>
     <div id="akCrGames" class="ak-cr-view" hidden>
       <div class="ak-games-head"><div><span class="ak-cr-kicker">GAMES / HTML LIBRARY</span><h2>Games</h2></div><span class="ak-games-balance" id="akGamesBalance">0.00000 ◈</span></div>
-<p class="ak-game-library-note">Each game runs inside this window. Entry: 1 coin. Every completed 1,000 metres earns 0.0050 coins after server verification.</p>
+<p class="ak-game-library-note">Each game runs inside this window. Entry is free. Every completed 1,000 metres submits a proposed 0.0050-coin reward for administrator review; pending rewards are not spendable.</p>
 <div class="ak-game-cards" id="akGameCards"></div>
 <div hidden="" id="akGameStage"></div>
       <div class="ak-channel-tasks"><div class="ak-cr-label">CHANNEL TASKS / 2× COINS</div><p>Verified subscriptions activate a 2× daily coin bonus for 48 hours.</p><div id="akChannelList"></div></div>
       <button type="button" id="akGamesBack" class="ak-cr-muted">← SETTINGS</button>
-      <p class="ak-cr-footnote">Virtual coins only. No cash value or cash-out. Game results are server-authoritative only when the bot backend is connected.</p>
+      <p class="ak-cr-footnote">Virtual coins only. No cash value or cash-out. Game results are checked by the backend and rewards remain pending until administrator approval.</p>
     </div>
     <div id="akCrAdmin" class="ak-cr-view" hidden>
       <div class="ak-admin-head"><div><span class="ak-cr-kicker">RESTRICTED / ADMIN</span><h2>Control panel</h2></div><span class="ak-admin-id">8790634266</span></div>
@@ -2263,7 +2263,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
 
 <script id="daiko-commerce-ui-js">
 window.callAPI=window.akControlAPI;
-window.hasAuth=()=>!!window.Telegram?.WebApp?.initData;
+window.hasAuth=()=>!!window.Telegram?.WebApp?.initData||(typeof browserSignedIn!=='undefined'&&browserSignedIn);
 
 (()=>{'use strict';
  const $=id=>document.getElementById(id),dialog=$('daikoCommerceDialog'),content=$('dcContent'),form=$('dcOrderForm');
