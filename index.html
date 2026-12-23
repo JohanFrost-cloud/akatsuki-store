@@ -2043,7 +2043,12 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   const adminChannelPanel=$('akAdminChannels')?.closest('.ak-admin-section');if(adminChannelPanel)adminChannelPanel.hidden=true;
 
   // Games are user-authored HTML documents hosted on GitHub Pages.
-  const defaultGameLinks=[{id:'t-rex',name:'Dino Run',desc:'T-Rex runner · add its GitHub Pages HTML URL in Admin.',symbol:'D',url:''}];
+  const defaultGameLinks=[
+    {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',symbol:'🎨',url:'./backups/color%20rush.html'},
+    {id:'sudoku',name:'Sudoku',desc:'Logic puzzle challenge.',symbol:'🔢',url:'./backups/sudoku.html'},
+    {id:'t-rex',name:'Dino Run',desc:'T-Rex runner and distance challenge.',symbol:'🦖',url:'./backups/t%20rex.html'},
+    {id:'puzzle',name:'Reactor Challenge',desc:'Interactive reactor event.',symbol:'⚛️',url:'./backups/yfvtug8iyghi79houhn.html'}
+  ];
   let remoteGames=read('ak-remote-game-links',defaultGameLinks);
   if(!Array.isArray(remoteGames))remoteGames=defaultGameLinks.slice();
   remoteGames=remoteGames.filter(g=>g&&typeof g==='object').map(g=>({
@@ -2073,7 +2078,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     });syncWallet();
   }
   renderGameCards();
-  (async()=>{try{const r=await api({action:'public_config'});if(r.games&&typeof r.games==='object'){gameState={...gameState,...r.games};write('ak-games-open',gameState)}if(Array.isArray(r.remote_games)){remoteGames=r.remote_games.filter(g=>g&&typeof g==='object'&&validGameUrl(g.url)).map(g=>({id:String(g.id||slug(g.name)),name:String(g.name||'Game'),desc:String(g.desc||'HTML game'),symbol:String(g.symbol||'◇'),url:g.url}));write('ak-remote-game-links',remoteGames)}if(Array.isArray(r.channels)){channels=r.channels.slice(0,2);write('ak-channel-tasks',channels)}window.akBackendReady=true;renderGameCards();renderChannels();renderAdminSwitches()}catch{}})();
+  (async()=>{try{const r=await api({action:'public_config'});if(r.games&&typeof r.games==='object'){gameState={...gameState,...r.games};write('ak-games-open',gameState)}if(Array.isArray(r.remote_games)&&r.remote_games.length){remoteGames=r.remote_games.filter(g=>g&&typeof g==='object'&&validGameUrl(g.url)).map(g=>({id:String(g.id||slug(g.name)),name:String(g.name||'Game'),desc:String(g.desc||'HTML game'),symbol:String(g.symbol||'◇'),url:g.url}));write('ak-remote-game-links',remoteGames)}if(Array.isArray(r.channels)){channels=r.channels.slice(0,2);write('ak-channel-tasks',channels)}window.akBackendReady=true;renderGameCards();renderChannels();renderAdminSwitches()}catch{}})();
   function showGames(){openControl('akCrGames','GAMES');renderGameCards();renderChannels()}
   $('akGamesBack').addEventListener('click',()=>openControl());
   function gameStageBack(){const stage=$('akGameStage');stage.replaceChildren();stage.hidden=true;$('akGameCards').hidden=false;activeRemoteGame=null;activeGameSession='';activeGameStartedAt=0;renderGameCards();}
@@ -2096,7 +2101,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     const back=document.createElement('button');back.type='button';back.className='ak-game-back';back.textContent='CLOSE GAME';back.addEventListener('click',gameStageBack);
     actions.append(open,back);bar.append(name,actions);
     const frame=document.createElement('iframe');frame.id='akRemoteGameFrame';frame.title=g.name;
-    const gameUrl=new URL(g.url);gameUrl.searchParams.set('daikoSession',activeGameSession);frame.src=gameUrl.href;
+    const gameUrl=new URL(g.url,location.href);gameUrl.searchParams.set('daikoSession',activeGameSession);frame.src=gameUrl.href;
     frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gamepad; autoplay';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups');
     host.append(bar,frame);
   }
