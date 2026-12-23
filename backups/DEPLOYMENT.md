@@ -4,12 +4,12 @@
 
 ### 1. Confirm the Fly app name
 
-There is currently a configuration mismatch:
+Confirmed target: `akatsuki-new`.
 
-- `backups/fly.toml` names the Fly app `daiko`.
+- `backups/fly.toml` now names the Fly app `akatsuki-new`.
 - `index.html` sets `window.AK_CONFIG.apiBase` to `https://akatsuki-new.fly.dev`.
 
-Those must refer to the same deployed backend. Confirm which Fly app currently hosts the live bot, then align the app name or the API URL. Do not guess: deploying to the wrong app can leave the public website calling an old backend.
+These now agree. Deploy only after confirming the existing database backup and persistent volume.
 
 ### 2. Persistent database storage
 
