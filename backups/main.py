@@ -780,7 +780,9 @@ async def api(request):
   if action=='commerce':
    a=account_payload(uid)
    pending=db.execute("SELECT COUNT(*) FROM game_rewards WHERE uid=? AND status='pending'",(uid,)).fetchone()[0]
-   return web.json_response({'account':a,'pending_game_rewards':pending,'coin_store':COIN_STORE,'cash_store':CASH_STORE,'hosting':HOSTING_PLANS,'premium_price_usd':PREMIUM_PRICE_USD,'premium_days':PREMIUM_DAYS,'payment_contact':PAYMENT_CONTACT})
+   row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
+   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES}}
+   return web.json_response({'account':a,'pending_game_rewards':pending,'games':cfg.get('games',{}),'coin_store':COIN_STORE,'cash_store':CASH_STORE,'hosting':HOSTING_PLANS,'premium_price_usd':PREMIUM_PRICE_USD,'premium_days':PREMIUM_DAYS,'payment_contact':PAYMENT_CONTACT})
   if action=='wallet':
    a=account_payload(uid)
    rows=db.execute('SELECT delta_milli,reason,created_at FROM coin_ledger WHERE uid=? ORDER BY id DESC LIMIT 30',(uid,)).fetchall()
