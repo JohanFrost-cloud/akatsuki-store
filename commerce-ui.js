@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id),dialog=$('daikoCommerceDialog'),content=$('dcContent'),form=$('dcOrderForm');
  if(!dialog||!content||typeof callAPI!=='function')return;
- let commerce=null,selectedService='',activeGame=null,loading=false;
+ let commerce=null,selectedService='',activeGame=null,loading=false,currentTab='services';
  const catalogue={
   services:[
    {icon:'🛍️',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
@@ -41,6 +41,7 @@
   return c;
  }
  function setTab(tab){
+  currentTab=tab;
   document.querySelectorAll('[data-dc-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dcTab===tab)));
   form.hidden=true;$('dcGameWrap').hidden=true;content.replaceChildren();
   if(tab==='services'){
@@ -72,7 +73,12 @@
    content.append(el('div','dc-note','After payment, open the DAIKO bot, tap “I have paid”, then send a transaction reference or screenshot. Premium activates only after the administrator verifies the payment. The badge is issued by DAIKO and is not Telegram’s official verification mark.'));
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
-   gameList.forEach(g=>content.append(card({icon:g.icon,title:g.name,desc:g.desc,price:'Reward subject to review'},'Start game',()=>startGame(g))));
+   gameList.forEach(g=>{
+    const enabled=commerce?.games?.[g.id]!==false;
+    const c=card({icon:g.icon,title:g.name,desc:g.desc,price:enabled?'Reward subject to review':'Disabled by administrator'},enabled?'Start game':'Unavailable',()=>{if(enabled)startGame(g);});
+    if(!enabled){const b=c.querySelector('button');if(b)b.disabled=true;}
+    content.append(c);
+   });
    content.append(el('div','dc-note','Anti-cheat checks include signed Telegram identity, server-created one-time sessions, expiry, replay prevention, score bounds and manual approval. A browser game score cannot be made fully tamper-proof.'));
   }
  }
@@ -90,6 +96,7 @@
   if(!needAuth())return;
   try{
    commerce=await callAPI({action:'commerce'});
+   if(currentTab==='games')setTab('games');
    $('dcCoins').textContent=Number(commerce.account.coins||0).toFixed(3)+' ◈';
    $('dcPending').textContent=(commerce.pending_game_rewards||0)+' game reward(s) pending review';
    $('dcPremiumBadge').hidden=!commerce.account.premium;
