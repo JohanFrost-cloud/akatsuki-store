@@ -1,5 +1,5 @@
 import asyncio, os, sqlite3, logging, json, hmac, hashlib, time, secrets, shutil
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlparse
 from pathlib import Path
 from aiohttp import web
 from delivery import Delivery
