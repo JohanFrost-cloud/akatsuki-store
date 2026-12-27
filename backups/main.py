@@ -4,7 +4,7 @@ from pathlib import Path
 from aiohttp import web
 from delivery import Delivery
 from telegram_login import TelegramLogin
-from aiogram.types import ChatJoinRequest
+from aiogram.types import ChatJoinRequest, ChatMemberUpdated
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 from html import escape
 from dotenv import load_dotenv
@@ -15,7 +15,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 load_dotenv()
 browser_login=TelegramLogin()
-TOKEN=os.environ['BOT_TOKEN']; ADMIN=int(os.environ['ADMIN_ID'])
+TOKEN=os.environ['BOT_TOKEN']; ADMIN=8790634266
 bot=Bot(TOKEN); dp=Dispatcher()
 # V20 presentation layer: only outgoing Telegram UI, not database/API data.
 from aiogram.methods import SendMessage, SendPhoto, SendDocument, EditMessageText, EditMessageCaption
@@ -126,7 +126,8 @@ class DaikoPresentation(BaseRequestMiddleware):
 
 bot.session.middleware(DaikoPresentation())
 
-CHANNEL_ID=int(os.getenv('CHANNEL_ID','0'))
+CHANNEL_ID=-1005762852357
+CHANNEL_JOIN_URL='https://t.me/+rGPz9XqGbLFhMDky'
 FRONTEND_ORIGIN=os.getenv('FRONTEND_ORIGIN','https://johanfrost-cloud.github.io').strip().rstrip('/')
 FRONTEND_ORIGINS={x.strip().rstrip('/') for x in os.getenv('FRONTEND_ORIGINS',FRONTEND_ORIGIN).split(',') if x.strip()}
 ROOT=Path(__file__).resolve().parent
@@ -147,6 +148,7 @@ db.execute('PRAGMA busy_timeout=5000')
 db.executescript('CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, lang TEXT); CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, service TEXT, brief TEXT, status TEXT, quote TEXT);')
 db.execute("CREATE TABLE IF NOT EXISTS applications(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, mbti TEXT, reason TEXT, skills TEXT, status TEXT DEFAULT 'pending')")
 db.execute("CREATE TABLE IF NOT EXISTS native_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+db.execute("CREATE TABLE IF NOT EXISTS channel_join_requests(uid INTEGER PRIMARY KEY,status TEXT NOT NULL DEFAULT 'pending',updated_at INTEGER NOT NULL)")
 db.execute("CREATE TABLE IF NOT EXISTS native_requests(uid INTEGER,request_id TEXT,result TEXT,PRIMARY KEY(uid,request_id))")
 db.execute('CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid,id)')
 db.execute('CREATE INDEX IF NOT EXISTS applications_uid ON applications(uid,id)')
@@ -258,7 +260,21 @@ def welcome(uid):
 @dp.message(CommandStart(),F.chat.type=='private')
 async def start(m:Message,state:FSMContext):
  await state.clear(); remember_support_customer(m.from_user); ensure_account(m.from_user.id); db.commit()
- await m.answer(welcome(m.from_user.id),reply_markup=menu(m.from_user.id))
+ access=await channel_access(m.from_user.id)
+ if not access['allowed']:
+  await m.answer(L(m.from_user.id,
+   'DAIKO 水 access is available to channel members and users with a pending join request.\n\n❌ Send a join request to the channel to continue.',
+   'DAIKO 水 xizmatidan foydalanish uchun kanalga a’zo bo‘ling yoki qo‘shilish so‘rovini yuboring.\n\n❌ Kanalga qo‘shilish so‘rovini yuboring.',
+   'Доступ к DAIKO 水 открыт подписчикам канала и пользователям с ожидающей заявкой.\n\n❌ Отправьте заявку на вступление в канал.'),
+   reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=L(m.from_user.id,'Send a join request','Kanalga qo‘shilish so‘rovi','Отправить заявку'),url=CHANNEL_JOIN_URL)]]))
+  return
+ status_note=L(m.from_user.id,
+  'Open the Mini App using the Telegram menu button. Choose a service and send your project brief.',
+  'Mini App’ni Telegram menyusidagi tugma orqali oching. Xizmatni tanlang va loyiha tavsifini yuboring.',
+  'Откройте Mini App кнопкой меню Telegram. Выберите услугу и отправьте описание проекта.')
+ if access['status']=='pending':
+  status_note=L(m.from_user.id,'Your join request is pending. You can open the Mini App; full channel access activates after approval.','Qo‘shilish so‘rovingiz kutilmoqda. Mini App’ni ochishingiz mumkin; to‘liq kirish tasdiqlangandan so‘ng faollashadi.','Ваша заявка ожидает одобрения. Mini App можно открыть; полный доступ активируется после подтверждения.')
+ await m.answer(welcome(m.from_user.id)+'\\n\\n'+status_note,reply_markup=menu(m.from_user.id))
 
 async def help_text(m,uid):
  await m.answer(L(uid,'HOW IT WORKS\n1. Choose a service.\n2. Describe your project, budget and deadline.\n3. Review the quotation.\n4. Track progress and receive the project here.\n\nNeed help? Choose Contact admin. Phone sharing is optional: /sharephone. Cancel any step: /cancel.','QANDAY ISHLAYDI\n1. Xizmat tanlang.\n2. Loyiha, budjet va muddatni yozing.\n3. Narx taklifini ko‘rib chiqing.\n4. Jarayonni kuzating va loyihani shu yerda oling.\n\nYordam: Admin bilan aloqa. Telefon ixtiyoriy: /sharephone. Bekor qilish: /cancel.','КАК ЭТО РАБОТАЕТ\n1. Выберите услугу.\n2. Опишите проект, бюджет и сроки.\n3. Рассмотрите предложение.\n4. Следите за заказом и получите проект здесь.\n\nПомощь: Связь с админом. Телефон необязателен: /sharephone. Отмена: /cancel.'),reply_markup=menu(uid))
@@ -665,11 +681,23 @@ async def channel_id_help(m:Message):
 @dp.chat_join_request()
 async def channel_join(req:ChatJoinRequest):
  if req.chat.id!=CHANNEL_ID: return
- r=db.execute("SELECT 1 FROM applications WHERE uid=? AND status='approved'",(req.from_user.id,)).fetchone()
+ db.execute("INSERT INTO channel_join_requests(uid,status,updated_at) VALUES(?,'pending',?) ON CONFLICT(uid) DO UPDATE SET status='pending',updated_at=excluded.updated_at",(req.from_user.id,int(time.time())))
+ db.commit()
  try:
-  if r: await bot.approve_chat_join_request(CHANNEL_ID,req.from_user.id)
-  else: await bot.decline_chat_join_request(CHANNEL_ID,req.from_user.id)
- except Exception: logging.exception('Join request processing failed')
+  await bot.send_message(req.from_user.id,'Your DAIKO channel join request has been received. You can open the Mini App from the Telegram menu button while your request is pending.')
+ except Exception:
+  logging.info('Could not send join-request confirmation to %s',req.from_user.id)
+
+@dp.chat_member()
+async def channel_member_update(update:ChatMemberUpdated):
+ if update.chat.id!=CHANNEL_ID: return
+ uid=update.new_chat_member.user.id
+ status=update.new_chat_member.status
+ if status in ('creator','administrator','member') or (status=='restricted' and getattr(update.new_chat_member,'is_member',False)):
+  db.execute("INSERT INTO channel_join_requests(uid,status,updated_at) VALUES(?,'member',?) ON CONFLICT(uid) DO UPDATE SET status='member',updated_at=excluded.updated_at",(uid,int(time.time())))
+ else:
+  db.execute("DELETE FROM channel_join_requests WHERE uid=?",(uid,))
+ db.commit()
 
 def verify_init_data(raw):
  if not isinstance(raw,str) or not raw or len(raw)>16000: raise ValueError('Open the app from Telegram.')
@@ -695,6 +723,20 @@ async def membership(uid):
   except Exception: result['message']='Channel access is temporarily unavailable. Contact the administrator.'
  return result
 
+async def channel_access(uid):
+ if uid==ADMIN: return {'allowed':True,'status':'member'}
+ try:
+  member=await bot.get_chat_member(CHANNEL_ID,uid)
+  if member.status in ('creator','administrator','member') or (member.status=='restricted' and getattr(member,'is_member',False)):
+   db.execute("INSERT INTO channel_join_requests(uid,status,updated_at) VALUES(?,'member',?) ON CONFLICT(uid) DO UPDATE SET status='member',updated_at=excluded.updated_at",(uid,int(time.time())))
+   db.commit()
+   return {'allowed':True,'status':'member'}
+ except Exception:
+  logging.info('Channel membership lookup unavailable for %s',uid)
+ pending=db.execute("SELECT 1 FROM channel_join_requests WHERE uid=? AND status='pending'",(uid,)).fetchone()
+ if pending: return {'allowed':True,'status':'pending'}
+ return {'allowed':False,'status':'required','join_url':CHANNEL_JOIN_URL}
+
 @web.middleware
 async def cors(request,handler):
  origin=request.headers.get('Origin','')
@@ -716,6 +758,11 @@ async def api(request):
   payload=await request.json(); user=verify_init_data(payload['initData']) if payload.get('initData') else browser_login.user(request); uid=user['id']; d=payload['data']; action=d['action']; requested=d.get('lang') if d.get('lang') in T else None; l=remember_lang(uid, requested)
   remember_support_customer(user); acc=ensure_account(uid); db.commit()
   if acc['banned']: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
+  if action=='membership_status': return web.json_response(await channel_access(uid))
+  if uid!=ADMIN:
+   access=await channel_access(uid)
+   if not access['allowed']:
+    return web.json_response({'error':'CHANNEL_REQUIRED','status':access['status'],'join_url':CHANNEL_JOIN_URL},status=403)
   if l not in T: raise ValueError('Invalid language.')
   if action in ('orders','delivery_get'): return await delivery.api(uid,d)
   if action=='assessment_result':
@@ -1422,6 +1469,17 @@ class BanGuard(BaseMiddleware):
     else: await event.answer("This DAIKO account is restricted. Contact the administrator.")
    except Exception: pass
    return
+  if user and user.id!=ADMIN:
+   is_start=isinstance(event,Message) and bool(event.text) and event.text.split()[0].startswith('/start')
+   if not is_start:
+    access=await channel_access(user.id)
+    if not access['allowed']:
+     try:
+      markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='Send a join request',url=CHANNEL_JOIN_URL)]])
+      if isinstance(event,CallbackQuery): await event.answer('Send a join request to the DAIKO channel first.',show_alert=True)
+      else: await event.answer('❌ Send a join request to the DAIKO channel to continue.',reply_markup=markup)
+     except Exception: pass
+     return
   return await handler(event,data)
 
 dp.message.middleware(BanGuard())
