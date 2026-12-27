@@ -25,8 +25,8 @@ import unicodedata
 from html import unescape
 
 _BUTTON_ICONS = {}
-_STATUS_ICONS={'pending':'⏳','quoted':'💰','accepted':'☑️','declined':'','working':'','delivered':'✅','cancelled':''}
-_SERVICE_ICONS=('🌐','🤖','📱','⚡','🧩')
+_STATUS_ICONS={'pending':'','quoted':'','accepted':'','declined':'','working':'','delivered':'','cancelled':''}
+_SERVICE_ICONS=('','','','','')
 _LANGUAGE_ICONS={'en':'🇬🇧','uz':'🇺🇿','ru':'🇷🇺'}
 
 def button_icon(button):
@@ -38,7 +38,7 @@ def button_icon(button):
  if key=='lang': return _LANGUAGE_ICONS.get(parts[-1],'')
  if key in ('astatus','accept','decline') and len(parts)>1:
   return _STATUS_ICONS.get(parts[-1] if key=='astatus' else ('accepted' if key=='accept' else 'declined'),'')
- if key=='accept': return '☑️'
+ if key=='accept': return ''
  if key=='decline': return ''
  return ''
 
@@ -54,15 +54,15 @@ def style_keyboard(markup):
  return markup.model_copy(update={'inline_keyboard':rows})
 
 _FIELD_ICONS={
- 'username':'👤','name':'🪪','phone':'📱','telegram id':'🆔','customer':'👤',
- 'service':'🛍️','status':'📌','budget':'💰','deadline':'🗓️','quote':'💬',
- 'mbti':'🧠','motivation':'💭','skills':'🧩','photo':'🖼️','orders':'📦',
- 'customers':'👥','applications':'📋','deliveries':'📤','delivered':'✅',
- 'applications awaiting review':'⏳','saved language settings':'🌐',
- 'support messages':'💬','backup':'💾','message':'💬',
+ 'username':'','name':'','phone':'','telegram id':'','customer':'',
+ 'service':'','status':'','budget':'','deadline':'','quote':'',
+ 'mbti':'','motivation':'','skills':'','photo':'','orders':'',
+ 'customers':'','applications':'','deliveries':'','delivered':'',
+ 'applications awaiting review':'','saved language settings':'',
+ 'support messages':'','backup':'','message':'',
 }
 _MONO_FIELDS={'username','telegram id','customer','budget','deadline','mbti','status','customers','orders','applications','deliveries','delivered','saved language settings','support messages','applications awaiting review','backup'}
-_HEADINGS=(('DAIKO |','暁'),('DAIKO support','💬'),('HOW IT WORKS','📖'),('QANDAY ISHLAYDI','📖'),('КАК ЭТО РАБОТАЕТ','📖'),('CLEAN RESET','⚠️'),('CUSTOMERS','👥'),('Customer #','👤'),('New order #','📦'),('Order #','📦'),('Quotation #','💰'),('Application #','📋'),('Deliver order #','📤'),('Recent applications','📋'),('Revision requested','✏️'))
+_HEADINGS=(('DAIKO |','暁'),('DAIKO support',''),('HOW IT WORKS',''),('QANDAY ISHLAYDI',''),('КАК ЭТО РАБОТАЕТ',''),('CLEAN RESET',''),('CUSTOMERS',''),('Customer #',''),('New order #',''),('Order #',''),('Quotation #',''),('Application #',''),('Deliver order #',''),('Recent applications',''),('Revision requested',''))
 
 def telegram_html(text,admin=False,limit=4096):
  """Escape all external strings; only our own tags become Telegram entities."""
@@ -76,7 +76,7 @@ def telegram_html(text,admin=False,limit=4096):
   if in_body:
    out.append(safe); continue
   if line.strip()=='Message:':
-   out.append(('💬 ' if roomy else '')+'<b>Message</b>'); in_body=True; continue
+   out.append((' ' if roomy else '')+'<b>Message</b>'); in_body=True; continue
   label,sep,value=line.partition(': '); key=label.casefold()
   if sep and key in _FIELD_ICONS:
    val=escape(value,quote=False); lab=escape(label,quote=False)
@@ -92,9 +92,9 @@ def telegram_html(text,admin=False,limit=4096):
     continue
    step=re.match(r'^(?:Step )?([1-4]/4)\s*[—–-]\s*(.*)$',line)
    if step:
-    out.append(('📝 ' if roomy else '')+'<b>'+step.group(1)+'</b>'+ ('\n\n' if roomy else ' — ')+escape(step.group(2),quote=False)); continue
+    out.append((' ' if roomy else '')+'<b>'+step.group(1)+'</b>'+ ('\n\n' if roomy else ' — ')+escape(step.group(2),quote=False)); continue
    if line in ('Language / Til / Язык','Services','Xizmatlar','Услуги'):
-    out.append(('🌐 ' if roomy and line.startswith('Language') else '🛍️ ' if roomy else '')+'<b>'+safe+'</b>'); continue
+    out.append((' ' if roomy and line.startswith('Language') else ' ' if roomy else '')+'<b>'+safe+'</b>'); continue
    if len(lines)==1 and len(line)<120 and not line.startswith(('http://','https://')):
     out.append('<b>'+safe+'</b>' if not re.search(r'https?://',line) else safe); continue
   if line.startswith('Usage: '):
@@ -189,7 +189,7 @@ T={
 'ru':['Добро пожаловать в DAIKO — Цифровые услуги','Услуги','Мои заказы','Язык','Опишите проект, бюджет и сроки одним сообщением.','Заявка отправлена.','Заказов пока нет.','Принять предложение','Отклонить','Связь с админом','Напишите вопрос одним сообщением.','Сообщение отправлено.']}
 S=[('Website','Veb-sayt','Веб-сайт','$30+'),('Telegram bot','Telegram bot','Telegram-бот','$20+'),('Mini app','Mini ilova','Мини-приложение','$50+'),('AI automation','AI avtomatlashtirish','ИИ-автоматизация','$50+'),('Custom project','Maxsus loyiha','Другой проект','')]
 STATUS={'pending':('Pending','Kutilmoqda','Ожидает'), 'quoted':('Quoted','Narx taklif qilindi','Предложение'), 'accepted':('Accepted','Qabul qilindi','Принято'), 'declined':('Declined','Rad etildi','Отклонено'), 'working':('In progress','Jarayonda','В работе'), 'delivered':('Delivered','Yetkazildi','Доставлено'), 'cancelled':('Cancelled','Bekor qilindi','Отменено')}
-_STATUS_MARK={'pending':'⏳ ','quoted':'💰 ','accepted':'☑️ ','declined':'','working':'','delivered':'✅ ','cancelled':''}
+_STATUS_MARK={'pending':' ','quoted':' ','accepted':' ','declined':'','working':'','delivered':' ','cancelled':''}
 def lang(uid):
  r=db.execute('SELECT lang FROM users WHERE id=?',(uid,)).fetchone(); return r['lang'] if r and r['lang'] in T else 'uz'
 def remember_lang(uid, requested=None):
@@ -212,7 +212,7 @@ def menu(uid):
  rows=list(commerce_keyboard(uid).inline_keyboard)
  rows += [[InlineKeyboardButton(text=tr(uid,2),callback_data='orders'),InlineKeyboardButton(text=tr(uid,9),callback_data='contact')]]
  rows += [[InlineKeyboardButton(text=tr(uid,3),callback_data='language'),InlineKeyboardButton(text=L(uid,'Help','Yordam','Помощь'),callback_data='help_menu')]]
- if uid==ADMIN: rows += [[InlineKeyboardButton(text='⚙️ Store admin',callback_data='panel'),InlineKeyboardButton(text='🛡️ Commerce admin',callback_data='commerce_admin')]]
+ if uid==ADMIN: rows += [[InlineKeyboardButton(text=' Store admin',callback_data='panel'),InlineKeyboardButton(text=' Commerce admin',callback_data='commerce_admin')]]
  return InlineKeyboardMarkup(inline_keyboard=rows)
 def L(u,en,uz,ru): return (en,uz,ru)[ix(u)]
 def languages(): return kb([[('English','lang:en'),('O‘zbekcha','lang:uz'),('Русский','lang:ru')]])
@@ -407,7 +407,7 @@ async def share_phone_callback(c:CallbackQuery):
  await c.answer(); await send_phone_prompt(c.message)
 
 async def send_phone_prompt(m):
- await m.answer('Optional: share your own phone number with the DAIKO administrator for customer support. You can remove the saved number using /removephone. You may skip this.',reply_markup=ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text='📱 Share my phone number',request_contact=True)]],resize_keyboard=True,one_time_keyboard=True))
+ await m.answer('Optional: share your own phone number with the DAIKO administrator for customer support. You can remove the saved number using /removephone. You may skip this.',reply_markup=ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=' Share my phone number',request_contact=True)]],resize_keyboard=True,one_time_keyboard=True))
 
 @dp.message(Command('removephone'), F.chat.type=='private')
 async def remove_support_phone(m:Message):
@@ -507,7 +507,7 @@ async def panel_message(m):
  customers=db.execute('SELECT COUNT(*) FROM support_customers').fetchone()[0]; pending=db.execute("SELECT COUNT(*) FROM applications WHERE status='pending'").fetchone()[0]
  rows=db.execute('SELECT * FROM orders ORDER BY id DESC LIMIT 10').fetchall()
  text=f'DAIKO | ADMIN\n\nCustomers: {customers}\nOrders: {sum(stats.values())} · New: {stats.get("pending",0)} · Working: {stats.get("working",0)}\nDelivered: {stats.get("delivered",0)}\nApplications awaiting review: {pending}\n\nChoose a section or a recent order.'
- await m.answer(text,reply_markup=kb([[('Customers','customers'),('Applications','applications')],[('🛡️ Commerce admin','commerce_admin'),('🎮 Game reviews','game_reviews')],[('⭐ Premium reviews','premium_reviews')]]+[[ (f'Order #{r["id"]} · {r["service"]} · {r["status"]}',f'view:{r["id"]}') ] for r in rows]+[[('Reset data','reset_test')],[('Refresh','panel'),('Main menu','home')]]))
+ await m.answer(text,reply_markup=kb([[('Customers','customers'),('Applications','applications')],[(' Commerce admin','commerce_admin'),(' Game reviews','game_reviews')],[(' Premium reviews','premium_reviews')]]+[[ (f'Order #{r["id"]} · {r["service"]} · {r["status"]}',f'view:{r["id"]}') ] for r in rows]+[[('Reset data','reset_test')],[('Refresh','panel'),('Main menu','home')]]))
 @dp.callback_query(F.data=='panel')
 async def panel(c:CallbackQuery,state:FSMContext):
  await c.answer()
@@ -788,7 +788,7 @@ async def api(request):
     await notify(target_id,f"Your DAIKO rank is now {rank.upper()}. Daily game-win limit: {RANK_DAILY_GAME_WINS[rank]}.")
    elif command in ('notify','warn'):
     if not message: raise ValueError('Enter a message.')
-    await notify(target_id,('⚠️ Warning: ' if command=='warn' else '')+message)
+    await notify(target_id,(' Warning: ' if command=='warn' else '')+message)
    elif command in ('coin_add','coin_remove'):
     delta=1000 if command=='coin_add' else -1000
     credit_coins(target_id,delta,'Administrator adjustment',f'admin:{uid}:{target_id}:{secrets.token_hex(8)}'); db.commit()
@@ -811,9 +811,9 @@ async def api(request):
     me=await bot.get_me()
     return web.json_response({'status':'pending','id':old['id'],'payment_contact':PAYMENT_CONTACT,'bot_url':f'https://t.me/{me.username}','message':'A premium request is already pending. Submit your receipt in the bot chat.'})
    n=db.execute('INSERT INTO premium_requests(uid,created_at) VALUES(?,?)',(uid,int(time.time()))).lastrowid; db.commit()
-   await notify(ADMIN,f"⭐ Premium payment verification requested\nUser: {uid}\nName: {identity_fields(user)[0]}\nRequest: #{n}")
+   await notify(ADMIN,f" Premium payment verification requested\nUser: {uid}\nName: {identity_fields(user)[0]}\nRequest: #{n}")
    me=await bot.get_me()
-   try: await bot.send_message(uid,"⭐ DAIKO Premium · $2 / 30 days\nPay @xF50EuhKy, then tap “I have paid” and send your receipt.",reply_markup=premium_keyboard())
+   try: await bot.send_message(uid," DAIKO Premium · $2 / 30 days\nPay @xF50EuhKy, then tap “I have paid” and send your receipt.",reply_markup=premium_keyboard())
    except Exception: logging.info("Could not send premium instructions to user %s",uid)
    return web.json_response({'status':'pending','id':n,'payment_contact':PAYMENT_CONTACT,'bot_url':f'https://t.me/{me.username}','message':'Pay $2 to @xF50EuhKy, then submit your receipt in the bot chat.'})
   if action=='game_start':
@@ -882,7 +882,7 @@ async def api(request):
     db.commit()
    except Exception:
     db.rollback(); raise
-   await notify(ADMIN,f"🎁 FREE SERVICE REDEMPTION #{n}\nUser: {uid}\n60 coins deducted.",
+   await notify(ADMIN,f" FREE SERVICE REDEMPTION #{n}\nUser: {uid}\n60 coins deducted.",
      kb([[("Mark fulfilled",f"redemption_done:{n}"),("Cancel / refund",f"redemption_refund:{n}")]]))
    return web.json_response({'status':'pending','redemption_id':n,'message':'Redemption submitted. Admin will confirm service scope.'})
   if action=='membership': return web.json_response(await membership(uid))
@@ -1060,18 +1060,18 @@ def credit_coins(uid,delta_milli,reason,reference):
 
 def commerce_keyboard(uid):
  return kb([
-  [("🛍️ Do‘kon uchun admin bot","catalog:store")],
-  [("🤖 Telegram botlar","catalog:bots"),("🌐 Veb-saytlar","catalog:websites")],
-  [("🖥️ Hosting va deploy","catalog:hosting")],
-  [("⭐ Premium xizmatlar","catalog:premium")],
-  [("🪙 Coin do‘koni","catalog:coins"),("💵 Cash do‘koni","catalog:cash")],
-  [("💳 Buyurtmalarim","orders")],
-  [("📖 Yordam","help_menu")]
+  [(" Do‘kon uchun admin bot","catalog:store")],
+  [(" Telegram botlar","catalog:bots"),(" Veb-saytlar","catalog:websites")],
+  [(" Hosting va deploy","catalog:hosting")],
+  [(" Premium xizmatlar","catalog:premium")],
+  [(" Coin do‘koni","catalog:coins"),(" Cash do‘koni","catalog:cash")],
+  [(" Buyurtmalarim","orders")],
+  [(" Yordam","help_menu")]
  ])
 
 def premium_keyboard():
  return InlineKeyboardMarkup(inline_keyboard=[
-  [InlineKeyboardButton(text="💳 Pay $2 · @xF50EuhKy",url="https://t.me/xF50EuhKy")],
+  [InlineKeyboardButton(text=" Pay $2 · @xF50EuhKy",url="https://t.me/xF50EuhKy")],
   [InlineKeyboardButton(text="I have paid — submit for verification",callback_data="premium:paid")],
   [InlineKeyboardButton(text="Back to services",callback_data="catalog:home")]
  ])
@@ -1080,8 +1080,8 @@ def commerce_text(uid):
  a=account_payload(uid)
  badge=" · ✦ DAIKO Premium" if a["premium"] else ""
  return (f"DAIKO 水 · DIGITAL SERVICES{badge}\n\n"
-         f"🪙 Approved balance: {a['coins']:.3f} coins\n"
-         f"⭐ Premium: {'Active until '+time.strftime('%Y-%m-%d',time.gmtime(a['premium_until'])) if a['premium'] else 'Not active'}\n\n"
+         f" Approved balance: {a['coins']:.3f} coins\n"
+         f" Premium: {'Active until '+time.strftime('%Y-%m-%d',time.gmtime(a['premium_until'])) if a['premium'] else 'Not active'}\n\n"
          "Choose a category below. Every project is scoped and quoted before work begins.")
 
 async def send_catalog(target,uid):
@@ -1100,7 +1100,7 @@ async def premium_command(m:Message):
  a=account_payload(m.from_user.id)
  status=("Your DAIKO Premium access is active until "+time.strftime("%Y-%m-%d",time.gmtime(a["premium_until"]))+"."
          if a["premium"] else "DAIKO Premium is $2 for 30 days. It unlocks premium service tiers and a DAIKO Premium profile badge.")
- await m.answer("⭐ <b>DAIKO PREMIUM</b>\n\n"+status+"\n\n1. Pay the monthly fee to @xF50EuhKy.\n2. Return here and tap “I have paid”.\n3. Send your transaction reference or payment screenshot. An administrator verifies it manually.\n\nPremium starts only after approval.",parse_mode="HTML",reply_markup=premium_keyboard())
+ await m.answer(" <b>DAIKO PREMIUM</b>\n\n"+status+"\n\n1. Pay the monthly fee to @xF50EuhKy.\n2. Return here and tap “I have paid”.\n3. Send your transaction reference or payment screenshot. An administrator verifies it manually.\n\nPremium starts only after approval.",parse_mode="HTML",reply_markup=premium_keyboard())
 
 @dp.callback_query(F.data.startswith("catalog:"))
 async def catalog_callback(c:CallbackQuery,state:FSMContext):
@@ -1112,23 +1112,23 @@ async def catalog_callback(c:CallbackQuery,state:FSMContext):
   await send_catalog(c.message,uid); return
  if key=="premium":
   a=account_payload(uid)
-  await c.message.answer("⭐ <b>DAIKO PREMIUM · $2 / 30 DAYS</b>\n\nPremium gives access to premium service tiers, priority project review, and a DAIKO Premium profile badge. Payment is manually verified; no access is granted just by tapping the payment link.\n\nPay to @xF50EuhKy, then submit your receipt here.",parse_mode="HTML",reply_markup=premium_keyboard()); return
+  await c.message.answer(" <b>DAIKO PREMIUM · $2 / 30 DAYS</b>\n\nPremium gives access to premium service tiers, priority project review, and a DAIKO Premium profile badge. Payment is manually verified; no access is granted just by tapping the payment link.\n\nPay to @xF50EuhKy, then submit your receipt here.",parse_mode="HTML",reply_markup=premium_keyboard()); return
  if key=="cash":
   items=["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"]
   rows=[[InlineKeyboardButton(text=f"{n:02d} · {item}",callback_data=f"offer:cash:{n-1}")] for n,item in enumerate(items,1)]
   rows.append([InlineKeyboardButton(text="Back to services",callback_data="catalog:home")])
-  await c.message.answer("<b>💵 CASH STORE</b>\n\nDevelopment is quoted separately from hosting. Choose a service to request a scope and price.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
+  await c.message.answer("<b> CASH STORE</b>\n\nDevelopment is quoted separately from hosting. Choose a service to request a scope and price.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
  if key=="coins":
   a=account_payload(uid)
-  rows=[[InlineKeyboardButton(text=f"🎁 Free digital service · 60 coins",callback_data="redeem:free-service")],
+  rows=[[InlineKeyboardButton(text=f" Free digital service · 60 coins",callback_data="redeem:free-service")],
         [InlineKeyboardButton(text="Back",callback_data="catalog:home")]]
-  await c.message.answer(f"🪙 <b>COIN STORE</b>\n\nYour approved balance: <b>{a['coins']:.3f}</b> coins.\nPending game rewards are not spendable.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
+  await c.message.answer(f" <b>COIN STORE</b>\n\nYour approved balance: <b>{a['coins']:.3f}</b> coins.\nPending game rewards are not spendable.",parse_mode="HTML",reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)); return
  data={
-  "store":("🛍️ STORE ADMIN BOT",["Product catalogue and inventory","Order intake and order status","Admin dashboard and customer management","Payment proof review and notifications","Custom store workflow"]),
-  "bots":("🤖 TELEGRAM BOTS",["Store / shop bot","Customer support bot","Order management bot","Channel management bot","Booking and appointment bot","Membership / subscription bot","Custom Telegram bot"]),
-  "websites":("🌐 WEBSITE DEVELOPMENT",["Business website","Portfolio / personal website","Landing page","Online catalogue / storefront","Blog / content website","Web application / dashboard","Booking website","Custom website"]),
-  "hosting":("🖥️ HOSTING & DEPLOYMENT",["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"]),
-  "cash":("💵 CASH STORE",["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"])
+  "store":(" STORE ADMIN BOT",["Product catalogue and inventory","Order intake and order status","Admin dashboard and customer management","Payment proof review and notifications","Custom store workflow"]),
+  "bots":(" TELEGRAM BOTS",["Store / shop bot","Customer support bot","Order management bot","Channel management bot","Booking and appointment bot","Membership / subscription bot","Custom Telegram bot"]),
+  "websites":(" WEBSITE DEVELOPMENT",["Business website","Portfolio / personal website","Landing page","Online catalogue / storefront","Blog / content website","Web application / dashboard","Booking website","Custom website"]),
+  "hosting":(" HOSTING & DEPLOYMENT",["Telegram bot hosting · Kerit Cloud","Web app / API hosting · Fly.io","Website hosting and domain setup","Cloudflare Tunnel configuration","Monitoring, backups and deployment automation"]),
+  "cash":(" CASH STORE",["Website development","Telegram bot development","Telegram Mini App","Workflow automation","Custom digital project"])
  }
  if key not in data: return
  title,items=data[key]
@@ -1155,7 +1155,7 @@ async def catalog_offer(c:CallbackQuery,state:FSMContext):
  if category not in data or not 0<=index<len(data[category]): return
  service=data[category][index]
  await state.clear(); await state.set_state(Form.brief); await state.update_data(service=service)
- await c.message.answer(f"📝 <b>{service}</b>\n\nDescribe what you need, who will use it, and any required features. We will review the scope and send a quotation.\n\n/cancel to stop.",parse_mode="HTML")
+ await c.message.answer(f" <b>{service}</b>\n\nDescribe what you need, who will use it, and any required features. We will review the scope and send a quotation.\n\n/cancel to stop.",parse_mode="HTML")
 
 @dp.callback_query(F.data=="premium:paid")
 async def premium_paid(c:CallbackQuery,state:FSMContext):
@@ -1184,7 +1184,7 @@ async def premium_receipt(m:Message,state:FSMContext):
  proof=(m.text or m.caption or "Payment screenshot attached")[:800]
  db.execute("UPDATE premium_requests SET proof=? WHERE id=?",(proof,n)); db.commit()
  try:
-  await bot.send_message(ADMIN,f"⭐ PREMIUM PAYMENT REVIEW · #{n}\nUser: {m.from_user.full_name}\nUsername: @{m.from_user.username or 'not set'}\nTelegram ID: {m.from_user.id}\nReference: {proof}",reply_markup=kb([[("Approve 30 days",f"premium_review:{n}:approve"),("Reject",f"premium_review:{n}:reject")]]))
+  await bot.send_message(ADMIN,f" PREMIUM PAYMENT REVIEW · #{n}\nUser: {m.from_user.full_name}\nUsername: @{m.from_user.username or 'not set'}\nTelegram ID: {m.from_user.id}\nReference: {proof}",reply_markup=kb([[("Approve 30 days",f"premium_review:{n}:approve"),("Reject",f"premium_review:{n}:reject")]]))
   if m.photo: await bot.forward_message(ADMIN,m.chat.id,m.message_id)
  except Exception:
   logging.exception("Premium proof forwarding failed")
@@ -1210,7 +1210,7 @@ async def premium_review(c:CallbackQuery):
  db.commit()
  await c.answer("Reviewed.")
  if status=="approved":
-  await notify(r["uid"],"⭐ DAIKO Premium activated for 30 days. Your DAIKO Premium badge is now active.")
+  await notify(r["uid"]," DAIKO Premium activated for 30 days. Your DAIKO Premium badge is now active.")
  else:
   await notify(r["uid"],"Your Premium payment request was not approved. Please contact @xF50EuhKy or the administrator if you believe this is an error.")
  await c.message.edit_reply_markup(reply_markup=None)
@@ -1240,7 +1240,7 @@ async def redeem_callback(c:CallbackQuery):
   db.commit()
  except Exception:
   db.rollback(); raise
- await bot.send_message(ADMIN,f"🎁 COIN REDEMPTION #{n}\nUser: {uid}\nItem: {product['name']}\nCost: {cost/1000:g} coins",reply_markup=kb([[("Mark fulfilled",f"redemption_done:{n}"),("Cancel / refund",f"redemption_refund:{n}")]]))
+ await bot.send_message(ADMIN,f" COIN REDEMPTION #{n}\nUser: {uid}\nItem: {product['name']}\nCost: {cost/1000:g} coins",reply_markup=kb([[("Mark fulfilled",f"redemption_done:{n}"),("Cancel / refund",f"redemption_refund:{n}")]]))
  await c.message.answer(f"Redemption #{n} submitted. The administrator will contact you to confirm the service scope.")
 
 @dp.callback_query(F.data.startswith("redemption_done:")|F.data.startswith("redemption_refund:"))
@@ -1272,7 +1272,7 @@ async def game_review(c:CallbackQuery):
  if action=="approve":
   db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),ADMIN,n))
   credit_coins(r["uid"],r["reward_milli"],f"Game reward: {r['game']}",f"game-reward:{n}")
-  await notify(r["uid"],f"✅ Game reward #{n} approved: +{r['reward_milli']/1000:.3f} coins.")
+  await notify(r["uid"],f" Game reward #{n} approved: +{r['reward_milli']/1000:.3f} coins.")
  else:
   db.execute("UPDATE game_rewards SET status='rejected',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),ADMIN,n))
   await notify(r["uid"],f"Game reward #{n} was rejected after review.")
@@ -1284,7 +1284,7 @@ async def game_reviews(c:CallbackQuery):
   await c.answer("Not authorized.",show_alert=True); return
  await c.answer()
  rows=db.execute("SELECT * FROM game_rewards WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
- await c.message.answer(f"🎮 GAME REWARDS · {len(rows)} pending")
+ await c.message.answer(f" GAME REWARDS · {len(rows)} pending")
  for r in rows:
   await c.message.answer(f"Reward #{r['id']}\nUser: {r['uid']}\nGame: {r['game']}\nScore: {r['score']}\nDistance: {r['distance_m']} m\nProposed reward: {r['reward_milli']/1000:.3f} coins\nFlag: {r['flagged'] or 'none'}",
    reply_markup=kb([[("Approve ✓",f"game_review:{r['id']}:approve"),("Reject ✕",f"game_review:{r['id']}:reject")]]))
@@ -1295,7 +1295,7 @@ async def premium_reviews(c:CallbackQuery):
   await c.answer("Not authorized.",show_alert=True); return
  await c.answer()
  rows=db.execute("SELECT * FROM premium_requests WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
- await c.message.answer(f"⭐ PREMIUM REQUESTS · {len(rows)} pending")
+ await c.message.answer(f" PREMIUM REQUESTS · {len(rows)} pending")
  for r in rows:
   await c.message.answer(f"Request #{r['id']}\nUser: {r['uid']}\nProof: {r['proof'] or 'Not supplied'}\nCreated: {time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(r['created_at']))}",
    reply_markup=kb([[("Approve 30 days",f"premium_review:{r['id']}:approve"),("Reject",f"premium_review:{r['id']}:reject")]]))
@@ -1313,7 +1313,7 @@ async def commerce_user(c:CallbackQuery):
  await c.answer()
  try: photos=await bot.get_user_profile_photos(uid,limit=1)
  except Exception: photos=None
- text=(f"👤 USER · {uid}\nName: {customer['first_name']} {customer['last_name']}\n"
+ text=(f" USER · {uid}\nName: {customer['first_name']} {customer['last_name']}\n"
        f"Username: @{customer['username'] or 'not set'}\nCoins: {a['coins_milli']/1000:.3f}\n"
        f"Premium: {premium}\nStatus: {status}\nBan reason: {a['ban_reason'] or '—'}")
  action="unban" if a["banned"] else "ban"
@@ -1405,8 +1405,8 @@ async def main():
  logging.basicConfig(level=logging.INFO)
  from aiogram.types import BotCommand, BotCommandScopeChat
  try:
-  await asyncio.wait_for(bot.set_my_commands([BotCommand(command='start',description='🏠 Main menu'),BotCommand(command='shop',description='🛍️ Service catalogue'),BotCommand(command='services',description='🧩 Browse services'),BotCommand(command='premium',description='⭐ DAIKO Premium'),BotCommand(command='projects',description='📦 Delivered projects'),BotCommand(command='help',description='📖 How it works'),BotCommand(command='cancel',description='❌ Cancel current step')]),timeout=12)
-  await asyncio.wait_for(bot.set_my_commands([BotCommand(command='admin',description='⚙️ Admin control center'),BotCommand(command='customers',description='👥 Customer registry'),BotCommand(command='applications',description='📋 Community applications'),BotCommand(command='reset',description='⚠️ Back up and reset records'),BotCommand(command='start',description='🏠 Main menu'),BotCommand(command='cancel',description='❌ Cancel current step')],scope=BotCommandScopeChat(chat_id=ADMIN)),timeout=12)
+  await asyncio.wait_for(bot.set_my_commands([BotCommand(command='start',description=' Main menu'),BotCommand(command='shop',description=' Service catalogue'),BotCommand(command='services',description=' Browse services'),BotCommand(command='premium',description=' DAIKO Premium'),BotCommand(command='projects',description=' Delivered projects'),BotCommand(command='help',description=' How it works'),BotCommand(command='cancel',description=' Cancel current step')]),timeout=12)
+  await asyncio.wait_for(bot.set_my_commands([BotCommand(command='admin',description=' Admin control center'),BotCommand(command='customers',description=' Customer registry'),BotCommand(command='applications',description=' Community applications'),BotCommand(command='reset',description=' Back up and reset records'),BotCommand(command='start',description=' Main menu'),BotCommand(command='cancel',description=' Cancel current step')],scope=BotCommandScopeChat(chat_id=ADMIN)),timeout=12)
  except Exception: logging.warning('Could not update Telegram command menu',exc_info=True)
  app=web.Application(middlewares=[cors],client_max_size=32768)
  browser_login.install(app)
