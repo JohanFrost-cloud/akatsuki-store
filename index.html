@@ -2040,6 +2040,11 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     {id:'t-rex',name:'Dino Run',desc:'T-Rex runner and distance challenge.',symbol:'dino',goal:GAME_META['t-rex'].goal,url:'./backups/t%20rex.html'},
     {id:'puzzle',name:'Reactor Challenge',desc:'Interactive reactor event.',symbol:'reactor',goal:GAME_META.puzzle.goal,url:'./backups/yfvtug8iyghi79houhn.html'}
   ];
+  function validGameUrl(value){
+    if(typeof value!=='string'||value.length>500)return false;
+    if(value.startsWith('./backups/')&&value.endsWith('.html')&&!value.includes('..')&&!value.includes('\\'))return true;
+    try{const u=new URL(value);return u.protocol==='https:'&&(/(^|\\.)github\\.io$/i).test(u.hostname)&&!u.username&&!u.password}catch{return false}
+  }
   let remoteGames=read('ak-remote-game-links',defaultGameLinks);
   if(!Array.isArray(remoteGames))remoteGames=defaultGameLinks.slice();
   remoteGames=remoteGames.filter(g=>g&&typeof g==='object').map(g=>{
