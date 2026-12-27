@@ -6,9 +6,9 @@
  const catalogue={
   services:[
    {icon:'◈',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
-   {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'From $20'},
-   {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'From $30'},
-   {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'From $50'},
+   {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'$3–$15'},
+   {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'$30–$60'},
+   {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'$10–$25'},
    {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
   ],
   hosting:[
@@ -18,11 +18,14 @@
    {icon:'◈',title:'Website hosting & domain',desc:'Choose a suitable hosting setup for a static site, API-backed site or full web application.',bullets:['Domain and DNS setup','HTTPS and deployment','Backups and monitoring','Handover documentation'],price:'Monthly infrastructure · quoted separately'}
   ],
   cash:[
-   {icon:'◈',title:'Website',desc:'A custom responsive website for your business, portfolio or idea.',price:'From $30',service:'Website development'},
-   {icon:'◈',title:'Telegram bot',desc:'A bot with a real backend, database and admin workflow.',price:'From $20',service:'Telegram bot development'},
-   {icon:'◈',title:'Mini App',desc:'An interactive Telegram application with API integration.',price:'From $50',service:'Telegram Mini App'},
-   {icon:'◈',title:'Automation',desc:'Automate repetitive tasks and connect your tools.',price:'From $50',service:'Workflow automation'},
-   {icon:'◈',title:'Custom project',desc:'A tailored digital solution. Scope and quote are agreed before work begins.',price:'Request a quote',service:'Custom digital project'}
+   {icon:'◈',title:'Telegram Bot',desc:'A custom bot for commands, forms, notifications, order intake or customer support.',price:'$3–$15',service:'Telegram Bot'},
+   {icon:'◈',title:'Telegram Mini App',desc:'An interactive web app that opens inside Telegram and connects to a bot or backend.',price:'$10–$25',service:'Telegram Mini App'},
+   {icon:'◈',title:'Website',desc:'A responsive landing page, portfolio or small business website.',price:'$30–$60',service:'Website'},
+   {icon:'◈',title:'Android APK Build',desc:'A real installable Android APK. Scope, signing and delivery are confirmed first.',price:'Custom quote',service:'Android APK Build'},
+   {icon:'◈',title:'App Promo Video Editing',desc:'CapCut-style app promotional video editing. This does not modify the APK.',price:'Custom quote',service:'App Promo Video Editing'},
+   {icon:'◈',title:'AI Automation',desc:'Custom AI workflows, integrations and automation.',price:'Custom quote',service:'AI Automation'},
+   {icon:'◈',title:'Cloud Deployment',desc:'Deploy and configure your application, bot or backend. Provider usage is separate.',price:'Custom quote',service:'Cloud Deployment'},
+   {icon:'◈',title:'Custom Project',desc:'Describe what you need. Scope and quote are agreed before work begins.',price:'Custom quote',service:'Custom Project'}
   ]
  };
  const gameList=[
