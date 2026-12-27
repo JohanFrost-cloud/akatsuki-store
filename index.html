@@ -1321,7 +1321,7 @@
 
     const state = {
       view: "home",
-      theme: localStorage.getItem("daiko_theme_version") === "2" && localStorage.getItem(STORAGE_KEYS.theme) === "MIXED" ? "MIXED" : "INK",
+      theme: localStorage.getItem("daiko_theme_version") === "3" && localStorage.getItem(STORAGE_KEYS.theme) === "MIXED" ? "MIXED" : "INK",
       lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
       currency: localStorage.getItem(STORAGE_KEYS.currency) || ({ uz: "UZS", ru: "RUB", zh: "CNY", es: "EUR", en: "USD" }[localStorage.getItem(STORAGE_KEYS.lang) || "en"] || "USD"),
       particles: localStorage.getItem(STORAGE_KEYS.particles) !== "false",
@@ -1936,24 +1936,7 @@
       }
     }
 
-    function copyHandle(handle) {
-      playTapFeedback("light");
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = handle;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (e) {}
-      const t = I18N[state.lang] || I18N.en;
-      showToast(`${t.toastCopied}: ${handle}`);
-    }
-
-    /* =====================================================================
+    /* ===============================
        NAVIGATION
        ===================================================================== */
     function navigateTo(view) {
@@ -2615,7 +2598,7 @@
       } catch (e) {}
 
       setTheme(state.theme);
-      localStorage.setItem("daiko_theme_version", "2");
+      localStorage.setItem("daiko_theme_version", "3");
       setLanguage(state.lang, false);
       const channelAllowed = await checkChannelAccess();
       if (channelAllowed) await loadTelegramProfile();
