@@ -127,7 +127,8 @@ class DaikoPresentation(BaseRequestMiddleware):
 bot.session.middleware(DaikoPresentation())
 
 CHANNEL_ID=int(os.getenv('CHANNEL_ID','0'))
-FRONTEND_ORIGIN=os.getenv('FRONTEND_ORIGIN','https://johanfrost-cloud.github.io').rstrip('/')
+FRONTEND_ORIGIN=os.getenv('FRONTEND_ORIGIN','https://johanfrost-cloud.github.io').strip().rstrip('/')
+FRONTEND_ORIGINS={x.strip().rstrip('/') for x in os.getenv('FRONTEND_ORIGINS',FRONTEND_ORIGIN).split(',') if x.strip()}
 ROOT=Path(__file__).resolve().parent
 DATA_DIR=Path(os.getenv('DATA_DIR','/data' if os.getenv('FLY_APP_NAME') else str(ROOT)))
 if os.getenv('FLY_APP_NAME') and not os.path.ismount('/data'):
@@ -697,12 +698,15 @@ async def membership(uid):
 @web.middleware
 async def cors(request,handler):
  origin=request.headers.get('Origin','')
- if request.method=='OPTIONS': response=web.Response(status=204)
- else: response=await handler(request)
- if origin==FRONTEND_ORIGIN:
+ if request.method=='OPTIONS':
+  response=web.Response(status=204)
+ else:
+  response=await handler(request)
+ if origin in FRONTEND_ORIGINS:
   response.headers['Access-Control-Allow-Origin']=origin
   response.headers['Access-Control-Allow-Methods']='POST, OPTIONS'
   response.headers['Access-Control-Allow-Headers']='Content-Type'
+  response.headers['Access-Control-Max-Age']='600'
   response.headers['Vary']='Origin'
  response.headers['Cache-Control']='no-store'
  return response
@@ -1408,6 +1412,7 @@ async def main():
  browser_login.install(app)
  async def index(request): return web.FileResponse(ROOT/'index.html')
  async def options(request): return web.Response(status=204)
+ app.router.add_get('/healthz',lambda request:web.json_response({'status':'ok','service':'DAIKO'}))
  app.router.add_get('/',index)
  app.router.add_get('/index.html',index)
  app.router.add_get('/commerce-ui.css',lambda request:web.FileResponse(ROOT/'commerce-ui.css'))
