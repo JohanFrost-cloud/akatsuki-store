@@ -9,7 +9,10 @@
    {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'$3–$15'},
    {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'$30–$60'},
    {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'$10–$25'},
-   {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
+   {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'Custom quote'},
+   {icon:'◈',title:'Android APK build',desc:'A real installable Android APK with scope, signing and delivery confirmed first.',price:'Custom quote'},
+   {icon:'◈',title:'App promo video editing',desc:'CapCut-style promotional editing for an app; this is video editing, not APK modification.',price:'Custom quote'},
+   {icon:'◈',title:'Cloud deployment',desc:'Deploy and configure an application, bot or backend. Provider usage is separate.',price:'Custom quote'}
   ],
   hosting:[
    {icon:'◈',title:'Kerit Cloud · bot hosting',desc:'Deployment setup in your own Kerit Cloud account. You contract with and pay Kerit Cloud directly; current provider terms and resource limits apply.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
