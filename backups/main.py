@@ -723,12 +723,12 @@ async def api(request):
    return web.json_response({'status':'saved','result':result})
   if action=='public_config':
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
-   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
+   cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    return web.json_response(cfg)
   if action=='admin_config':
    if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
-   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
+   cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    if isinstance(d.get('games'),dict):
     cfg['games']={g:bool(d['games'].get(g,False)) for g in ALLOWED_GAMES}
    if isinstance(d.get('remote_games'),list):
@@ -758,11 +758,16 @@ async def api(request):
    return web.json_response({'status':'saved','config':cfg})
   if action=='admin_users':
    if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
-   rows=db.execute("""SELECT s.uid id,s.first_name,s.last_name,s.username,
-     COALESCE(a.coins_milli,0)/1000.0 coins,COALESCE(a.banned,0) banned
-     FROM support_customers s LEFT JOIN commerce_accounts a ON a.uid=s.uid
-     ORDER BY s.number DESC LIMIT 100""").fetchall()
-   return web.json_response({'users':[dict(x) for x in rows]})
+   rows=db.execute("""WITH all_users AS (
+       SELECT uid FROM commerce_accounts UNION SELECT uid FROM support_customers UNION SELECT id AS uid FROM users
+     )
+     SELECT u.uid id,COALESCE(s.first_name,'') first_name,COALESCE(s.last_name,'') last_name,
+       COALESCE(s.username,'') username,COALESCE(a.coins_milli,0)/1000.0 coins,
+       COALESCE(a.banned,0) banned,COALESCE(a.rank,'member') rank
+     FROM all_users u LEFT JOIN support_customers s ON s.uid=u.uid
+     LEFT JOIN commerce_accounts a ON a.uid=u.uid
+     ORDER BY COALESCE(s.number,0) DESC,u.uid DESC""").fetchall()
+   return web.json_response({'users':[dict(x) for x in rows],'total':len(rows)})
   if action=='admin_command':
    if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
    target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
@@ -772,6 +777,11 @@ async def api(request):
     banned=1 if command=='ban' else 0
     db.execute("UPDATE commerce_accounts SET banned=?,ban_reason=? WHERE uid=?",(banned,'Administrator action' if banned else '',target_id)); db.commit()
     await notify(target_id,'Your DAIKO account access has been restricted.' if banned else 'Your DAIKO account restriction has been lifted.')
+   elif command=='set_rank':
+    rank=message.strip().lower()
+    if rank not in RANK_DAILY_GAME_WINS: raise ValueError('Choose member, trusted or vip.')
+    db.execute("UPDATE commerce_accounts SET rank=? WHERE uid=?",(rank,target_id)); db.commit()
+    await notify(target_id,f"Your DAIKO rank is now {rank.upper()}. Daily game-win limit: {RANK_DAILY_GAME_WINS[rank]}.")
    elif command in ('notify','warn'):
     if not message: raise ValueError('Enter a message.')
     await notify(target_id,('⚠️ Warning: ' if command=='warn' else '')+message)
@@ -785,7 +795,7 @@ async def api(request):
    a=account_payload(uid)
    pending=db.execute("SELECT COUNT(*) FROM game_rewards WHERE uid=? AND status='pending'",(uid,)).fetchone()[0]
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
-   cfg=json.loads(row['value']) if row else {'games':{g:True for g in ALLOWED_GAMES}}
+   cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES}}
    return web.json_response({'account':a,'pending_game_rewards':pending,'games':cfg.get('games',{}),'coin_store':COIN_STORE,'cash_store':CASH_STORE,'hosting':HOSTING_PLANS,'premium_price_usd':PREMIUM_PRICE_USD,'premium_days':PREMIUM_DAYS,'payment_contact':PAYMENT_CONTACT})
   if action=='wallet':
    a=account_payload(uid)
@@ -806,7 +816,7 @@ async def api(request):
    game=d.get('game')
    if game not in ALLOWED_GAMES: raise ValueError('Unknown game.')
    config_row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
-   game_config=json.loads(config_row['value']) if config_row else {'games':{g:True for g in ALLOWED_GAMES}}
+   game_config=json.loads(config_row['value']) if config_row else {'games':{g:False for g in ALLOWED_GAMES}}
    if not game_config.get('games',{}).get(game,False): return web.json_response({'error':'This game is currently disabled.'},status=403)
    recent=db.execute('SELECT COUNT(*) FROM game_sessions WHERE uid=? AND created_at>?',(uid,int(time.time())-3600)).fetchone()[0]
    if recent>=12: return web.json_response({'error':'Game session limit reached. Try again later.'},status=429)
@@ -815,6 +825,7 @@ async def api(request):
    return web.json_response({'session_id':sid,'expires_at':now+1800,'game':game})
   if action=='game_submit':
    sid=d.get('session_id'); game=d.get('game')
+   if game not in GAME_WIN_TARGETS: raise ValueError('Unknown game.')
    if not isinstance(sid,str) or len(sid)>100: raise ValueError('Invalid game session.')
    db.execute("BEGIN IMMEDIATE")
    try:
@@ -822,23 +833,35 @@ async def api(request):
     if not sess or sess['submitted'] or sess['expires_at']<int(time.time()): raise ValueError('Game session expired or already submitted.')
     score=d.get('score',0); distance=d.get('distance_m',0); duration=d.get('duration_s',0)
     if any(type(x) is not int or x<0 for x in (score,distance,duration)): raise ValueError('Invalid game result.')
-    if score>1000000 or distance>100000 or duration>1800: raise ValueError('Game result outside allowed range.')
+    if score>1000000 or distance>100000 or duration>1800 or duration<5: raise ValueError('Game result outside allowed range.')
     flagged=[]
-    if duration<5 and (score>100 or distance>100): flagged.append('impossible-duration')
     if score>50000 or distance>50000: flagged.append('extreme-score')
-    if game=='t-rex' and score>25000: flagged.append('t-rex-score-outlier')
+    if game=='t-rex' and (score>25000 or distance>25000): flagged.append('t-rex-score-outlier')
     if game=='color-rush' and score>10000: flagged.append('color-rush-score-outlier')
     if game=='sudoku' and score>5000: flagged.append('sudoku-score-outlier')
-    reward=min(100,max(0,(distance//1000)*5 if distance else (score//100)*5))
+    target=GAME_WIN_TARGETS[game]
+    won=score>=target['score'] and distance>=target['distance_m'] and not flagged
     changed=db.execute('UPDATE game_sessions SET submitted=1 WHERE session_id=? AND submitted=0',(sid,)).rowcount
     if not changed: raise ValueError('Game session was already submitted.')
-    n=db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at) VALUES(?,?,?,?,?,?,"pending",?,?)',
-      (uid,game,sid,score,distance,reward,",".join(flagged),int(time.time()))).lastrowid
+    now=int(time.time())
+    if not won:
+     db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at,reviewed_at,reviewed_by) VALUES(?,?,?,?,?,0,"rejected",?,?,?,0)',(uid,game,sid,score,distance,",".join(flagged or ['goal-not-reached']),now,now))
+     db.commit()
+     return web.json_response({'status':'not_won','proposed_coins':0,'target':target['label'],'message':'Not quite — '+target['label']+'. No coins for this run.'})
+    account=ensure_account(uid); rank=account['rank'] if account['rank'] in RANK_DAILY_GAME_WINS else 'member'; daily_limit=RANK_DAILY_GAME_WINS[rank]
+    day_start=now-(now%86400)
+    today=db.execute("SELECT COUNT(*) FROM game_rewards WHERE uid=? AND reward_milli>=? AND created_at>=? AND status IN ('pending','approved')",(uid,GAME_WIN_REWARD_MILLI,day_start)).fetchone()[0]
+    if today>=daily_limit:
+     db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at,reviewed_at,reviewed_by) VALUES(?,?,?,?,?,0,"rejected","daily-limit",?,?,0)',(uid,game,sid,score,distance,now,now))
+     db.commit()
+     return web.json_response({'status':'daily_limit','proposed_coins':0,'daily_limit':daily_limit,'message':f'Daily game-win limit reached ({daily_limit}). Come back tomorrow.'})
+    reward=GAME_WIN_REWARD_MILLI
+    n=db.execute('INSERT INTO game_rewards(uid,game,session_id,score,distance_m,reward_milli,status,flagged,created_at) VALUES(?,?,?,?,?,?,"pending","",?)',(uid,game,sid,score,distance,reward,now)).lastrowid
     db.commit()
    except Exception:
-    db.rollback()
-    raise
-   return web.json_response({'status':'pending','reward_id':n,'proposed_coins':reward/1000,'message':'Result submitted for administrator review. Pending coins are not spendable.'})
+    db.rollback(); raise
+   return web.json_response({'status':'pending','reward_id':n,'proposed_coins':reward/1000,'daily_wins_used':today+1,'daily_win_limit':daily_limit,'message':'Win target reached. +5 coins sent for administrator approval; pending rewards are not spendable.'})
+
   if action=='redeem':
    item=d.get('item','free-service')
    if item!='free-service': raise ValueError('This item is not currently redeemable.')
@@ -925,7 +948,7 @@ db.executescript("""
 CREATE TABLE IF NOT EXISTS commerce_accounts(
  uid INTEGER PRIMARY KEY, coins_milli INTEGER NOT NULL DEFAULT 0,
  premium_until INTEGER NOT NULL DEFAULT 0, banned INTEGER NOT NULL DEFAULT 0,
- ban_reason TEXT NOT NULL DEFAULT ''
+ ban_reason TEXT NOT NULL DEFAULT '', rank TEXT NOT NULL DEFAULT 'member'
 );
 CREATE TABLE IF NOT EXISTS coin_ledger(
  id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL,
@@ -962,11 +985,25 @@ CREATE TABLE IF NOT EXISTS daiko_assessments(uid INTEGER PRIMARY KEY,result TEXT
 """)
 db.commit()
 
+# Migrate existing accounts without resetting balances or bans.
+commerce_columns = {row['name'] for row in db.execute("PRAGMA table_info(commerce_accounts)").fetchall()}
+if 'rank' not in commerce_columns:
+ db.execute("ALTER TABLE commerce_accounts ADD COLUMN rank TEXT NOT NULL DEFAULT 'member'")
+ db.commit()
+
 PREMIUM_PRICE_USD = 2
 PREMIUM_DAYS = 30
 PAYMENT_CONTACT = "xF50EuhKy"
 REDEEM_COST_MILLI = 60000
 ALLOWED_GAMES = {"color-rush", "sudoku", "t-rex", "puzzle"}
+GAME_WIN_TARGETS = {
+ "color-rush": {"score": 100, "distance_m": 0, "label": "Reach 100 points"},
+ "sudoku": {"score": 100, "distance_m": 0, "label": "Complete the Sudoku board"},
+ "t-rex": {"score": 1000, "distance_m": 1000, "label": "Run at least 1,000 metres"},
+ "puzzle": {"score": 100, "distance_m": 0, "label": "Complete the Reactor Challenge"},
+}
+GAME_WIN_REWARD_MILLI = 5000
+RANK_DAILY_GAME_WINS = {"member": 3, "trusted": 5, "vip": 8}
 COIN_STORE = [
  {"id":"free-service","name":"Free digital service","price_milli":60000,"description":"Redeem 60 approved coins for one eligible starter service. Scope is confirmed by the studio."}
 ]
@@ -990,9 +1027,11 @@ def ensure_account(uid):
 def account_payload(uid):
  r=ensure_account(uid)
  premium=bool(r["premium_until"] and r["premium_until"]>int(time.time()))
+ rank=r["rank"] if r["rank"] in RANK_DAILY_GAME_WINS else "member"
  return {"coins":round(r["coins_milli"]/1000,3),"coins_milli":r["coins_milli"],
          "premium":premium,"premium_until":r["premium_until"],
-         "banned":bool(r["banned"]),"verified_badge":premium}
+         "banned":bool(r["banned"]),"verified_badge":premium,
+         "rank":rank,"daily_game_win_limit":RANK_DAILY_GAME_WINS[rank]}
 
 def is_banned(uid):
  r=ensure_account(uid)

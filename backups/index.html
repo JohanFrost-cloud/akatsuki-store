@@ -901,6 +901,32 @@ html.ak-theme-red #scene .ak-mixed-art{display:none!important}
 @media(prefers-reduced-motion:reduce){.dc-toolbar button{transition:none}}
 
 </style>
+<style id="daiko-games-admin-polish">
+.ak-wm-watermark-stage{display:none!important}
+.daiko-watermark-footer{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9100;width:min(650px,calc(100% - 22px));min-height:48px;padding:9px 14px;border:1px solid color-mix(in srgb,var(--accent,#d1aa58) 25%,transparent);border-radius:16px;background:color-mix(in srgb,var(--surface,#11131b) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 32px #0007;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px}
+.daiko-watermark-credit{display:flex;align-items:center;gap:9px;min-width:0;font-weight:650;color:var(--text-primary)}
+.daiko-watermark-credit .font-jp{font-size:19px;color:var(--accent);line-height:1}
+.daiko-watermark-link{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--border-strong);border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:700;white-space:nowrap;text-decoration:none}
+.daiko-watermark-link svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.ak-admin-game-row{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid var(--border-subtle);border-radius:14px;background:linear-gradient(135deg,#11131bd9,#0a0c12eb);margin:8px 0}
+.ak-admin-game-row .ak-game-switch-label{display:grid;grid-template-columns:38px minmax(0,1fr) 46px;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer}
+.ak-admin-game-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--border-strong);color:var(--accent)}
+.ak-admin-game-icon svg{width:21px;height:21px}
+.ak-admin-game-copy{display:grid;gap:4px;min-width:0}.ak-admin-game-copy strong{font-size:13px;color:var(--text-primary);line-height:1.15}.ak-admin-game-copy small{font-size:10px;line-height:1.35;color:var(--text-secondary)}
+.ak-admin-game-state{min-width:42px;text-align:right;font-size:9px;font-weight:850;letter-spacing:.13em;color:var(--text-secondary)}
+.ak-switch-input{appearance:none;-webkit-appearance:none;width:44px;height:25px;border-radius:99px;background:#3a3d49;border:1px solid #777987;position:relative;cursor:pointer;transition:background .2s,border-color .2s;outline:none}
+.ak-switch-input::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#f5f5f5;box-shadow:0 1px 4px #0007;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.ak-switch-input:checked{background:#b28736;border-color:#edca7a;box-shadow:0 0 16px #d5ab5144}.ak-switch-input:checked::after{transform:translateX(19px);background:#fff8e5}
+.ak-switch-input:focus-visible{outline:2px solid var(--accent);outline-offset:3}.ak-switch-input:disabled{opacity:.4;cursor:not-allowed}
+.ak-admin-rank-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;margin:9px 0}
+.ak-admin-rank-select{min-width:0;padding:9px 10px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text-primary);font-size:11px}
+.ak-admin-rank-row button{padding:8px 10px;border:1px solid var(--border-strong);border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:850;letter-spacing:.08em}
+.ak-remote-game-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ak-remote-game-goal{display:block;color:var(--text-secondary);font-size:10px;line-height:1.4;flex:1 1 100%}
+.ak-remote-game-actions{display:flex;gap:7px;align-items:center}
+.ak-game-fullscreen,.ak-game-back{border:1px solid var(--border-strong);border-radius:9px;padding:8px 11px;font-size:10px;font-weight:800;background:var(--accent-soft);color:var(--text-primary)}
+@media(max-width:520px){.daiko-watermark-footer{bottom:calc(78px + env(safe-area-inset-bottom));padding:8px 10px;font-size:10px}.daiko-watermark-link{padding:7px 9px}.ak-admin-game-row{gap:7px;padding:10px}.ak-admin-game-row .ak-game-switch-label{grid-template-columns:34px minmax(0,1fr) 42px;gap:8px}.ak-admin-game-icon{width:34px;height:34px}}
+</style>
 </head><body>
 <div id="ak-atmosphere" aria-hidden="true"><canvas id="ak-field"></canvas></div>
 <div id="akSnow" aria-hidden="true"><canvas id="akSnowCanvas"></canvas></div>
@@ -1845,7 +1871,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     </div>
     <div id="akCrGames" class="ak-cr-view" hidden>
       <div class="ak-games-head"><div><span class="ak-cr-kicker">GAMES / HTML LIBRARY</span><h2>Games</h2></div><span class="ak-games-balance" id="akGamesBalance">0.00000 ◈</span></div>
-<p class="ak-game-library-note">Each game runs inside this window. Entry is free. Every completed 1,000 metres submits a proposed 0.0050-coin reward for administrator review; pending rewards are not spendable.</p>
+<p class="ak-game-library-note">Every game has its own win target. Each verified win proposes 5 virtual coins. Daily limits: Member 3 wins, Trusted 5 wins, VIP 8 wins. Rewards stay pending until an administrator approves them.</p>
 <div class="ak-game-cards" id="akGameCards"></div>
 <div hidden="" id="akGameStage"></div>
       <div class="ak-channel-tasks"><div class="ak-cr-label">CHANNEL TASKS / 2× COINS</div><p>Verified subscriptions activate a 2× daily coin bonus for 48 hours.</p><div id="akChannelList"></div></div>
@@ -2002,33 +2028,48 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   const adminChannelPanel=$('akAdminChannels')?.closest('.ak-admin-section');if(adminChannelPanel)adminChannelPanel.hidden=true;
 
   // Games are user-authored HTML documents hosted on GitHub Pages.
+  const GAME_META={
+    'color-rush':{symbol:'palette',goal:'Reach at least 100 points'},
+    sudoku:{symbol:'grid',goal:'Complete the whole Sudoku board correctly'},
+    't-rex':{symbol:'dino',goal:'Run at least 1,000 metres'},
+    puzzle:{symbol:'reactor',goal:'Complete the Reactor Challenge'}
+  };
   const defaultGameLinks=[
-    {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',symbol:'🎨',url:'./backups/color%20rush.html'},
-    {id:'sudoku',name:'Sudoku',desc:'Logic puzzle challenge.',symbol:'🔢',url:'./backups/sudoku.html'},
-    {id:'t-rex',name:'Dino Run',desc:'T-Rex runner and distance challenge.',symbol:'🦖',url:'./backups/t%20rex.html'},
-    {id:'puzzle',name:'Reactor Challenge',desc:'Interactive reactor event.',symbol:'⚛️',url:'./backups/yfvtug8iyghi79houhn.html'}
+    {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',symbol:'palette',goal:GAME_META['color-rush'].goal,url:'./backups/color%20rush.html'},
+    {id:'sudoku',name:'Sudoku',desc:'Logic puzzle. Complete every row, column and 3×3 box.',symbol:'grid',goal:GAME_META.sudoku.goal,url:'./backups/sudoku.html'},
+    {id:'t-rex',name:'Dino Run',desc:'T-Rex runner and distance challenge.',symbol:'dino',goal:GAME_META['t-rex'].goal,url:'./backups/t%20rex.html'},
+    {id:'puzzle',name:'Reactor Challenge',desc:'Interactive reactor event.',symbol:'reactor',goal:GAME_META.puzzle.goal,url:'./backups/yfvtug8iyghi79houhn.html'}
   ];
   let remoteGames=read('ak-remote-game-links',defaultGameLinks);
   if(!Array.isArray(remoteGames))remoteGames=defaultGameLinks.slice();
-  remoteGames=remoteGames.filter(g=>g&&typeof g==='object').map(g=>({
-    id:String(g.id||slug(g.name||'game')).slice(0,48),
-    name:String(g.name||'Untitled game').slice(0,40),
-    desc:String(g.desc||'HTML game').slice(0,100),
-    symbol:String(g.symbol||'◇').slice(0,3),
-    url:validGameUrl(g.url)?g.url:''
-  }));
-  let gameState=read('ak-games-open',{});if(!gameState||typeof gameState!=='object')gameState={};
+  remoteGames=remoteGames.filter(g=>g&&typeof g==='object').map(g=>{
+    const id=String(g.id||slug(g.name||'game')).slice(0,48),fallback=defaultGameLinks.find(x=>x.id===id);
+    return {id,name:String(g.name||fallback?.name||'Untitled game').slice(0,40),
+      desc:String(g.desc||fallback?.desc||'HTML game').slice(0,100),
+      symbol:String(g.symbol||fallback?.symbol||'game').slice(0,20),
+      goal:String(g.goal||fallback?.goal||'Complete the game objective').slice(0,110),
+      url:validGameUrl(g.url)?g.url:(fallback?.url||'')};
+  });
+  let gameState=Object.fromEntries(defaultGameLinks.map(g=>[g.id,false]));
   function slug(v){return String(v||'game').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'game'}
-  function allowedGameId(name){const n=slug(name);if(n.includes('color')||n.includes('rush'))return 'color-rush';if(n.includes('sudoku'))return 'sudoku';if(n.includes('dino')||n.includes('rex'))return 't-rex';if(n.includes('puzzle'))return 'puzzle';return ''}
-  function validGameUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&(/(^|\.)github\.io$/i).test(u.hostname)&&!u.username&&!u.password}catch{return false}}
+  function allowedGameId(name){const n=slug(name);if(n.includes('color')||n.includes('rush'))return 'color-rush';if(n.includes('sudoku'))return 'sudoku';if(n.includes('dino')||n.includes('rex'))return 't-rex';if(n.includes('puzzle')||n.includes('reactor'))return 'puzzle';return ''}
+  function gameIconSvg(id){
+    const paths={
+      'color-rush':'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.6-3.2 1.7 1.7 0 0 1 1.4-2.8H19a2 2 0 0 0 2-2A10 10 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="7.5" cy="14" r="1"/>',
+      sudoku:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+      't-rex':'<path d="M4 17h3l1-4 3-1 3 2h3l2 3h2l-1 3h-4l-1-2H9l-1 2H5z"/><path d="M11 12V8l3-3 3 1-1 3-3 3M16 7h.01M4 21h17"/>',
+      puzzle:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||'<circle cx="12" cy="12" r="9"/>')+'</svg>';
+  }
   function renderGameCards(){
     const host=$('akGameCards');host.replaceChildren();
     if(!remoteGames.length){const empty=document.createElement('p');empty.className='ak-games-empty';empty.textContent='No game pages have been added yet. Add a GitHub Pages URL in the admin panel.';host.append(empty);syncWallet();return;}
     remoteGames.forEach(g=>{
       const card=document.createElement('article');card.className='ak-game-card ak-remote-game-card';
-      const symbol=document.createElement('span');symbol.className='ak-game-symbol';symbol.textContent=g.symbol||'◇';
+      const symbol=document.createElement('span');symbol.className='ak-game-symbol';symbol.innerHTML=gameIconSvg(g.id);
       const title=document.createElement('strong');title.textContent=g.name;
-      const desc=document.createElement('small');desc.textContent=(g.desc||'HTML game')+' · FREE ENTRY · rewards reviewed';
+      const desc=document.createElement('small');desc.textContent=(g.desc||'HTML game')+' · GOAL: '+(g.goal||GAME_META[g.id]?.goal||'Complete the objective')+' · 5 COINS PER WIN';
       const btn=document.createElement('button');btn.type='button';
       const ready=!!g.url,open=!!gameState[g.id];
       btn.textContent=!ready?'LINK REQUIRED':open?'PLAY':'CLOSED';btn.disabled=!ready||!open;
@@ -2037,7 +2078,7 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     });syncWallet();
   }
   renderGameCards();
-  (async()=>{try{const r=await api({action:'public_config'});if(r.games&&typeof r.games==='object'){gameState={...gameState,...r.games};write('ak-games-open',gameState)}if(Array.isArray(r.remote_games)&&r.remote_games.length){remoteGames=r.remote_games.filter(g=>g&&typeof g==='object'&&validGameUrl(g.url)).map(g=>({id:String(g.id||slug(g.name)),name:String(g.name||'Game'),desc:String(g.desc||'HTML game'),symbol:String(g.symbol||'◇'),url:g.url}));write('ak-remote-game-links',remoteGames)}if(Array.isArray(r.channels)){channels=r.channels.slice(0,2);write('ak-channel-tasks',channels)}window.akBackendReady=true;renderGameCards();renderChannels();renderAdminSwitches()}catch{}})();
+  (async()=>{try{const r=await api({action:'public_config'});if(r.games&&typeof r.games==='object'){gameState={...gameState,...r.games};write('ak-games-open',gameState)}if(Array.isArray(r.remote_games)&&r.remote_games.length){remoteGames=r.remote_games.filter(g=>g&&typeof g==='object'&&validGameUrl(g.url)).map(g=>{const id=String(g.id||slug(g.name)),fallback=defaultGameLinks.find(x=>x.id===id);return {id,name:String(g.name||fallback?.name||'Game'),desc:String(g.desc||fallback?.desc||'HTML game'),symbol:String(g.symbol||fallback?.symbol||'game'),goal:String(g.goal||fallback?.goal||'Complete the objective'),url:g.url}});write('ak-remote-game-links',remoteGames)}if(Array.isArray(r.channels)){channels=r.channels.slice(0,2);write('ak-channel-tasks',channels)}window.akBackendReady=true;renderGameCards();renderChannels();renderAdminSwitches()}catch{}})();
   function showGames(){openControl('akCrGames','GAMES');renderGameCards();renderChannels()}
   $('akGamesBack').addEventListener('click',()=>openControl());
   function gameStageBack(){const stage=$('akGameStage');stage.replaceChildren();stage.hidden=true;$('akGameCards').hidden=false;activeRemoteGame=null;activeGameSession='';activeGameStartedAt=0;renderGameCards();}
@@ -2056,9 +2097,10 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     const bar=document.createElement('div');bar.className='ak-remote-game-bar';
     const name=document.createElement('strong');name.textContent=g.name;
     const actions=document.createElement('div');actions.className='ak-remote-game-actions';
-    const open=document.createElement('a');open.href=g.url;open.target='_blank';open.rel='noopener';open.textContent='OPEN ↗';open.className='ak-remote-game-open';
-    const back=document.createElement('button');back.type='button';back.className='ak-game-back';back.textContent='CLOSE GAME';back.addEventListener('click',gameStageBack);
-    actions.append(open,back);bar.append(name,actions);
+    const goal=document.createElement('small');goal.className='ak-remote-game-goal';goal.textContent=(g.goal||GAME_META[g.id]?.goal||'Complete the objective')+' · REWARD: 5 COINS';
+    const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ak-game-fullscreen';fullscreen.textContent='FULLSCREEN';fullscreen.addEventListener('click',()=>{$('akRemoteGameFrame')?.requestFullscreen?.().catch(()=>{})});
+    const back=document.createElement('button');back.type='button';back.className='ak-game-back';back.textContent='CLOSE';back.addEventListener('click',gameStageBack);
+    actions.append(fullscreen,back);bar.append(name,goal,actions);
     const frame=document.createElement('iframe');frame.id='akRemoteGameFrame';frame.title=g.name;
     const gameUrl=new URL(g.url,location.href);gameUrl.searchParams.set('daikoSession',activeGameSession);frame.src=gameUrl.href;
     frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gamepad; autoplay';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups');
@@ -2069,15 +2111,18 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     const frame=$('akRemoteGameFrame'),game=activeRemoteGame;if(!frame||!game||event.source!==frame.contentWindow)return;
     let expectedOrigin='';try{expectedOrigin=new URL(game.url).origin}catch{return}
     if(event.origin!==expectedOrigin)return;
-    const payload=event.data;if(!payload||payload.type!=='daiko-game-distance')return;
-    const distance=Math.floor(Number(payload.distanceM));if(!Number.isFinite(distance)||distance<1000){toast('1,000 METRES REQUIRED');return;}
+    const payload=event.data;
+    if(!payload||!['daiko-game-result','daiko-game-distance'].includes(payload.type))return;
+    if(payload.game&&payload.game!==game.id)return;
+    const score=Math.floor(Number(payload.score)||0);
+    const distance=Math.floor(Number(payload.distance_m??payload.distanceM)||0);
+    const duration=Math.max(5,Math.floor(Number(payload.duration_s)||((Date.now()-activeGameStartedAt)/1000)));
     const sessionKey=game.id+':'+activeGameSession;
     if(!activeGameSession||paidDistanceSessions.has(sessionKey)){toast('THIS RUN HAS NO VALID SERVER SESSION');return;}
     paidDistanceSessions.add(sessionKey);
-    const duration=Math.max(1,Math.floor((Date.now()-activeGameStartedAt)/1000));
     try{
-      const result=await api({action:'game_submit',game:game.id,distance_m:distance,score:0,duration_s:duration,session_id:activeGameSession});
-      toast(result?.message||'RUN SUBMITTED · PENDING ADMIN REVIEW');
+      const result=await api({action:'game_submit',game:game.id,distance_m:distance,score,duration_s:duration,session_id:activeGameSession});
+      toast(result?.message||'RESULT SUBMITTED');
       await refreshWallet().catch(()=>{});
       window.akAudio?.play('success');
     }catch(e){paidDistanceSessions.delete(sessionKey);toast(e.message||'SUBMISSION FAILED · SESSION NOT CREDITED');}
@@ -2147,10 +2192,14 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     const links=$('akAdminRemoteGames');if(links)links.replaceChildren();
     remoteGames.forEach(g=>{
       const row=document.createElement('div');row.className='ak-admin-game-row';
-      const label=document.createElement('label');const input=document.createElement('input');input.type='checkbox';input.checked=!!gameState[g.id];input.disabled=!g.url;
-      input.addEventListener('change',async()=>{gameState[g.id]=input.checked;write('ak-games-open',gameState);renderGameCards();renderAdminSwitches();try{await api({action:'admin_config',games:gameState,remote_games:remoteGames});window.akBackendReady=true;adminNote('Game access updated on server.')}catch{adminNote('Saved on this device only. Server sync is not connected.')}});
-      const title=document.createElement('span');title.textContent=g.name+(g.url?'':' · URL REQUIRED');label.append(input,title);
-      const state=document.createElement('small');state.textContent=g.url?(gameState[g.id]?'OPEN':'CLOSED'):'NO LINK';row.append(label,state);
+      const label=document.createElement('label');label.className='ak-game-switch-label';
+      const icon=document.createElement('span');icon.className='ak-admin-game-icon';icon.innerHTML=gameIconSvg(g.id);
+      const copy=document.createElement('span');copy.className='ak-admin-game-copy';
+      const title=document.createElement('strong');title.textContent=g.name;
+      const goal=document.createElement('small');goal.textContent=(g.goal||GAME_META[g.id]?.goal||'Complete the objective')+' · 5 coins / win';copy.append(title,goal);
+      const input=document.createElement('input');input.type='checkbox';input.className='ak-switch-input';input.setAttribute('role','switch');input.checked=!!gameState[g.id];input.setAttribute('aria-checked',String(input.checked));input.disabled=!g.url;
+      input.addEventListener('change',async()=>{gameState[g.id]=input.checked;input.setAttribute('aria-checked',String(input.checked));write('ak-games-open',gameState);renderGameCards();renderAdminSwitches();try{await api({action:'admin_config',games:gameState,remote_games:remoteGames});window.akBackendReady=true;adminNote('Game access updated on server.')}catch{adminNote('Could not publish game access. Server was not updated.')}});
+      const state=document.createElement('small');state.className='ak-admin-game-state';state.textContent=g.url?(gameState[g.id]?'ON':'OFF'):'LINK NEEDED';label.append(icon,copy,input);row.append(label,state);
       const remove=document.createElement('button');remove.type='button';remove.textContent='REMOVE';remove.addEventListener('click',()=>{remoteGames=remoteGames.filter(x=>x.id!==g.id);delete gameState[g.id];write('ak-remote-game-links',remoteGames);write('ak-games-open',gameState);renderGameCards();renderAdminSwitches()});row.append(remove);host.append(row);
       if(links&&g.url){const link=document.createElement('a');link.href=g.url;link.target='_blank';link.rel='noopener';link.className='ak-admin-game-url';link.textContent=g.name+' · '+g.url;links.append(link)}
     });
@@ -2160,14 +2209,19 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
   function renderAdminChannels(){const host=$('akAdminChannels');host.replaceChildren();channels.slice(0,2).forEach((ch,i)=>{const row=document.createElement('div');row.className='ak-admin-ch-row';const span=document.createElement('span');span.textContent=(ch.name||'Channel '+(i+1))+' · '+ch.url;const del=document.createElement('button');del.type='button';del.textContent='REMOVE';del.addEventListener('click',()=>{channels.splice(i,1);renderAdminChannels();renderChannels()});row.append(span,del);host.append(row)})}
   async function loadAdminUsers(){const host=$('akAdminUsers');host.innerHTML='<p class="ak-admin-empty">Loading Telegram users…</p>';try{const r=await api({action:'admin_users'});window.akBackendReady=true;const users=Array.isArray(r.users)?r.users:[];host.replaceChildren();if(!users.length){const p=document.createElement('p');p.className='ak-admin-empty';p.textContent='No user records returned by the backend.';host.append(p);return;}
       users.forEach(u=>{const card=document.createElement('article');card.className='ak-admin-user';let avatar;if(u.photo_url&&/^https:\/\//i.test(u.photo_url)){avatar=document.createElement('img');avatar.src=u.photo_url;avatar.alt=''}else{avatar=document.createElement('div');avatar.className='ak-admin-avatar';avatar.textContent=String(u.first_name||u.username||'?').charAt(0).toUpperCase()}
-        const main=document.createElement('div');main.className='ak-admin-user-main';const head=document.createElement('div');head.className='ak-admin-user-head';const name=document.createElement('strong');name.textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'Telegram user';const id=document.createElement('em');id.textContent='ID '+String(u.id||'—');head.append(name,id);const meta=document.createElement('div');meta.className='ak-admin-user-meta';meta.textContent=(u.username?'@'+u.username+' · ':'')+'COINS '+fmt(u.coins||0)+' · '+(u.banned?'BANNED':'ACTIVE');const actions=document.createElement('div');actions.className='ak-admin-user-actions';const msg=document.createElement('input');msg.type='text';msg.maxLength=400;msg.placeholder='Message / warning';
-        [['NOTIFY','notify'],['WARN','warn'],[u.banned?'UNBAN':'BAN',u.banned?'unban':'ban'],['+1 COIN','coin_add'],['−1 COIN','coin_remove']].forEach(([label,cmd])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.command=cmd;b.addEventListener('click',()=>sendAdminCommand(cmd,String(u.id||''),msg.value));actions.append(b)});
-        main.append(head,meta,msg,actions);card.append(avatar,main);host.append(card);
+        const main=document.createElement('div');main.className='ak-admin-user-main';const head=document.createElement('div');head.className='ak-admin-user-head';const name=document.createElement('strong');name.textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'Telegram user';const id=document.createElement('em');id.textContent='ID '+String(u.id||'—');head.append(name,id);const meta=document.createElement('div');meta.className='ak-admin-user-meta';meta.textContent=(u.username?'@'+u.username+' · ':'')+'COINS '+fmt(u.coins||0)+' · '+(u.banned?'BLOCKED':'ACTIVE')+' · RANK '+String(u.rank||'member').toUpperCase();const actions=document.createElement('div');actions.className='ak-admin-user-actions';const msg=document.createElement('input');msg.type='text';msg.maxLength=400;msg.placeholder='Notification / warning';
+        const rankRow=document.createElement('div');rankRow.className='ak-admin-rank-row';const rankSelect=document.createElement('select');rankSelect.className='ak-admin-rank-select';
+        [['member','MEMBER · 3 WINS / DAY'],['trusted','TRUSTED · 5 WINS / DAY'],['vip','VIP · 8 WINS / DAY']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;rankSelect.append(option)});
+        rankSelect.value=['member','trusted','vip'].includes(u.rank)?u.rank:'member';
+        const promote=document.createElement('button');promote.type='button';promote.textContent='SET RANK';promote.addEventListener('click',async()=>{promote.disabled=true;await sendAdminCommand('set_rank',String(u.id||''),rankSelect.value);promote.disabled=false;loadAdminUsers()});
+        rankRow.append(rankSelect,promote);
+        [['NOTIFY','notify'],['WARN','warn'],[u.banned?'UNBLOCK':'BLOCK',u.banned?'unban':'ban'],['+1 COIN','coin_add'],['−1 COIN','coin_remove']].forEach(([label,cmd])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.command=cmd;b.addEventListener('click',()=>sendAdminCommand(cmd,String(u.id||''),msg.value));actions.append(b)});
+        main.append(head,meta,rankRow,msg,actions);card.append(avatar,main);host.append(card);
       });adminNote('Loaded '+users.length+' user records.');
     }catch(e){host.innerHTML='<p class="ak-admin-empty">No shared user list. Connect the bot backend to load profile photos, names, usernames, IDs, bans and coin balances.</p>';adminNote('Backend unavailable · no admin action was applied.');}}
   async function sendAdminCommand(command,targetId,message=''){
     if(!isAdmin){toast('ADMIN ID REQUIRED');return;}if(!targetId){toast('TARGET ID REQUIRED');return;}
-    try{await api({action:'admin_command',command,target_id:targetId,message});window.akBackendReady=true;toast(command.toUpperCase()+' SENT');if(command==='ban'||command==='unban')loadAdminUsers();}
+    try{await api({action:'admin_command',command,target_id:targetId,message});window.akBackendReady=true;toast(command==='set_rank'?'RANK UPDATED':command.toUpperCase()+' SENT');if(['ban','unban','set_rank'].includes(command))loadAdminUsers();}
     catch(e){toast('NOT SENT · ADMIN BACKEND REQUIRED');adminNote('Action not applied: '+e.message);}
   }
   $('akOpenAdmin').addEventListener('click',()=>{if(!isAdmin){toast('ADMIN ACCESS DENIED');return}openControl('akCrAdmin','ADMIN');renderAdminSwitches();renderAdminChannels();loadAdminUsers()});
@@ -2304,12 +2358,12 @@ window.hasAuth=()=>!!window.Telegram?.WebApp?.initData||(typeof browserSignedIn!
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
    gameList.forEach(g=>{
-    const enabled=commerce?.games?.[g.id]!==false;
-    const c=card({icon:g.icon,title:g.name,desc:g.desc,price:enabled?'Reward subject to review':'Disabled by administrator'},enabled?'Start game':'Unavailable',()=>{if(enabled)startGame(g);});
+    const enabled=commerce?.games?.[g.id]===true;
+    const c=card({icon:g.icon,title:g.name,desc:g.desc+' · 5 coins per verified win · daily limit applies',price:enabled?'5 coins / win · pending approval':'Disabled by administrator'},enabled?'Start game':'Unavailable',()=>{if(enabled)startGame(g);});
     if(!enabled){const b=c.querySelector('button');if(b)b.disabled=true;}
     content.append(c);
    });
-   content.append(el('div','dc-note','Anti-cheat checks include signed Telegram identity, server-created one-time sessions, expiry, replay prevention, score bounds and manual approval. A browser game score cannot be made fully tamper-proof.'));
+   content.append(el('div','dc-note','Each game has a separate win target. A verified win proposes exactly 5 virtual coins. Daily limits: Member 3, Trusted 5, VIP 8. Rewards remain pending until admin approval. Virtual coins have no cash value and cannot be withdrawn.'));
   }
  }
  async function openOrder(service){
@@ -2416,4 +2470,5 @@ window.hasAuth=()=>!!window.Telegram?.WebApp?.initData||(typeof browserSignedIn!
 
 document.getElementById('akOpenGames')?.addEventListener('click',()=>{document.getElementById('daikoCommerceOpen')?.click();document.querySelector('[data-dc-tab="games"]')?.click();});
 </script>
+<footer class="glass-card daiko-watermark-footer" aria-label="DAIKO watermark"><div class="daiko-watermark-credit"><span class="font-jp" aria-hidden="true">水</span><span>Made by Johan Frost</span></div><a href="https://t.me/qwastui" target="_blank" rel="noopener noreferrer" class="daiko-watermark-link"><span aria-hidden="true">✦</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>@qwastui</span></a></footer>
 </body></html>
