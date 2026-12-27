@@ -760,6 +760,32 @@ async def api(request):
     cfg['channels']=chans
    db.execute("INSERT OR REPLACE INTO daiko_web_config(key,value) VALUES('public',?)",(json.dumps(cfg),)); db.commit()
    return web.json_response({'status':'saved','config':cfg})
+  if action=='admin_game_rewards':
+   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   rows=db.execute("""SELECT g.id,g.uid,g.game,g.score,g.distance_m,g.reward_milli,g.flagged,g.created_at,
+     COALESCE(s.first_name,'') first_name,COALESCE(s.last_name,'') last_name,COALESCE(s.username,'') username
+     FROM game_rewards g LEFT JOIN support_customers s ON s.uid=g.uid
+     WHERE g.status='pending' ORDER BY g.id ASC LIMIT 100""").fetchall()
+   return web.json_response({'rewards':[dict(x) for x in rows],'total':len(rows)})
+  if action=='admin_game_review':
+   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   reward_id=d.get('reward_id'); decision=d.get('decision')
+   if type(reward_id) is not int or reward_id<=0 or decision not in ('approve','reject'): raise ValueError('Invalid game review request.')
+   db.execute('BEGIN IMMEDIATE')
+   reward=db.execute("SELECT * FROM game_rewards WHERE id=? AND status='pending'",(reward_id,)).fetchone()
+   if not reward:
+    db.rollback()
+    return web.json_response({'error':'Reward is no longer pending review.'},status=409)
+   now=int(time.time())
+   if decision=='approve':
+    changed=db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,ADMIN,reward_id)).rowcount
+    if not changed: db.rollback(); return web.json_response({'error':'Reward was already reviewed.'},status=409)
+    credit_coins(reward['uid'],reward['reward_milli'],f"Game reward: {reward['game']}",f"game-reward:{reward_id}")
+   else:
+    db.execute("UPDATE game_rewards SET status='rejected',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,ADMIN,reward_id))
+   db.commit()
+   await notify(reward['uid'],f"Game reward #{reward_id} {'approved' if decision=='approve' else 'rejected'}."+(f" {reward['reward_milli']/1000:.3f} coins were credited." if decision=='approve' else ''))
+   return web.json_response({'status':decision,'reward_id':reward_id})
   if action=='admin_users':
    if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
    rows=db.execute("""WITH all_users AS (
