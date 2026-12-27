@@ -2108,14 +2108,14 @@ html.ak-control-open,html.ak-control-open body{overflow:hidden!important;overscr
     const back=document.createElement('button');back.type='button';back.className='ak-game-back';back.textContent='CLOSE';back.addEventListener('click',gameStageBack);
     actions.append(fullscreen,back);bar.append(name,goal,actions);
     const frame=document.createElement('iframe');frame.id='akRemoteGameFrame';frame.title=g.name;
-    const gameUrl=new URL(g.url,location.href);gameUrl.searchParams.set('daikoSession',activeGameSession);const bundled=INLINE_GAME_HTML[g.id];if(bundled){frame.srcdoc=bundled;}else{frame.src=gameUrl.href;}
+    const gameUrl=new URL(g.url,location.href);gameUrl.searchParams.set('daikoSession',activeGameSession);const bundled=INLINE_GAME_HTML[g.id];if(bundled&&g.url.startsWith('./backups/')){frame.srcdoc=bundled;}else{frame.src=gameUrl.href;}
     frame.loading='eager';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gamepad; autoplay';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups');
     host.append(bar,frame);
   }
   const paidDistanceSessions=new Set();
   window.addEventListener('message',async event=>{
     const frame=$('akRemoteGameFrame'),game=activeRemoteGame;if(!frame||!game||event.source!==frame.contentWindow)return;
-    let expectedOrigin='';try{expectedOrigin=new URL(game.url).origin}catch{return}
+    let expectedOrigin='';try{expectedOrigin=(INLINE_GAME_HTML[game.id]&&game.url.startsWith('./backups/'))?location.origin:new URL(game.url).origin}catch{return}
     if(event.origin!==expectedOrigin)return;
     const payload=event.data;
     if(!payload||!['daiko-game-result','daiko-game-distance'].includes(payload.type))return;
