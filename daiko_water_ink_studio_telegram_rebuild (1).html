@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ORIGINAL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DAIKO 水 — Water &amp; Ink Studio</title>
+
+  <!-- Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Telegram WebApp SDK (optional runtime integration) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <script>
+    // Runtime configuration hook for Admin Control backend authorization
+    window.AK_CONFIG = window.AK_CONFIG || {
+      apiBase: "https://akatsuki-new.fly.dev",
+      studioName: "DAIKO 水",
+      ownerHandle: "@qwastui"
+    };
+    window.AK_CONFIG.apiBase = (window.AK_CONFIG.apiBase || "https://akatsuki-new.fly.dev").replace(/\/$/, "");
+  </script>
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & 3 THEMES (ORIGINAL / MIXED / INK)
+       ===================================================================== */
+    :root,
+    [data-theme="ORIGINAL"] {
+      --bg-base: #070709;
+      --bg-elevated: #111116;
+      --bg-card: rgba(18, 18, 24, 0.86);
+      --bg-card-hover: rgba(26, 22, 26, 0.94);
+      --bg-glass: rgba(14, 14, 19, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(220, 38, 38, 0.45);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #e11d48;
+      --accent-2: #fb7185;
+      --accent-soft: rgba(225, 29, 72, 0.16);
+      --accent-glow: rgba(225, 29, 72, 0.42);
+      --particle-color: rgba(225, 29, 72, 0.45);
+      --particle-alt: rgba(255, 255, 255, 0.25);
+      --gold: #f5c85b;
+      --gold-soft: rgba(245, 200, 91, 0.16);
+      --gold-glow: rgba(245, 200, 91, 0.42);
+      --badge-bg: rgba(225, 29, 72, 0.14);
+      --badge-text: #fda4af;
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.82);
+    }
+
+    [data-theme="MIXED"] {
+      --bg-base: #071018;
+      --bg-elevated: #0d1b26;
+      --bg-card: rgba(13, 27, 38, 0.86);
+      --bg-card-hover: rgba(17, 36, 48, 0.94);
+      --bg-glass: rgba(10, 22, 32, 0.8);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(45, 212, 191, 0.48);
+      --text-primary: #f0f9ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #14b8a6;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --accent-glow: rgba(20, 184, 166, 0.42);
+      --particle-color: rgba(45, 212, 191, 0.45);
+      --particle-alt: rgba(56, 189, 248, 0.3);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --gold-glow: rgba(251, 191, 36, 0.38);
+      --badge-bg: rgba(20, 184, 166, 0.15);
+      --badge-text: #5eead4;
+      --shadow-card: 0 18px 42px -18px rgba(2, 12, 22, 0.85);
+    }
+
+    [data-theme="INK"] {
+      --bg-base: #050505;
+      --bg-elevated: #101010;
+      --bg-card: rgba(16, 16, 16, 0.9);
+      --bg-card-hover: rgba(28, 28, 28, 0.96);
+      --bg-glass: rgba(12, 12, 12, 0.84);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.48);
+      --text-primary: #fafafa;
+      --text-secondary: #a3a3a3;
+      --text-muted: #737373;
+      --accent: #f4f4f5;
+      --accent-2: #d4d4d8;
+      --accent-soft: rgba(255, 255, 255, 0.1);
+      --accent-glow: rgba(255, 255, 255, 0.28);
+      --particle-color: rgba(255, 255, 255, 0.32);
+      --particle-alt: rgba(163, 163, 163, 0.22);
+      --gold: #e5c166;
+      --gold-soft: rgba(229, 193, 102, 0.12);
+      --gold-glow: rgba(229, 193, 102, 0.3);
+      --badge-bg: rgba(255, 255, 255, 0.12);
+      --badge-text: #f5f5f5;
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Inter", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ambient particle canvas */
+    #daiko-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+      transition: opacity 0.35s ease;
+    }
+
+    #daiko-particles.is-hidden {
+      opacity: 0;
+    }
+
+    /* Subtle top atmospheric wash */
+    .ambient-wash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px 380px at 15% -5%, var(--accent-soft), transparent 70%),
+        radial-gradient(520px 340px at 88% 12%, var(--accent-soft), transparent 72%);
+      opacity: 0.65;
+    }
+
+    /* App shell */
+    .daiko-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 118px;
+    }
+
+    @media (min-width: 768px) {
+      .daiko-shell {
+        padding: 22px 24px 128px;
+      }
+    }
+
+    /* Glass surface */
+    .daiko-glass {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .daiko-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  background-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    /* =====================================================================
+       ORDERING MOTION EFFECTS (PORTED FROM index (1).html)
+       1. Radial pointer-follow spotlight (--mx, --my, --bx, --by)
+       2. Sweeping metallic light-beam sheen (shineGlide / sweep)
+       3. Subtle neon border pulse (buttonPulse)
+       4. Per-card staggered accent color highlights
+       5. Smooth entrance animations (daikoOrderIn / orderItemPop)
+       ===================================================================== */
+    .fx-spotlight {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      --mx: 50%;
+      --my: 50%;
+      --bx: 50%;
+      --by: 50%;
+      --card-accent: var(--accent);
+      --card-accent-soft: var(--accent-soft);
+      --card-accent-glow: var(--accent-glow);
+    }
+
+    .fx-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        260px circle at var(--mx) var(--my),
+        var(--card-accent-soft),
+        transparent 68%
+      );
+      transition: opacity 0.32s ease;
+      z-index: 0;
+    }
+
+    .fx-spotlight::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        180px circle at var(--bx) var(--by),
+        var(--card-accent),
+        transparent 65%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      transition: opacity 0.32s ease;
+      z-index: 1;
+    }
+
+    .fx-spotlight:hover::before,
+    .fx-spotlight:hover::after,
+    .fx-spotlight.is-selected::before,
+    .fx-spotlight.is-selected::after {
+      opacity: 1;
+    }
+
+    .fx-spotlight > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Sweeping metallic light-beam sheen */
+    .fx-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fx-sheen .sheen-beam,
+    .fx-sheen-auto::before {
+      content: "";
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      left: -60%;
+      width: 45%;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.04) 28%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.04) 72%,
+        transparent 100%
+      );
+      transform: skewX(-20deg) translateX(0);
+      animation: shineGlide 5.2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+      z-index: 1;
+    }
+
+    .fx-sheen-auto:hover::before,
+    .fx-sheen:hover .sheen-beam {
+      animation-duration: 2.2s;
+    }
+
+    @keyframes shineGlide {
+      0% { transform: skewX(-20deg) translateX(-40%); opacity: 0; }
+      18% { opacity: 1; }
+      52% { transform: skewX(-20deg) translateX(360%); opacity: 0.9; }
+      53%, 100% { transform: skewX(-20deg) translateX(360%); opacity: 0; }
+    }
+
+    /* Subtle neon border pulse on primary CTAs */
+    .btn-primary-daiko {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 26px -10px var(--accent-glow), 0 0 0 1px var(--accent-soft);
+      transition: transform 0.2s ease, box-shadow 0.28s ease, filter 0.25s ease;
+      animation: buttonPulse 3.6s ease-in-out infinite;
+    }
+
+    [data-theme="INK"] .btn-primary-daiko {
+      color: #09090b;
+    }
+
+    .btn-primary-daiko:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 32px -8px var(--accent-glow), 0 0 0 2px var(--border-strong);
+    }
+
+    .btn-primary-daiko:active {
+      transform: scale(0.975);
+    }
+
+    @keyframes buttonPulse {
+      0%, 100% { box-shadow: 0 10px 26px -10px var(--accent-glow), 0 0 0 1px var(--accent-soft); }
+      50% { box-shadow: 0 14px 34px -8px var(--accent-glow), 0 0 0 2px var(--border-strong); }
+    }
+
+    /* Per-card staggered accent colors inspired by #services .service:nth-child */
+    .service-card[data-accent-idx="0"] {
+      --card-accent: #f43f5e;
+      --card-accent-soft: rgba(244, 63, 94, 0.16);
+      --card-accent-glow: rgba(244, 63, 94, 0.36);
+    }
+    .service-card[data-accent-idx="1"] {
+      --card-accent: #38bdf8;
+      --card-accent-soft: rgba(56, 189, 248, 0.16);
+      --card-accent-glow: rgba(56, 189, 248, 0.36);
+    }
+    .service-card[data-accent-idx="2"] {
+      --card-accent: #34d399;
+      --card-accent-soft: rgba(52, 211, 153, 0.16);
+      --card-accent-glow: rgba(52, 211, 153, 0.36);
+    }
+    .service-card[data-accent-idx="3"] {
+      --card-accent: #fbbf24;
+      --card-accent-soft: rgba(251, 191, 36, 0.16);
+      --card-accent-glow: rgba(251, 191, 36, 0.36);
+    }
+    .service-card[data-accent-idx="4"] {
+      --card-accent: #a78bfa;
+      --card-accent-soft: rgba(167, 139, 250, 0.16);
+      --card-accent-glow: rgba(167, 139, 250, 0.36);
+    }
+    .service-card[data-accent-idx="5"] {
+      --card-accent: #2dd4bf;
+      --card-accent-soft: rgba(45, 212, 191, 0.16);
+      --card-accent-glow: rgba(45, 212, 191, 0.36);
+    }
+    .service-card[data-accent-idx="6"] {
+      --card-accent: #fb923c;
+      --card-accent-soft: rgba(251, 146, 60, 0.16);
+      --card-accent-glow: rgba(251, 146, 60, 0.36);
+    }
+    .service-card[data-accent-idx="7"] {
+      --card-accent: #60a5fa;
+      --card-accent-soft: rgba(96, 165, 250, 0.16);
+      --card-accent-glow: rgba(96, 165, 250, 0.36);
+    }
+    .service-card[data-accent-idx="8"] {
+      --card-accent: #f472b6;
+      --card-accent-soft: rgba(244, 114, 182, 0.16);
+      --card-accent-glow: rgba(244, 114, 182, 0.36);
+    }
+
+    /* Keep INK theme harmonious monochrome */
+    [data-theme="INK"] .service-card[data-accent-idx] {
+      --card-accent: #f4f4f5;
+      --card-accent-soft: rgba(255, 255, 255, 0.11);
+      --card-accent-glow: rgba(255, 255, 255, 0.25);
+    }
+
+    .service-card {
+      cursor: pointer;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: var(--card-accent);
+      box-shadow: 0 20px 38px -18px var(--card-accent-glow), 0 0 0 1px var(--card-accent-soft);
+    }
+
+    .service-card:active {
+      transform: scale(0.975);
+    }
+
+    .service-card.is-selected {
+      border-color: var(--card-accent);
+      background: var(--bg-card-hover);
+      box-shadow: 0 18px 36px -14px var(--card-accent-glow), 0 0 0 1px var(--card-accent);
+    }
+
+    /* Unified line-art icon motion on parent hover */
+    .daiko-icon-svg {
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, color 0.3s ease;
+    }
+
+    .service-card:hover .daiko-icon-svg,
+    .quick-action:hover .daiko-icon-svg,
+    .nav-pill-btn:hover .daiko-icon-svg,
+    .author-focus-card:hover .daiko-icon-svg {
+      transform: translateY(-2px) scale(1.1);
+      filter: drop-shadow(0 4px 10px var(--card-accent-glow, var(--accent-glow)));
+    }
+
+    .icon-badge {
+      background: var(--card-accent-soft, var(--accent-soft));
+      color: var(--card-accent, var(--accent));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .service-card:hover .icon-badge,
+    .service-card.is-selected .icon-badge {
+      border-color: var(--card-accent);
+      box-shadow: 0 0 18px -4px var(--card-accent-glow);
+    }
+
+    /* Entrance animations for ordering items & views */
+    @keyframes daikoOrderIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes orderItemPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.015) translateY(-1px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .anim-order-in {
+      animation: daikoOrderIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-item-pop {
+      animation: orderItemPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* View transitions */
+    .daiko-view {
+      display: none;
+    }
+
+    .daiko-view.is-active {
+      display: block;
+      animation: daikoOrderIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Breathing 水 seal emblem glow */
+    .seal-emblem {
+      font-family: "Noto Sans JP", serif;
+      background: radial-gradient(circle at 30% 30%, var(--accent-soft), rgba(0, 0, 0, 0.55));
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 0 28px -4px var(--accent-glow), inset 0 0 18px var(--accent-soft);
+      animation: sealBreathe 3.8s ease-in-out infinite;
+    }
+
+    @keyframes sealBreathe {
+      0%, 100% {
+        box-shadow: 0 0 24px -4px var(--accent-glow), inset 0 0 16px var(--accent-soft);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 42px 0px var(--accent-glow), inset 0 0 24px var(--accent-soft);
+        transform: scale(1.035);
+      }
+    }
+
+    /* Floating Golden Watermark Pill for @qwastui */
+    .ak-wm-channel-watermark {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(22, 18, 10, 0.92), rgba(14, 14, 18, 0.94));
+      border: 1px solid rgba(245, 200, 91, 0.42);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 28px -10px var(--gold-glow), inset 0 1px 0 rgba(255, 232, 163, 0.25);
+      overflow: visible;
+    }
+
+    .ak-wm-diamond {
+      display: inline-block;
+      color: var(--gold);
+      text-shadow: 0 0 10px var(--gold-glow);
+      animation: diamondPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes diamondPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.25) rotate(18deg); opacity: 1; }
+    }
+
+    .ak-wm-orbit {
+      position: absolute;
+      inset: -6px;
+      pointer-events: none;
+      border-radius: 9999px;
+      animation: wmOrbit 9s linear infinite;
+    }
+
+    .ak-wm-orbit::before,
+    .ak-wm-orbit::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    .ak-wm-orbit::before {
+      top: 0;
+      left: 50%;
+    }
+
+    .ak-wm-orbit::after {
+      bottom: 0;
+      right: 28%;
+      width: 3px;
+      height: 3px;
+      opacity: 0.75;
+    }
+
+    @keyframes wmOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating Bottom Navigation Dock */
+    .bottom-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 9999px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.88);
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.24s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill-btn.is-active {
+      color: var(--text-primary);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 16px -6px var(--accent-glow);
+    }
+
+    /* Modals */
+    .daiko-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .daiko-modal-backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.2s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+
+    /* Toast notification */
+    #daiko-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #daiko-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #daiko-particles {
+        display: none;
+      }
+    }
+  
+/* Premium Lenovo-ready hero and smoked-glass 3D 水 emblem */
+.font-cjk{font-family:"Noto Sans JP",serif}
+.glass-surface{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,rgba(30,25,27,.94),rgba(12,12,17,.94) 56%,rgba(7,8,12,.98));border:1px solid rgba(255,255,255,.10);box-shadow:0 26px 70px -38px #000, inset 0 1px rgba(255,255,255,.09)}
+.hero-feature-panel{min-height:350px}
+.hero-feature-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 28%,rgba(225,29,72,.12),transparent 36%),linear-gradient(115deg,transparent 20%,rgba(255,255,255,.035) 48%,transparent 72%);opacity:.9}
+.hero-layout{position:relative;z-index:1;min-height:310px}
+.hero-copy{flex:1 1 58%;max-width:660px}
+.hero-brandline{font-size:clamp(2.25rem,4vw,3.375rem);letter-spacing:-.035em}
+.hero-description{max-width:620px;font-size:15px;line-height:1.8;color:#aaa6ad}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+.hero-action-btn{position:relative;isolation:isolate;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 17px;border-radius:14px;font-size:13px;font-weight:700;white-space:nowrap;transition:transform .24s,border-color .24s,box-shadow .28s,background .24s,color .24s;-webkit-tap-highlight-color:transparent}
+.hero-action-btn .daiko-icon-svg{width:18px;height:18px;flex:0 0 18px}
+.hero-action-btn:hover{transform:translateY(-2px)}.hero-action-btn:active{transform:translateY(0) scale(.975)}.hero-action-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero-action-primary{color:#17130b;background:linear-gradient(135deg,#f2d58c,#d8ae52 54%,#a8792e);border:1px solid rgba(255,232,168,.58);box-shadow:0 10px 28px -14px rgba(229,181,82,.72),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -2px 0 rgba(90,57,17,.28)}
+.hero-action-primary:hover{box-shadow:0 15px 34px -12px rgba(229,181,82,.7),0 0 0 1px rgba(255,230,162,.3),inset 0 1px 0 rgba(255,255,255,.62)}
+.hero-action-secondary{color:var(--text-primary);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid color-mix(in srgb,var(--border-strong) 80%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px -17px #000}
+.hero-action-secondary .daiko-icon-svg{color:var(--gold)}.hero-action-secondary:hover{border-color:color-mix(in srgb,var(--gold) 48%,var(--border-strong));background:color-mix(in srgb,var(--accent-soft) 38%,rgba(255,255,255,.04));box-shadow:0 10px 24px -18px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.1)}
+.watermark-stage{position:relative;flex:0 0 auto;width:min(100%,310px);min-height:218px;display:grid;place-items:center;perspective:1250px;perspective-origin:50% 42%;isolation:isolate}
+.watermark-stage::before,.watermark-stage::after{content:"";position:absolute;left:50%;top:50%;width:232px;height:232px;border:1px solid rgba(237,197,111,.14);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) rotateX(66deg) rotateZ(-22deg);box-shadow:0 0 35px rgba(218,173,84,.08),inset 0 0 30px rgba(218,173,84,.035)}
+.watermark-stage::after{width:270px;height:270px;border-style:dashed;border-color:rgba(255,255,255,.09);transform:translate(-50%,-50%) rotateX(66deg) rotateZ(24deg);animation:watermarkOrbit 34s linear infinite}
+.watermark-block{position:relative;width:clamp(174px,20vw,226px);aspect-ratio:1;display:grid;place-items:center;isolation:isolate;transform-style:preserve-3d;border-radius:34px;border:1px solid rgba(240,203,125,.52);background:radial-gradient(ellipse at 27% 18%,rgba(255,255,255,.24),transparent 32%),radial-gradient(ellipse at 72% 86%,rgba(179,116,39,.2),transparent 38%),linear-gradient(145deg,rgba(54,45,35,.9),rgba(15,15,19,.96) 48%,rgba(5,6,9,.99));box-shadow:0 36px 66px -28px #000,0 0 58px -23px color-mix(in srgb,var(--gold) 68%,transparent),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -16px 30px rgba(0,0,0,.62),inset 10px 0 22px rgba(255,255,255,.025);animation:watermarkBlockFloat 7.8s ease-in-out infinite;will-change:transform}
+.watermark-block::before{content:"";position:absolute;inset:9px;z-index:-2;border-radius:27px;border:1px solid rgba(249,218,151,.27);transform:translateZ(-17px) rotate(45deg) scale(.9);box-shadow:0 0 27px rgba(224,178,90,.12),inset 0 0 18px rgba(255,255,255,.035)}
+.watermark-block::after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,255,.28),transparent 21% 57%,rgba(0,0,0,.36) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transform:translateZ(32px);mix-blend-mode:screen;opacity:.72}
+.watermark-ink-layer{position:absolute;inset:12px;z-index:0;border-radius:27px;background:radial-gradient(circle at 50% 48%,rgba(239,202,117,.13),transparent 46%),linear-gradient(145deg,rgba(255,255,255,.09),transparent 38% 66%,rgba(0,0,0,.36));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -12px 22px rgba(0,0,0,.42);transform:translateZ(8px);overflow:hidden}
+.watermark-ink-layer::before{content:"";position:absolute;inset:-35% -70%;background:linear-gradient(110deg,transparent 39%,rgba(255,255,255,.13) 48%,transparent 56%);transform:translateX(-55%) rotate(12deg);animation:watermarkGlassSweep 8.5s ease-in-out infinite}
+.watermark-inner-frame{position:absolute;inset:22%;z-index:1;border:1px solid rgba(242,207,128,.58);border-radius:17px;transform:translateZ(23px) rotate(45deg);box-shadow:0 0 26px rgba(237,194,104,.18),inset 0 0 14px rgba(255,255,255,.055)}
+.watermark-inner-frame::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px}
+.watermark-glyph{position:relative;z-index:3;display:block;color:#f5d58b;font-size:clamp(100px,12vw,132px);font-weight:900;line-height:1;letter-spacing:-.06em;transform:translateZ(54px) rotateY(-2deg);text-shadow:1px 1px 0 #b78334,2px 2px 0 #956326,3px 3px 0 #754719,4px 4px 0 #4f3016,5px 6px 0 #291b11,0 9px 16px rgba(0,0,0,.86),0 0 26px rgba(245,209,132,.3);filter:drop-shadow(0 3px 9px rgba(0,0,0,.45))}
+@keyframes watermarkBlockFloat{0%,100%{transform:rotateX(8deg) rotateY(-14deg) rotateZ(-1.5deg) translate3d(0,0,0)}50%{transform:rotateX(-5deg) rotateY(13deg) rotateZ(1.5deg) translate3d(0,-9px,12px)}}
+@keyframes watermarkOrbit{from{transform:translate(-50%,-50%) rotateX(66deg) rotateZ(24deg)}to{transform:translate(-50%,-50%) rotateX(66deg) rotateZ(384deg)}}
+@keyframes watermarkGlassSweep{0%,26%{transform:translateX(-55%) rotate(12deg);opacity:0}42%{opacity:.8}70%,100%{transform:translateX(55%) rotate(12deg);opacity:0}}
+/* Lenovo laptop proportions; mobile keeps the emblem visible instead of hiding it. */
+@media(min-width:768px){.hero-layout{flex-direction:row;align-items:center;gap:clamp(28px,4.6vw,58px)}.hero-copy{flex:1 1 58%;max-width:660px}.watermark-stage{flex:0 0 clamp(220px,29%,310px);min-height:286px}.hero-feature-panel{min-height:360px}}
+@media(min-width:1200px){.hero-feature-panel{padding-top:48px;padding-bottom:48px}.hero-description{font-size:15.5px;max-width:620px}.watermark-stage{flex-basis:300px}.watermark-block{width:226px}}
+@media(max-width:767px){.hero-feature-panel{padding-top:28px;padding-bottom:30px}.watermark-stage{min-height:196px;width:100%}.watermark-stage::before{width:190px;height:190px}.watermark-stage::after{width:220px;height:220px}.watermark-block{width:166px;border-radius:28px}.watermark-block::before{border-radius:22px}.watermark-glyph{font-size:101px}.hero-description{margin-top:16px;font-size:14px;line-height:1.78}.hero-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:23px}.hero-action-btn{width:100%;justify-content:center;min-height:48px}}
+@media(max-width:390px){.hero-brandline{font-size:2.08rem;gap:10px}.watermark-block{width:152px}.watermark-glyph{font-size:92px}}
+
+/* Savat: imported interaction language from the first index and refined for this catalogue. */
+#order-cards-grid .service-card{position:relative;overflow:hidden;cursor:pointer;animation:akCardReveal .55s cubic-bezier(.22,1,.36,1) both;transition:transform .34s cubic-bezier(.22,1,.36,1),border-color .28s,box-shadow .3s,background .3s}
+#order-cards-grid .service-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 24%,rgba(255,255,255,.075) 49%,transparent 72%);transform:translateX(-130%);transition:transform .85s cubic-bezier(.2,.8,.2,1)}
+#order-cards-grid .service-card:hover::before{transform:translateX(130%)}
+#order-cards-grid .service-card:hover{transform:translateY(-5px);border-color:var(--card-accent);box-shadow:0 22px 44px -24px var(--card-accent-glow),0 0 0 1px var(--card-accent-soft)}
+#order-cards-grid .service-icon-badge{width:58px;height:58px;border-radius:17px;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+#order-cards-grid .service-icon-badge::after{content:"";position:absolute;inset:-55%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.20) 50%,transparent 60%);transform:translateX(-75%) rotate(14deg);transition:transform .8s}
+#order-cards-grid .service-card:hover .service-icon-badge{transform:translateY(-3px) rotate(-2deg) scale(1.04);box-shadow:0 0 22px -5px var(--card-accent-glow)}
+#order-cards-grid .service-card:hover .service-icon-badge::after{transform:translateX(75%) rotate(14deg)}
+.daiko-service-svg{display:block;width:34px;height:34px;stroke:currentColor;filter:drop-shadow(0 2px 7px rgba(0,0,0,.2));transition:transform .38s cubic-bezier(.22,1,.36,1),filter .3s}
+.service-card:hover .daiko-service-svg{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 5px 11px var(--card-accent-glow))}
+.custom-quote-chip{padding:4px 8px;border:1px solid rgba(245,200,91,.24);border-radius:999px;color:#e8c878;background:rgba(245,200,91,.07);font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.service-card-foot{position:relative;z-index:1}
+.service-add-or-check{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text-secondary);transition:transform .28s,background .28s,color .28s,box-shadow .28s}
+.service-add-or-check svg{width:16px;height:16px}.service-add-or-check.is-added{background:var(--card-accent);border-color:var(--card-accent);color:#100f10;box-shadow:0 0 18px var(--card-accent-glow);transform:scale(1.06)}
+.order-summary-panel{transform-origin:top right;transition:box-shadow .3s,border-color .3s}
+.order-summary-panel.ak-bag-bump{animation:akBagBump .48s cubic-bezier(.22,1,.36,1)}
+#summary-count-badge.ak-badge-pop{animation:akBadgePulse .55s cubic-bezier(.22,1,.36,1)}
+#summary-total.ak-total-bump{animation:akTotalBump .52s cubic-bezier(.22,1,.36,1)}
+.summary-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border-radius:15px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:inset 0 1px rgba(255,255,255,.035);transition:border-color .25s,background .25s}
+.summary-cart-row:hover{border-color:var(--border-strong);background:rgba(255,255,255,.055)}
+.summary-row-main{display:flex;align-items:center;gap:10px;min-width:0}.summary-row-art{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;color:var(--gold);border:1px solid rgba(245,200,91,.18);border-radius:12px;background:rgba(245,200,91,.055)}.summary-row-art .daiko-service-svg{width:25px;height:25px}
+.summary-row-controls{display:flex;align-items:center;gap:4px}.summary-row-controls button{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:15px;font-weight:800;display:grid;place-items:center;transition:background .2s,transform .2s}.summary-row-controls button:hover{background:var(--accent-soft);transform:scale(1.06)}.summary-row-controls span{width:18px;text-align:center;font-size:11px;font-weight:800}
+.ak-service-ghost{position:fixed;z-index:9998;pointer-events:none;display:grid;place-items:center;border:1px solid rgba(245,200,91,.44);border-radius:17px;background:linear-gradient(145deg,rgba(44,37,29,.96),rgba(8,9,13,.98));color:#f4d58b;box-shadow:0 12px 38px #0009,0 0 28px rgba(245,200,91,.22);transform-origin:center;will-change:transform,opacity}.ak-service-ghost .daiko-service-svg{width:70%;height:70%}
+@keyframes akCardReveal{from{opacity:0;transform:translateY(17px) scale(.975);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes akBagBump{0%,100%{transform:scale(1)}36%{transform:scale(1.018)}68%{transform:scale(.995)}}
+@keyframes akBadgePulse{0%{transform:scale(1)}35%{transform:scale(1.3);box-shadow:0 0 0 7px var(--accent-soft)}100%{transform:scale(1)}}
+@keyframes akTotalBump{0%{transform:translateY(0);text-shadow:none}40%{transform:translateY(-2px);text-shadow:0 0 18px var(--gold-glow)}100%{transform:translateY(0);text-shadow:none}}
+.locale-select{max-width:130px;min-width:85px;height:34px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);color:var(--text-primary);font-size:11px;font-weight:700;outline:none}
+.locale-select option{background:#111116;color:#f5f5f7}.currency-select{max-width:145px}
+.fx-rate-note a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+.author-embed-card{box-shadow:0 20px 50px -30px #000}.author-embed-status{flex:0 0 auto;padding:4px 8px;border:1px solid rgba(245,200,91,.2);border-radius:99px;color:var(--gold);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.author-profile-frame{display:block;width:100%;height:min(75dvh,820px);min-height:560px;border:0;background:#0a080c}
+@media(max-width:767px){.ak-wm-watermark-stage{right:10px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--tg-bottom,0px)))}.ak-wm-channel-watermark{padding:10px 16px 10px 11px;gap:9px;font-size:13px}.ak-wm-tg-icon{width:30px;height:30px}.ak-wm-tg-icon svg{width:15px;height:15px}.ak-wm-particle-field{width:220px;height:120px;right:-5px}.ak-wm-aura{width:180px;height:90px}.author-profile-frame{height:68dvh;min-height:440px}.locale-select{max-width:100px}.currency-select{max-width:122px}}
+@media(prefers-reduced-motion:reduce){.watermark-block,.watermark-stage::after,.watermark-ink-layer::before,.ak-wm-particle,.ak-wm-aura,.ak-service-ghost{animation:none!important;transition:none!important}}
+
+/* Original DAIKO / @qwastui floating gold watermark from index.html */
+.ak-wm-watermark-stage{position:fixed;right:calc(16px + max(env(safe-area-inset-right,0px),var(--tg-right,0px)));bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--tg-bottom,0px)));z-index:89;display:flex;align-items:flex-end;pointer-events:none;isolation:isolate}
+.ak-wm-particle-field{position:absolute;right:-10px;bottom:0;width:320px;height:160px;overflow:visible;pointer-events:none;z-index:-1}
+.ak-wm-particle{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,230,150,.9),rgba(210,170,80,.3) 60%,transparent);box-shadow:0 0 8px 2px rgba(230,190,90,.35);animation:akWmFloatParticle var(--duration,6s) ease-in-out infinite;animation-delay:var(--delay,0s);opacity:0}
+@keyframes akWmFloatParticle{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.9}50%{opacity:.7;transform:translate(var(--dx,20px),var(--dy,-40px)) scale(1)}85%{opacity:.4}100%{opacity:0;transform:translate(calc(var(--dx,20px)*1.8),calc(var(--dy,-40px)*1.6)) scale(.3)}}
+.ak-wm-aura{position:absolute;right:0;bottom:0;width:260px;height:120px;background:radial-gradient(ellipse at 70% 50%,rgba(230,185,90,.18),transparent 70%);filter:blur(20px);animation:akWmAuraPulse 4s ease-in-out infinite;pointer-events:none;z-index:-2}
+@keyframes akWmAuraPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.ak-wm-channel-watermark{position:relative;display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 14px;border-radius:44px;text-decoration:none;color:#f5e6c8;font-size:14px;font-weight:700;letter-spacing:.06em;pointer-events:auto;background:linear-gradient(145deg,rgba(24,18,10,.92),rgba(14,10,5,.96) 50%,rgba(20,15,8,.94));border:1px solid rgba(210,170,80,.55);border-bottom-color:rgba(180,140,50,.25);border-right-color:rgba(180,140,50,.3);box-shadow:0 0 0 1px rgba(255,220,130,.06) inset,0 0 0 3px rgba(10,8,4,.6),0 0 0 4px rgba(210,170,80,.08),0 14px 40px rgba(0,0,0,.75),0 0 24px rgba(210,170,80,.18),0 0 60px rgba(180,130,40,.08),inset 0 0 30px rgba(230,185,90,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.92;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .35s,box-shadow .35s,border-color .35s,background .35s}
+.ak-wm-channel-watermark:hover,.ak-wm-channel-watermark:focus-visible{opacity:1;transform:translateY(-4px) scale(1.035);border-color:rgba(240,200,110,.9);box-shadow:0 0 0 1px rgba(255,230,150,.12) inset,0 0 0 3px rgba(10,8,4,.7),0 0 0 4px rgba(240,200,110,.15),0 18px 50px rgba(0,0,0,.8),0 0 36px rgba(230,185,90,.5),0 0 80px rgba(200,150,60,.25),inset 0 0 45px rgba(240,200,110,.18)}
+.ak-wm-tg-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#f7d98a 0%,#d4a843 45%,#a67c28 80%,#7a5618 100%);box-shadow:0 0 16px rgba(230,190,90,.75),0 0 36px rgba(200,150,60,.35),inset 0 1px 4px rgba(255,245,210,.7),inset 0 -2px 6px rgba(80,55,10,.6);transition:box-shadow .35s,transform .35s;flex-shrink:0;position:relative;border:1px solid rgba(255,230,150,.4)}
+.ak-wm-tg-icon svg{width:18px;height:18px;display:block;fill:#1a1208;filter:drop-shadow(0 1px 1px rgba(255,240,200,.3));transform:translateX(-1px);transition:fill .35s}
+.ak-wm-channel-watermark:hover .ak-wm-tg-icon{box-shadow:0 0 26px rgba(255,215,100,.95),0 0 55px rgba(230,180,70,.65),0 0 100px rgba(200,140,40,.4),inset 0 1px 5px rgba(255,250,220,.8);transform:scale(1.07) rotate(-3deg)}
+.ak-wm-channel-label{white-space:nowrap;font-weight:700;letter-spacing:.02em;text-transform:lowercase;background:linear-gradient(135deg,#f7e6b8,#e8c878 40%,#f2dca0 70%,#d4a843);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 18px rgba(230,185,90,.55),0 0 40px rgba(200,150,60,.25);position:relative}
+.ak-wm-channel-label::after{content:"@qwastui";position:absolute;inset:0;color:transparent;text-shadow:0 0 12px rgba(255,230,150,.9),0 0 24px rgba(240,200,110,.6);z-index:-1;pointer-events:none}
+.ak-wm-channel-label::before{content:"✦";display:inline-block;margin-right:6px;font-size:11px;color:#e8c878;text-shadow:0 0 10px rgba(230,185,90,.8);-webkit-text-fill-color:#e8c878;vertical-align:1px;transition:transform .35s,text-shadow .35s}
+.ak-wm-channel-watermark:hover .ak-wm-channel-label::before{transform:scale(1.3) rotate(15deg);text-shadow:0 0 18px rgba(255,215,100,1)}
+.ak-wm-channel-watermark:focus-visible{outline:2px solid #f5d98e;outline-offset:5px}
+.studio-signature p{display:inline-block;margin:0;color:#e8c35e;font-size:12px;font-weight:700;letter-spacing:.16em;text-shadow:0 0 14px rgba(232,195,94,.22)}
+</style>
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <canvas id="daiko-particles" aria-hidden="true"></canvas>
+  <div class="ambient-wash" aria-hidden="true"></div>
+
+  <!-- Toast Banner (never using alert/confirm) -->
+  <div id="daiko-toast" role="status" aria-live="polite">
+    <div class="px-4 py-2.5 rounded-full daiko-glass border border-white/15 text-sm font-semibold flex items-center gap-2 shadow-2xl">
+      <span id="daiko-toast-icon" class="text-[var(--accent)]"></span>
+      <span id="daiko-toast-text">Ready</span>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="daiko-shell">
+    <!-- Persistent Header / Enhance Bar -->
+    <header class="daiko-glass rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl seal-emblem flex items-center justify-center text-lg font-black text-[var(--accent)] shrink-0">
+          水
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight flex items-center gap-1.5">
+            <span>DAIKO</span>
+            <span class="text-[var(--accent)] font-black">水</span>
+            <span id="header-badge-version" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-[var(--badge-bg)] text-[var(--badge-text)]">Studio</span>
+          </div>
+          <div class="text-[11px] text-[var(--text-secondary)]" data-i18n="brandSubtitle">Water &amp; Ink Studio</div>
+        </div>
+      </button>
+
+      <!-- Enhance Controls: Language, Theme, Particles, Sound, Fullscreen, Author, Admin -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Language and currency controls -->
+        <label class="sr-only" for="language-select">Language</label>
+        <select id="language-select" class="locale-select" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="uz">O‘zbekcha</option>
+          <option value="ru">Русский</option>
+          <option value="zh">中文</option>
+          <option value="es">Español</option>
+        </select>
+        <label class="sr-only" for="currency-select">Currency / region</label>
+        <select id="currency-select" class="locale-select currency-select" aria-label="Currency / region" onchange="setCurrency(this.value)">
+          <option value="USD">USD · United States</option>
+          <option value="UZS">UZS · Uzbekistan</option>
+          <option value="RUB">RUB · Russia</option>
+          <option value="CNY">CNY · China</option>
+          <option value="EUR">EUR · Euro area</option>
+          <option value="CAD">CAD · Canada</option>
+        </select>
+
+        <!-- Theme Switcher (ORIGINAL / MIXED / INK) -->
+        <div class="flex items-center rounded-xl p-0.5 bg-white/5 border border-white/10" role="group" aria-label="Theme">
+          <button type="button" data-theme-btn="ORIGINAL" onclick="setTheme('ORIGINAL')" title="ORIGINAL" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">ORG</button>
+          <button type="button" data-theme-btn="MIXED" onclick="setTheme('MIXED')" title="MIXED" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">MIX</button>
+          <button type="button" data-theme-btn="INK" onclick="setTheme('INK')" title="INK" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">INK</button>
+        </div>
+
+        <!-- Particles Toggle -->
+        <button type="button" id="toggle-particles-btn" onclick="toggleParticles()" title="Toggle particles" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">
+          <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z" />
+          </svg>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" id="toggle-fullscreen-btn" onclick="toggleFullscreen()" title="Toggle fullscreen" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">
+          <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          </svg>
+        </button>
+
+        <!-- Tour Button -->
+        <button type="button" onclick="openTourModal()" title="Tour" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">
+          <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </button>
+
+        <!-- In-App Author Button (#daiko-author-btn) -->
+        <button type="button" id="daiko-author-btn" onclick="navigateTo('author')" class="px-3 h-9 rounded-xl bg-[var(--accent-soft)] hover:brightness-110 border border-[var(--border-strong)] flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)] transition">
+          <svg class="daiko-icon-svg w-4 h-4 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span data-i18n="navAuthor">Author</span>
+        </button>
+
+        <!-- Admin Control Button -->
+        <button type="button" id="daiko-admin-btn" onclick="openAdminModal()" title="Admin Control" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] transition">
+          <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         VIEW 1: HOME
+         ================================================================= -->
+    <section id="view-home" class="daiko-view is-active space-y-6">
+      <!-- Premium DAIKO hero: exact smoked-glass watermark structure -->
+      <section class="hero-feature-panel mt-6 glass-surface rounded-3xl px-7 sm:px-10 lg:px-12 py-10 sm:py-12">
+        <div class="hero-layout flex flex-col-reverse md:flex-row items-center justify-between gap-10 lg:gap-14">
+          <div class="hero-copy w-full md:max-w-xl text-left">
+            <h1 class="hero-brandline text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-white leading-[1.08] flex items-center gap-3">
+              <span>DAIKO</span>
+              <span class="font-cjk font-semibold">水</span>
+            </h1>
+            <p class="hero-description mt-5 text-[15px] sm:text-base text-zinc-400 leading-relaxed max-w-lg" data-i18n="heroDesc">
+              Order a Telegram bot, Mini App, website, Android APK, or app promo video. Choose what you need and send your project request.
+            </p>
+            <div class="hero-actions mt-8 flex flex-wrap items-center gap-4">
+              <button type="button" onclick="navigateTo('mbti')" class="hero-action-btn hero-action-primary px-5 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2.5">
+                <span data-i18n="heroCtaMbti">Explore MBTI</span>
+                <svg class="daiko-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+              </button>
+              <button type="button" id="order-service-btn" onclick="navigateTo('order')" class="hero-action-btn hero-action-secondary glass-btn px-5 py-3 rounded-xl text-sm font-medium">
+                <svg class="daiko-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12.1V21"></path></svg>
+                <span data-i18n="heroCtaOrder">Order a service</span>
+              </button>
+              <button type="button" onclick="openOrganization()" class="hero-action-btn hero-action-secondary glass-btn px-5 py-3 rounded-xl text-sm font-medium">
+                <svg class="daiko-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span data-i18n="heroJoin">Join the organization</span>
+              </button>
+            </div>
+          </div>
+          <div class="watermark-stage shrink-0">
+            <div class="watermark-block" aria-label="DAIKO water ink glass emblem">
+              <div class="watermark-ink-layer"></div>
+              <div class="watermark-inner-frame"></div>
+              <span class="watermark-glyph font-cjk">水</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =================================================================
+         VIEW 2: ORDER STUDIO (8 Services + Project Bag + Brief)
+         ================================================================= -->
+    <section id="view-order" class="daiko-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight" data-i18n="orderTitle">Order Studio</h2>
+          <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="orderSubtitle">Select one or more services to build your exact quote.</p>
+        </div>
+
+        <!-- Platform / Category Filters -->
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Service Filters">
+          <button type="button" data-filter="all" onclick="setOrderFilter('all')" class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-[0.975]" data-i18n="filterAll">All (8)</button>
+          <button type="button" data-filter="core" onclick="setOrderFilter('core')" class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-[0.975]" data-i18n="filterCore">Development</button>
+          <button type="button" data-filter="studio" onclick="setOrderFilter('studio')" class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-[0.975]" data-i18n="filterStudio">Video &amp; AI</button>
+          <button type="button" data-filter="cloud" onclick="setOrderFilter('cloud')" class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-[0.975]" data-i18n="filterCloud">Cloud</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Service Cards Grid -->
+        <div id="order-cards-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Rendered dynamically by renderOrderCatalog() -->
+        </div>
+
+        <!-- Live Order Summary Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-5">
+          <div id="order-summary-panel" class="daiko-card fx-spotlight p-5 space-y-4 order-summary-panel">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <div class="flex items-center gap-2">
+                <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                  <path d="M9 12h6" />
+                  <path d="M9 16h4" />
+                </svg>
+                <h3 class="text-base font-extrabold" data-i18n="summaryTitle">Order Summary</h3>
+              </div>
+              <span id="summary-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)]">0</span>
+            </div>
+
+            <!-- Itemized Rows -->
+            <div id="order-summary-items" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Optional Project Brief / Note -->
+            <div class="space-y-1.5 pt-2 border-t border-white/10">
+              <label for="order-brief-input" class="text-xs font-semibold text-[var(--text-secondary)] block" data-i18n="briefLabel">Project Note / Brief (Optional)</label>
+              <textarea id="order-brief-input" rows="3" placeholder="Share goals, timeline, bot commands, or repo link..." data-i18n-placeholder="briefPlaceholder" class="w-full rounded-xl bg-black/30 border border-white/10 focus:border-[var(--border-strong)] focus:outline-none px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] resize-none transition"></textarea>
+            </div>
+
+            <div class="fx-rate-note text-[10px] text-[var(--text-muted)]" id="fx-rate-note">Indicative daily conversion · Final price is confirmed in Telegram.</div>
+
+            <!-- Totals -->
+            <div class="space-y-1.5 pt-2 border-t border-white/10">
+              <div class="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span data-i18n="subtotalLabel">Subtotal</span>
+                <span id="summary-subtotal">$0</span>
+              </div>
+              <div class="flex items-center justify-between text-base font-black">
+                <span data-i18n="totalLabel">Estimated Total</span>
+                <span id="summary-total" class="text-[var(--accent)]">$0</span>
+              </div>
+            </div>
+
+            <!-- Submit & Clear -->
+            <div class="flex flex-col gap-2 pt-1">
+              <button type="button" id="submit-order-btn" onclick="submitOrder()" class="btn-primary-daiko fx-sheen w-full py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+                <span class="sheen-beam"></span>
+                <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+                <span data-i18n="submitOrderBtn">Submit Order Request</span>
+              </button>
+              <button type="button" onclick="clearOrder()" class="w-full py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition" data-i18n="clearOrderBtn">
+                Clear selection
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 3: 16 MBTI ARCHETYPES (With Search, Filters & Permanent Lock)
+         ================================================================= -->
+    <section id="view-mbti" class="daiko-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight" data-i18n="mbtiTitle">16 MBTI Archetypes</h2>
+          <p class="text-sm text-[var(--text-secondary)] mt-1" data-i18n="mbtiSubtitle">Choose carefully — once locked, your archetype stays permanent.</p>
+        </div>
+        <div id="mbti-lock-banner" class="hidden px-3.5 py-2 rounded-xl bg-[var(--badge-bg)] border border-[var(--border-strong)] text-xs font-bold text-[var(--badge-text)] items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span id="mbti-lock-text">Locked</span>
+        </div>
+      </div>
+
+      <!-- Search & Group Filters -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input id="mbti-search-input" type="text" oninput="renderMbtiGrid()" placeholder="Search INTJ, Architect, Diplomat..." data-i18n-placeholder="mbtiSearchPlaceholder" class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-black/30 border border-white/10 focus:border-[var(--border-strong)] focus:outline-none text-sm" />
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-mbti-group="all" onclick="setMbtiGroup('all')" class="mbti-group-btn px-3 py-2 rounded-xl text-xs font-bold border transition" data-i18n="groupAll">All</button>
+          <button type="button" data-mbti-group="Analyst" onclick="setMbtiGroup('Analyst')" class="mbti-group-btn px-3 py-2 rounded-xl text-xs font-bold border transition" data-i18n="groupAnalyst">Analysts</button>
+          <button type="button" data-mbti-group="Diplomat" onclick="setMbtiGroup('Diplomat')" class="mbti-group-btn px-3 py-2 rounded-xl text-xs font-bold border transition" data-i18n="groupDiplomat">Diplomats</button>
+          <button type="button" data-mbti-group="Sentinel" onclick="setMbtiGroup('Sentinel')" class="mbti-group-btn px-3 py-2 rounded-xl text-xs font-bold border transition" data-i18n="groupSentinel">Sentinels</button>
+          <button type="button" data-mbti-group="Explorer" onclick="setMbtiGroup('Explorer')" class="mbti-group-btn px-3 py-2 rounded-xl text-xs font-bold border transition" data-i18n="groupExplorer">Explorers</button>
+        </div>
+      </div>
+
+      <!-- MBTI Grid -->
+      <div id="mbti-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- =================================================================
+         VIEW 4: IN-APP AUTHOR PAGE (#view-author — NO external browser link)
+         ================================================================= -->
+    <section id="view-author" class="daiko-view space-y-5">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold inline-flex items-center gap-2 transition active:scale-[0.975]">
+          <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+          <span data-i18n="backHomeBtn">Back to Home</span>
+        </button>
+        <span class="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)]" data-i18n="authorSectionLabel">In-App Profile</span>
+      </div>
+
+      <div class="daiko-card fx-spotlight fx-sheen fx-sheen-auto p-6 sm:p-8 rounded-3xl">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+          <!-- Breathing 水 Seal Emblem -->
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl seal-emblem flex items-center justify-center text-5xl sm:text-6xl font-black text-[var(--accent)] shrink-0 select-none">
+            水
+          </div>
+
+          <div class="space-y-3 text-center md:text-left flex-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--badge-bg)] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--badge-text)]">
+              <span data-i18n="authorRole">Creator of DAIKO 水</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Johan Frost</h2>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl" data-i18n="authorBio">
+              Independent builder crafting clean, fast, tactile digital products — from custom Telegram bots and immersive Mini Apps to Android APK builds, app promo video editing and cloud deployments. Every build is shaped for clarity, motion polish, and zero bloat.
+            </p>
+
+            <!-- Telegram Contact Pill (@qwastui) — copies in-app, no forced tab -->
+            <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+              <button type="button" onclick="copyHandle('@qwastui')" class="px-4 py-2.5 rounded-full bg-[var(--accent-soft)] hover:brightness-110 border border-[var(--border-strong)] text-sm font-bold text-[var(--text-primary)] inline-flex items-center gap-2 transition active:scale-[0.975]">
+                <svg class="daiko-icon-svg w-4 h-4 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+                <span>@qwastui</span>
+                <span class="text-[11px] font-semibold text-[var(--text-secondary)]" data-i18n="tapToCopy">(tap to copy)</span>
+              </button>
+              <button type="button" onclick="navigateTo('order')" class="px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold inline-flex items-center gap-2 transition active:scale-[0.975]">
+                <span data-i18n="authorStartOrder">Request a Build</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <section class="author-embed-card rounded-3xl overflow-hidden border border-white/10 bg-black/25">
+          <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/10">
+            <div class="min-w-0"><h3 class="text-sm font-bold" data-i18n="authorPageHeading">Johan Frost · Creator page</h3><p class="text-[11px] text-[var(--text-muted)]" data-i18n="authorPageSub">Loaded inside DAIKO — you stay in the Mini App.</p></div>
+            <span class="author-embed-status" id="author-embed-status" role="status">Ready</span>
+          </div>
+          <iframe id="author-profile-frame" title="Johan Frost creator page" data-src="https://johanfrost-cloud.github.io/masterpiece-profile/?view=persistent-20261215" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" class="author-profile-frame"></iframe>
+          <p class="px-4 py-2 text-[10px] text-[var(--text-muted)]" data-i18n="authorEmbedNote">The creator page is embedded here. If the remote host blocks framing, the in-app profile above remains available.</p>
+        </section>
+
+        <!-- Studio Focus Areas -->
+        <div class="mt-8 pt-6 border-t border-white/10">
+          <h3 class="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)] mb-4" data-i18n="authorFocusHeading">Studio Focus Areas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="author-focus-card rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-[var(--border-strong)] transition">
+              <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="10" rx="2" />
+                <circle cx="12" cy="5" r="2" />
+                <path d="M12 7v4" />
+                <path d="M8 16h.01" />
+                <path d="M16 16h.01" />
+              </svg>
+              <div class="text-xs font-bold" data-i18n="focusBots">Telegram Bots</div>
+            </div>
+            <div class="author-focus-card rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-[var(--border-strong)] transition">
+              <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                <path d="M12 18h.01" />
+              </svg>
+              <div class="text-xs font-bold" data-i18n="focusMiniApps">Mini Apps</div>
+            </div>
+            <div class="author-focus-card rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-[var(--border-strong)] transition">
+              <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <path d="M3.27 6.96L12 12.01l8.73-5.05" />
+                <path d="M12 22.08V12" />
+              </svg>
+              <div class="text-xs font-bold" data-i18n="focusApks">Android APK Builds</div>
+            </div>
+            <div class="author-focus-card rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-[var(--border-strong)] transition">
+              <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              <div class="text-xs font-bold" data-i18n="focusEdits">App Promo Videos</div>
+            </div>
+            <div class="author-focus-card rounded-2xl p-4 bg-white/[0.03] border border-white/10 hover:border-[var(--border-strong)] transition">
+              <svg class="daiko-icon-svg w-5 h-5 text-[var(--accent)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+              </svg>
+              <div class="text-xs font-bold" data-i18n="focusCloud">Cloud Deployments</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal studio signature -->
+    <footer class="studio-signature mt-10 pb-4 text-center">
+      <p>Made by Johan Frost</p>
+    </footer>
+  </div>
+
+  <!-- Floating Bottom Navigation Dock -->
+  <div class="bottom-dock-wrap">
+    <nav class="bottom-dock" aria-label="Primary Navigation">
+      <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-pill-btn is-active">
+        <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <path d="M9 22V12h6v10" />
+        </svg>
+        <span data-i18n="navHome">Home</span>
+      </button>
+      <button type="button" data-nav="order" onclick="navigateTo('order')" class="nav-pill-btn">
+        <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span data-i18n="navOrder">Order</span>
+      </button>
+      <button type="button" data-nav="mbti" onclick="navigateTo('mbti')" class="nav-pill-btn">
+        <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" />
+        </svg>
+        <span data-i18n="navMbti">MBTI</span>
+      </button>
+      <button type="button" data-nav="author" onclick="navigateTo('author')" class="nav-pill-btn">
+        <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 0 0-16 0" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span data-i18n="navAuthor">Author</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MBTI Detail & Permanent Lock Modal -->
+  <div id="mbti-modal" class="daiko-modal-backdrop" onclick="if(event.target===this) closeMbtiModal()">
+    <div class="daiko-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="modal-mbti-group" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--badge-bg)] text-[var(--badge-text)]">Group</span>
+          <h3 id="modal-mbti-code" class="text-3xl font-black mt-2">INTJ</h3>
+          <div id="modal-mbti-name" class="text-sm font-semibold text-[var(--accent)]">The Architect</div>
+        </div>
+        <button type="button" onclick="closeMbtiModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="modal-mbti-desc" class="text-sm text-[var(--text-secondary)] leading-relaxed"></p>
+      <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[var(--text-secondary)]" data-i18n="mbtiLockWarning">
+        Note: Choosing this archetype permanently locks it in your browser profile for DAIKO 水.
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="modal-mbti-lock-btn" onclick="confirmLockMbti()" class="btn-primary-daiko flex-1 py-2.5 rounded-xl text-sm font-bold" data-i18n="lockArchetypeBtn">
+          Lock This Archetype
+        </button>
+        <button type="button" onclick="closeMbtiModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-semibold" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding Tour Modal -->
+  <div id="tour-modal" class="daiko-modal-backdrop" onclick="if(event.target===this) closeTourModal()">
+    <div class="daiko-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black" data-i18n="tourTitle">Welcome to DAIKO 水</h3>
+        <button type="button" onclick="closeTourModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">01</span><span data-i18n="tourStep1">Switch between ORIGINAL, MIXED, and INK themes or EN / UZ / RU languages in the top bar.</span></li>
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">02</span><span data-i18n="tourStep2">Open Order Studio to pick from 9 precise builds across Telegram, Android, and Cloud.</span></li>
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">03</span><span data-i18n="tourStep3">Select your MBTI archetype — once confirmed, it permanently locks to your profile.</span></li>
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">04</span><span data-i18n="tourStep4">Visit Author to view Johan Frost's in-app studio profile and copy @qwastui.</span></li>
+      </ul>
+      <button type="button" onclick="closeTourModal()" class="btn-primary-daiko w-full py-2.5 rounded-xl text-sm font-bold" data-i18n="tourGotIt">Got it</button>
+    </div>
+  </div>
+
+  <!-- Admin Control Dialog (window.AK_CONFIG.apiBase hook) -->
+  <div id="admin-modal" class="daiko-modal-backdrop" onclick="if(event.target===this) closeAdminModal()">
+    <div class="daiko-card max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <h3 class="text-lg font-black" data-i18n="adminTitle">Admin Control</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-2 text-xs text-[var(--text-secondary)]">
+        <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between">
+          <span>API Base</span>
+          <span id="admin-api-base" class="font-mono text-[var(--text-primary)]">Local Mode</span>
+        </div>
+        <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between">
+          <span>Saved Orders</span>
+          <span id="admin-order-count" class="font-bold text-[var(--text-primary)]">0</span>
+        </div>
+        <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex justify-between">
+          <span>MBTI Lock</span>
+          <span id="admin-mbti-lock" class="font-bold text-[var(--text-primary)]">Unlocked</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="resetDemoState()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold transition" data-i18n="adminResetBtn">
+          Reset Local State
+        </button>
+        <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl btn-primary-daiko text-xs font-bold" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       STATE & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEYS = {
+      theme: "daiko_theme",
+      lang: "daiko_lang",
+      particles: "daiko_particles",
+      mbtiLock: "daiko_mbti_lock",
+      orders: "daiko_saved_orders",
+      cart: "daiko_cart",
+      currency: "daiko_currency",
+      rates: "daiko_fx_rates"
+    };
+
+    const state = {
+      view: "home",
+      theme: localStorage.getItem(STORAGE_KEYS.theme) || "ORIGINAL",
+      lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
+      currency: localStorage.getItem(STORAGE_KEYS.currency) || ({ uz: "UZS", ru: "RUB", zh: "CNY", es: "EUR", en: "USD" }[localStorage.getItem(STORAGE_KEYS.lang) || "en"] || "USD"),
+      particles: localStorage.getItem(STORAGE_KEYS.particles) !== "false",
+      orderFilter: "all",
+      mbtiGroup: "all",
+      lockedMbti: localStorage.getItem(STORAGE_KEYS.mbtiLock) || null,
+      selectedMbtiCode: null,
+      cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "{}") // { [id]: qty }
+    };
+
+    const LANGUAGE_CURRENCY = { en: "USD", uz: "UZS", ru: "RUB", zh: "CNY", es: "EUR" };
+    const CURRENCY_LOCALES = { USD: "en-US", UZS: "uz-UZ", RUB: "ru-RU", CNY: "zh-CN", EUR: "es-ES", CAD: "en-CA" };
+    let FX_RATES = { USD: 1 };
+    let FX_READY = false;
+
+    function formatMoneyFromUsd(usd) {
+      const currency = state.currency || "USD";
+      const rate = Number(FX_RATES[currency]);
+      if (!Number.isFinite(rate) || rate <= 0) {
+        return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(usd);
+      }
+      const amount = usd * rate;
+      const digits = currency === "UZS" ? 0 : 0;
+      try {
+        return new Intl.NumberFormat(CURRENCY_LOCALES[currency] || "en-US", {
+          style: "currency", currency, maximumFractionDigits: digits, minimumFractionDigits: 0
+        }).format(amount);
+      } catch (e) { return Math.round(amount) + " " + currency; }
+    }
+
+    function formatProjectPrice(item) {
+      if (!item || item.custom || item.minUsd == null || item.maxUsd == null) {
+        return (I18N[state.lang] || I18N.en).priceCustom || "Custom quote";
+      }
+      return `${formatMoneyFromUsd(item.minUsd)} – ${formatMoneyFromUsd(item.maxUsd)}`;
+    }
+
+    function updateCurrencyControl() {
+      const select = document.getElementById("currency-select");
+      if (select) select.value = state.currency;
+      const note = document.getElementById("fx-rate-note");
+      if (note) {
+        const label = (I18N[state.lang] || I18N.en).fxRateNote || "Indicative daily exchange rates.";
+        note.textContent = label + (FX_READY ? " " : " USD fallback while rates are unavailable. ");
+        const attribution = document.createElement("a");
+        attribution.href = "https://www.exchangerate-api.com";
+        attribution.target = "_blank";
+        attribution.rel = "noopener noreferrer";
+        attribution.textContent = "Rates by ExchangeRate-API";
+        note.appendChild(attribution);
+      }
+    }
+
+    function setCurrency(currency) {
+      if (!Object.prototype.hasOwnProperty.call(CURRENCY_LOCALES, currency)) return;
+      playTapFeedback("light");
+      state.currency = currency;
+      try { localStorage.setItem(STORAGE_KEYS.currency, currency); } catch (e) {}
+      updateCurrencyControl();
+      renderOrderCatalog();
+      renderOrderSummary();
+    }
+
+    async function loadCurrencyRates() {
+      const cacheKey = STORAGE_KEYS.rates;
+      const maxAge = 24 * 60 * 60 * 1000;
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached && cached.rates && cached.savedAt && Date.now() - cached.savedAt < maxAge) {
+          FX_RATES = cached.rates;
+          FX_READY = true;
+          updateCurrencyControl(); renderOrderCatalog(); renderOrderSummary();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const response = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        if (!response.ok) throw new Error("Currency rates unavailable");
+        const data = await response.json();
+        if (data.result !== "success" || !data.rates) throw new Error("Invalid currency-rate response");
+        FX_RATES = data.rates;
+        FX_READY = true;
+        try { localStorage.setItem(cacheKey, JSON.stringify({ rates: FX_RATES, savedAt: Date.now() })); } catch (e) {}
+      } catch (e) {
+        FX_READY = false;
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+          if (cached && cached.rates) { FX_RATES = cached.rates; FX_READY = true; }
+        } catch (ignored) {}
+      }
+      updateCurrencyControl(); renderOrderCatalog(); renderOrderSummary();
+    }
+
+    function openOrganization() {
+      playTapFeedback("light");
+      const url = "https://t.me/qwastui";
+      const app = window.Telegram && window.Telegram.WebApp;
+      if (app && typeof app.openTelegramLink === "function") app.openTelegramLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    /* =====================================================================
+       I18N DICTIONARY (EN / UZ / RU)
+       ===================================================================== */
+    const I18N = {
+      en: {
+        brandSubtitle: "Water & Ink Studio",
+        navHome: "Home",
+        navOrder: "Order",
+        navMbti: "MBTI",
+        navAuthor: "Author",
+        heroEyebrow: "",
+        heroTitleLine1: "",
+        heroDesc: "Order a Telegram bot, Mini App, website, Android APK, or app promo video. Choose what you need and send your project request.",
+        heroCtaOrder: "Order a service",
+        heroCtaMbti: "Explore MBTI",
+        quickOrderTitle: "Order Studio",
+        quickOrderDesc: "Choose a service and send your project brief.",
+        quickMbtiTitle: "16 MBTI Archetypes",
+        quickMbtiDesc: "Pick your permanent studio archetype & badge.",
+        quickAuthorTitle: "About Johan Frost",
+        quickAuthorDesc: "In-app creator profile, studio focus & contact.",
+        orderTitle: "Order Studio",
+        orderSubtitle: "Choose services, add them to your project bag, and send your brief. Final scope and price are confirmed in Telegram.",
+        filterAll: "All (8)",
+        filterCore: "Development",
+        filterCloud: "Cloud",
+        summaryTitle: "Order Summary",
+        summaryEmpty: "No services selected yet. Tap a card to add it.",
+        briefLabel: "Project Note / Brief (Optional)",
+        briefPlaceholder: "Share goals, timeline, bot commands, or repo link...",
+        subtotalLabel: "Subtotal",
+        totalLabel: "Estimated Total",
+        submitOrderBtn: "Submit Order Request",
+        clearOrderBtn: "Clear selection",
+        mbtiTitle: "16 MBTI Archetypes",
+        mbtiSubtitle: "Choose carefully — once locked, your archetype stays permanent.",
+        mbtiSearchPlaceholder: "Search INTJ, Architect, Diplomat...",
+        mbtiLockWarning: "Note: Choosing this archetype permanently locks it in your browser profile for DAIKO 水.",
+        lockArchetypeBtn: "Lock This Archetype",
+        groupAll: "All",
+        groupAnalyst: "Analysts",
+        groupDiplomat: "Diplomats",
+        groupSentinel: "Sentinels",
+        groupExplorer: "Explorers",
+        backHomeBtn: "Back to Home",
+        authorSectionLabel: "In-App Profile",
+        authorRole: "Creator of DAIKO 水",
+        authorBio: "Independent builder crafting clean, fast, tactile digital products — from custom Telegram bots and immersive Mini Apps to Android APK builds, app promo video editing and cloud deployments. Every build is shaped for clarity, motion polish, and zero bloat.",
+        tapToCopy: "(tap to copy)",
+        authorStartOrder: "Request a Build",
+        authorFocusHeading: "Studio Focus Areas",
+        focusBots: "Telegram Bots",
+        focusMiniApps: "Mini Apps",
+        focusApks: "Android APK Builds",
+        focusEdits: "App Promo Videos",
+        focusCloud: "Cloud Deployments",
+        heroJoin: "Join the organization",
+        filterStudio: "Video & AI",
+        priceCustom: "Custom quote",
+        addToOrder: "Add to order",
+        selectedLabel: "Added",
+        tapToAdd: "Tap to add",
+        fxRateNote: "Indicative daily exchange rates. Final price is confirmed in Telegram.",
+        toastTelegramRequired: "Open DAIKO from the Telegram bot to submit an order.",
+        toastOrderFailed: "Could not send the request. Your project bag has been kept.",
+        authorPageHeading: "Johan Frost · Creator page",
+        authorPageSub: "Loaded inside DAIKO — you stay in the Mini App.",
+        authorEmbedNote: "The creator page is embedded here. If the remote host blocks framing, the in-app profile above remains available.",
+        tourTitle: "Welcome to DAIKO 水",
+        tourStep1: "Switch between ORIGINAL, MIXED and INK themes or English, Uzbek, Russian, Chinese and Spanish.",
+        tourStep2: "Open Order Studio to choose from eight clear digital services: bot, Mini App, website, APK, promo video, AI, cloud or custom project.",
+        tourStep3: "Select your MBTI archetype — once confirmed, it permanently locks to your profile.",
+        tourStep4: "Visit Author to view Johan Frost's in-app studio profile and copy @qwastui.",
+        tourGotIt: "Got it",
+        adminTitle: "Admin Control",
+        adminResetBtn: "Reset Local State",
+        closeBtn: "Close",
+        toastCopied: "Copied",
+        toastOrderEmpty: "Select at least one service first.",
+        toastOrderSubmitted: "Order request saved! We will follow up via @qwastui."
+      },
+      uz: {
+        brandSubtitle: "Suv va Siyoh Studiyasi",
+        navHome: "Bosh sahifa",
+        navOrder: "Buyurtma",
+        navMbti: "MBTI",
+        navAuthor: "Muallif",
+        heroEyebrow: "",
+        heroTitleLine1: "",
+        heroDesc: "Telegram bot, Mini App, veb-sayt, Android APK yoki ilova uchun promo video buyurtma qiling. Kerakli xizmatni tanlab, loyiha tafsilotlarini yuboring.",
+        heroCtaOrder: "Xizmatga buyurtma berish",
+        heroCtaMbti: "MBTI ni ko‘rish",
+        quickOrderTitle: "Buyurtma studiyasi",
+        quickOrderDesc: "Xizmatni tanlang va loyiha tafsilotlarini yuboring.",
+        quickMbtiTitle: "16 MBTI Arxetipi",
+        quickMbtiDesc: "Doimiy studiya arxetipingizni tanlang.",
+        quickAuthorTitle: "Johan Frost haqida",
+        quickAuthorDesc: "Ilova ichidagi muallif profili va aloqa.",
+        orderTitle: "Buyurtma studiyasi",
+        orderSubtitle: "Xizmatlarni tanlang, savatga qo‘shing va loyiha tavsifini yuboring. Yakuniy hajm va narx Telegram’da kelishiladi.",
+        filterAll: "Barchasi (8)",
+        filterCore: "Dasturlash",
+        filterCloud: "Cloud",
+        summaryTitle: "Buyurtma xulosasi",
+        summaryEmpty: "Hali xizmat tanlanmagan. Qo‘shish uchun kartani bosing.",
+        briefLabel: "Loyiha haqida qisqacha (ixtiyoriy)",
+        briefPlaceholder: "Maqsad, muddat, bot buyruqlari yoki havolani yozing...",
+        subtotalLabel: "Oraliq jami",
+        totalLabel: "Taxminiy jami",
+        submitOrderBtn: "Buyurtmani yuborish",
+        clearOrderBtn: "Tanlovni tozalash",
+        mbtiTitle: "16 MBTI Arxetipi",
+        mbtiSubtitle: "Diqqat bilan tanlang — qulflangach o‘zgartirib bo‘lmaydi.",
+        mbtiSearchPlaceholder: "INTJ, Me’mor, Diplomat qidirish...",
+        mbtiLockWarning: "Eslatma: Ushbu arxetipni tanlash uni profilingizga doimiy qulflaydi.",
+        lockArchetypeBtn: "Arxetipni qulflash",
+        groupAll: "Barchasi",
+        groupAnalyst: "Tahlilchilar",
+        groupDiplomat: "Diplomatlar",
+        groupSentinel: "Qo‘riqchilar",
+        groupExplorer: "Tadqiqotchilar",
+        backHomeBtn: "Bosh sahifaga qaytish",
+        authorSectionLabel: "Ilova ichidagi profil",
+        authorRole: "DAIKO 水 yaratuvchisi",
+        authorBio: "Telegram botlar, Mini Applar, Android APKlar va ishonchli cloud deploylar yaratuvchi mustaqil dasturchi. Har bir loyiha aniqlik, animatsiya va yengillikka asoslangan.",
+        tapToCopy: "(nusxalash)",
+        authorStartOrder: "Buyurtma berish",
+        authorFocusHeading: "Asosiy yo‘nalishlar",
+        focusBots: "Telegram Botlar",
+        focusMiniApps: "Mini Applar",
+        focusApks: "Android APK yig‘ish",
+        focusEdits: "Ilova promo videolari",
+        focusCloud: "Cloud Deploylar",
+        heroJoin: "Tashkilotga qo‘shilish",
+        filterStudio: "Video va AI",
+        priceCustom: "Kelishiladi",
+        addToOrder: "Buyurtmaga qo‘shish",
+        selectedLabel: "Qo‘shildi",
+        tapToAdd: "Qo‘shish uchun bosing",
+        fxRateNote: "Kunlik taxminiy valyuta kursi. Yakuniy narx Telegram’da kelishiladi.",
+        toastTelegramRequired: "Buyurtma yuborish uchun DAIKO botini Telegram ichida oching.",
+        toastOrderFailed: "So‘rov yuborilmadi. Savatingiz saqlab qolindi.",
+        authorPageHeading: "Johan Frost · Muallif sahifasi",
+        authorPageSub: "DAIKO ichida ochiladi — Mini App’dan chiqib ketmaysiz.",
+        authorEmbedNote: "Muallif sahifasi shu yerda ochiladi. Tashqi sayt iframe’ni bloklasa, yuqoridagi ichki profil mavjud bo‘lib qoladi.",
+        tourTitle: "DAIKO 水 ga xush kelibsiz",
+        tourStep1: "ORIGINAL, MIXED, INK mavzulari yoki o‘zbek, rus, ingliz, xitoy va ispan tillarini tanlang.",
+        tourStep2: "Buyurtma studiyasida bot, Mini App, sayt, APK, promo video, AI, cloud yoki maxsus loyihani tanlang.",
+        tourStep3: "MBTI arxetipingizni tanlang — u doimiy ravishda qulflanadi.",
+        tourStep4: "Muallif bo‘limida Johan Frost profilini ko‘ring va @qwastui ni nusxalang.",
+        tourGotIt: "Tushunarli",
+        adminTitle: "Admin boshqaruvi",
+        adminResetBtn: "Lokal holatni tiklash",
+        closeBtn: "Yopish",
+        toastCopied: "Nusxalandi",
+        toastOrderEmpty: "Avval kamida bitta xizmat tanlang.",
+        toastOrderSubmitted: "Buyurtma saqlandi! @qwastui orqali bog‘lanamiz."
+      },
+      ru: {
+        brandSubtitle: "Студия Воды и Туши",
+        navHome: "Главная",
+        navOrder: "Заказ",
+        navMbti: "MBTI",
+        navAuthor: "Автор",
+        heroEyebrow: "",
+        heroTitleLine1: "",
+        heroDesc: "Закажите Telegram-бота, Mini App, сайт, Android APK или промо-видео приложения. Выберите услугу и отправьте описание проекта.",
+        heroCtaOrder: "Заказать услугу",
+        heroCtaMbti: "Открыть MBTI",
+        quickOrderTitle: "Студия заказов",
+        quickOrderDesc: "9 точных услуг для Telegram, Android и Cloud.",
+        quickMbtiTitle: "16 архетипов MBTI",
+        quickMbtiDesc: "Выберите свой постоянный архетип и значок.",
+        quickAuthorTitle: "О Johan Frost",
+        quickAuthorDesc: "Встроенный профиль автора, фокус и контакт.",
+        orderTitle: "Студия заказов",
+        orderSubtitle: "Выберите услуги, добавьте их в корзину проекта и отправьте описание. Итоговый объём и цена согласуются в Telegram.",
+        filterAll: "Все (8)",
+        filterCore: "Разработка",
+        filterCloud: "Cloud",
+        summaryTitle: "Сводка заказа",
+        summaryEmpty: "Услуги ещё не выбраны. Нажмите на карточку, чтобы добавить.",
+        briefLabel: "Заметка / Бриф (необязательно)",
+        briefPlaceholder: "Опишите цели, сроки, команды бота или ссылку на репозиторий...",
+        subtotalLabel: "Промежуточный итог",
+        totalLabel: "Примерная сумма",
+        submitOrderBtn: "Отправить заявку",
+        clearOrderBtn: "Очистить выбор",
+        mbtiTitle: "16 архетипов MBTI",
+        mbtiSubtitle: "Выбирайте внимательно — после фиксации архетип нельзя изменить.",
+        mbtiSearchPlaceholder: "Поиск INTJ, Архитектор, Дипломат...",
+        mbtiLockWarning: "Примечание: выбор этого архетипа навсегда закрепит его в вашем профиле DAIKO 水.",
+        lockArchetypeBtn: "Закрепить архетип",
+        groupAll: "Все",
+        groupAnalyst: "Аналитики",
+        groupDiplomat: "Дипломаты",
+        groupSentinel: "Хранители",
+        groupExplorer: "Искатели",
+        backHomeBtn: "На главную",
+        authorSectionLabel: "Встроенный профиль",
+        authorRole: "Создатель DAIKO 水",
+        authorBio: "Независимый разработчик чистых, быстрых и тактильных продуктов — от Telegram-ботов и Mini Apps до подписанных Android APK и надёжных облачных деплоев.",
+        tapToCopy: "(нажмите, чтобы скопировать)",
+        authorStartOrder: "Заказать сборку",
+        authorFocusHeading: "Направления студии",
+        focusBots: "Telegram-боты",
+        focusMiniApps: "Mini Apps",
+        focusApks: "Сборка Android APK",
+        focusEdits: "Промо-видео приложений",
+        focusCloud: "Облачные деплои",
+        heroJoin: "Присоединиться к организации",
+        filterStudio: "Видео и ИИ",
+        priceCustom: "Цена по запросу",
+        addToOrder: "Добавить в заказ",
+        selectedLabel: "Добавлено",
+        tapToAdd: "Нажмите, чтобы добавить",
+        fxRateNote: "Ориентировочный ежедневный курс. Итоговая цена согласуется в Telegram.",
+        toastTelegramRequired: "Откройте DAIKO через Telegram-бота, чтобы отправить заказ.",
+        toastOrderFailed: "Не удалось отправить заявку. Корзина сохранена.",
+        authorPageHeading: "Johan Frost · Страница автора",
+        authorPageSub: "Открывается внутри DAIKO — вы остаётесь в Mini App.",
+        authorEmbedNote: "Страница автора встроена здесь. Если внешний сайт запретит iframe, внутренний профиль выше останется доступен.",
+        tourTitle: "Добро пожаловать в DAIKO 水",
+        tourStep1: "Переключайте темы ORIGINAL, MIXED, INK и языки: английский, узбекский, русский, китайский и испанский.",
+        tourStep2: "Выберите бота, Mini App, сайт, APK, промо-видео, ИИ-автоматизацию, cloud или индивидуальный проект.",
+        tourStep3: "Выберите свой архетип MBTI — после подтверждения он закрепится навсегда.",
+        tourStep4: "Зайдите в раздел Автор, чтобы посмотреть профиль Johan Frost и скопировать @qwastui.",
+        tourGotIt: "Понятно",
+        adminTitle: "Панель администратора",
+        adminResetBtn: "Сбросить локальные данные",
+        closeBtn: "Закрыть",
+        toastCopied: "Скопировано",
+        toastOrderEmpty: "Сначала выберите хотя бы одну услугу.",
+        toastOrderSubmitted: "Заявка сохранена! Свяжемся через @qwastui."
+      }
+    };
+
+    const ICON_SVGS = {
+      website: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="52" height="38" rx="4"/><path d="M6 18h52M13 13h.1M18 13h.1M23 13h.1M18 27l-6 5 6 5m28-10 6 5-6 5m-9-12-10 15M24 47v8m16-8v8m-21 0h26"/></svg>`,
+      bot: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="15" width="44" height="35" rx="11"/><path d="M32 15V7m-4 0h8M10 29H5v11h5m44-11h5v11h-5M25 39h14"/><circle cx="23" cy="29" r="3"/><circle cx="41" cy="29" r="3"/></svg>`,
+      miniapp: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="5" width="28" height="54" rx="6"/><path d="M28 10h8M29 54h6"/><rect x="23" y="19" width="7" height="7" rx="1.5"/><rect x="34" y="19" width="7" height="7" rx="1.5"/><rect x="23" y="30" width="7" height="7" rx="1.5"/><rect x="34" y="30" width="7" height="7" rx="1.5"/></svg>`,
+      apk: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m32 5 25 14v26L32 59 7 45V19L32 5Zm0 27 25-13M32 32 7 19m25 13v27M19 12l25 14"/><path d="m26 42 6 3 6-3"/></svg>`,
+      video: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="12" width="50" height="32" rx="4"/><path d="M7 21h50M7 35h50M18 12l7 9m8-9 7 9m-8 14 8 11m-24-11 8 11"/><path d="m25 24 13 7-13 7z"/><path d="M15 50h34M21 56h22"/></svg>`,
+      automation: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="18" height="18" rx="4"/><rect x="37" y="37" width="18" height="18" rx="4"/><path d="M27 18h8a7 7 0 0 1 7 7v12M37 46h-8a7 7 0 0 1-7-7V27"/><path d="m31 13 4 5-4 5m2 18 4 5-4 5"/></svg>`,
+      cloud: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 44h31a9 9 0 0 0 1-18 16 16 0 0 0-30-3 11 11 0 0 0-2 21Z"/><path d="M32 28v19m-7-7 7 7 7-7"/><path d="M20 55h24"/></svg>`,
+      custom: `<svg class="daiko-service-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="22" width="20" height="20" rx="5"/><path d="M32 22V11m0 31v11M22 32H11m31 0h11M22 22l-9-9m29 9 9-9m-29 29-9 9m29-9 9 9"/><circle cx="32" cy="7" r="4"/><circle cx="32" cy="57" r="4"/><circle cx="7" cy="32" r="4"/><circle cx="57" cy="32" r="4"/><path d="m28 32 3 3 6-6"/></svg>`
+    };
+
+
+    I18N.zh = {
+      ...I18N.en,
+      brandSubtitle: "水墨工作室", navHome: "首页", navOrder: "下单", navMbti: "MBTI", navAuthor: "作者",
+      heroDesc: "订购 Telegram 机器人、Mini App、网站、Android APK 或应用宣传视频。选择所需服务并发送项目说明。",
+      heroCtaOrder: "订购服务", heroCtaMbti: "探索 MBTI", heroJoin: "加入组织",
+      quickOrderTitle: "服务订单", quickOrderDesc: "选择服务并发送项目说明。", quickMbtiTitle: "16 种 MBTI 类型", quickMbtiDesc: "选择你的固定类型。",
+      quickAuthorTitle: "关于 Johan Frost", quickAuthorDesc: "作者资料、工作方向和联系方式。",
+      orderTitle: "服务目录", orderSubtitle: "选择服务并加入项目购物袋。最终范围和价格将在 Telegram 中确认。",
+      filterAll: "全部 (8)", filterCore: "开发", filterStudio: "视频与 AI", filterCloud: "云服务",
+      summaryTitle: "项目购物袋", summaryEmpty: "购物袋为空。点击服务卡片即可添加。",
+      briefLabel: "项目说明（可选）", briefPlaceholder: "描述目标、功能、参考链接或其他要求…",
+      subtotalLabel: "小计", totalLabel: "预估总额", submitOrderBtn: "发送项目请求", clearOrderBtn: "清空选择",
+      mbtiTitle: "16 种 MBTI 类型", mbtiSubtitle: "请谨慎选择 — 确认后将永久锁定。", mbtiSearchPlaceholder: "搜索 INTJ、建筑师、外交家…",
+      mbtiLockWarning: "注意：确认后，此类型将永久保存到你的 DAIKO 水 资料。", lockArchetypeBtn: "锁定类型",
+      groupAll: "全部", groupAnalyst: "分析家", groupDiplomat: "外交家", groupSentinel: "守护者", groupExplorer: "探险家",
+      backHomeBtn: "返回首页", authorSectionLabel: "应用内作者资料", authorRole: "DAIKO 水 创作者",
+      authorBio: "独立开发者，专注于简洁、快速且细节精致的数字产品，包括 Telegram 机器人、Mini App、Android APK 和云端部署。",
+      tapToCopy: "（点击复制）", authorStartOrder: "提交项目需求", authorFocusHeading: "工作方向",
+      focusBots: "Telegram 机器人", focusMiniApps: "Mini App", focusApks: "Android APK 构建", focusEdits: "应用宣传视频", focusCloud: "云端部署",
+      heroEyebrow: "", heroTitleLine1: "", tourTitle: "欢迎使用 DAIKO 水", tourStep1: "切换 ORIGINAL、MIXED、INK 主题，以及英语、乌兹别克语、俄语、中文和西班牙语。",
+      tourStep2: "打开服务目录，选择机器人、Mini App、网站、APK、视频编辑、自动化或云部署。",
+      tourStep3: "选择 MBTI 类型 — 确认后将永久锁定。", tourStep4: "打开作者页面查看 Johan Frost 的资料并复制 @qwastui。", tourGotIt: "知道了",
+      adminTitle: "管理员控制", adminResetBtn: "重置本地状态", closeBtn: "关闭", toastCopied: "已复制",
+      toastOrderEmpty: "请先选择至少一项服务。", toastOrderSubmitted: "项目请求已发送。我们会通过 Telegram 联系你。",
+      filterStudio: "视频与 AI", priceCustom: "按需求报价", addToOrder: "加入订单", selectedLabel: "已添加", tapToAdd: "点击添加",
+      fxRateNote: "每日参考汇率。最终价格将在 Telegram 中确认。", toastTelegramRequired: "请通过 Telegram 机器人打开 DAIKO 后再提交订单。",
+      toastOrderFailed: "发送失败。你的项目购物袋已保留。", authorPageHeading: "Johan Frost · 创作者页面", authorPageSub: "在 DAIKO 内加载 — 无需离开 Mini App。",
+      authorEmbedNote: "创作者页面嵌入在此处。如果远程网站禁止 iframe，上方的应用内资料仍可使用。"
+    };
+    I18N.es = {
+      ...I18N.en,
+      brandSubtitle: "Estudio Agua y Tinta", navHome: "Inicio", navOrder: "Pedido", navMbti: "MBTI", navAuthor: "Autor",
+      heroDesc: "Solicita un bot de Telegram, Mini App, sitio web, APK de Android o vídeo promocional para tu aplicación. Elige el servicio y envía los detalles.",
+      heroCtaOrder: "Pedir un servicio", heroCtaMbti: "Explorar MBTI", heroJoin: "Unirse a la organización",
+      quickOrderTitle: "Servicios", quickOrderDesc: "Elige un servicio y envía los detalles del proyecto.", quickMbtiTitle: "16 arquetipos MBTI", quickMbtiDesc: "Elige tu tipo permanente.",
+      quickAuthorTitle: "Sobre Johan Frost", quickAuthorDesc: "Perfil del creador, especialidades y contacto.",
+      orderTitle: "Catálogo de servicios", orderSubtitle: "Elige servicios, añádelos a la cesta y envía tu descripción. El alcance y el precio final se acuerdan en Telegram.",
+      filterAll: "Todos (8)", filterCore: "Desarrollo", filterStudio: "Vídeo e IA", filterCloud: "Nube",
+      summaryTitle: "Cesta del proyecto", summaryEmpty: "La cesta está vacía. Toca una tarjeta para añadir un servicio.",
+      briefLabel: "Descripción del proyecto (opcional)", briefPlaceholder: "Describe objetivos, funciones, enlaces de referencia u otros requisitos…",
+      subtotalLabel: "Subtotal", totalLabel: "Total estimado", submitOrderBtn: "Enviar solicitud", clearOrderBtn: "Vaciar selección",
+      mbtiTitle: "16 arquetipos MBTI", mbtiSubtitle: "Elige con cuidado: una vez confirmado, quedará bloqueado.", mbtiSearchPlaceholder: "Buscar INTJ, Arquitecto, Diplomático…",
+      mbtiLockWarning: "Nota: al confirmar, este arquetipo quedará fijado permanentemente en tu perfil DAIKO 水.", lockArchetypeBtn: "Fijar arquetipo",
+      groupAll: "Todos", groupAnalyst: "Analistas", groupDiplomat: "Diplomáticos", groupSentinel: "Centinelas", groupExplorer: "Exploradores",
+      backHomeBtn: "Volver al inicio", authorSectionLabel: "Perfil dentro de la app", authorRole: "Creador de DAIKO 水",
+      authorBio: "Desarrollador independiente especializado en productos digitales claros y rápidos: bots de Telegram, Mini Apps, APK de Android y despliegues en la nube.",
+      tapToCopy: "(toca para copiar)", authorStartOrder: "Solicitar un proyecto", authorFocusHeading: "Áreas de trabajo",
+      focusBots: "Bots de Telegram", focusMiniApps: "Mini Apps", focusApks: "Desarrollo de APK Android", focusEdits: "Vídeos promocionales", focusCloud: "Despliegues cloud",
+      heroEyebrow: "", heroTitleLine1: "", tourTitle: "Bienvenido a DAIKO 水", tourStep1: "Cambia los temas ORIGINAL, MIXED, INK y los idiomas inglés, uzbeko, ruso, chino y español.",
+      tourStep2: "Abre el catálogo y elige bots, Mini Apps, sitios web, APK, edición de vídeo, automatización o despliegue cloud.",
+      tourStep3: "Elige tu arquetipo MBTI: después de confirmarlo quedará bloqueado.", tourStep4: "Abre Autor para ver el perfil de Johan Frost y copiar @qwastui.", tourGotIt: "Entendido",
+      adminTitle: "Panel de administración", adminResetBtn: "Restablecer estado local", closeBtn: "Cerrar", toastCopied: "Copiado",
+      toastOrderEmpty: "Selecciona al menos un servicio primero.", toastOrderSubmitted: "Solicitud enviada. Te contactaremos por Telegram.",
+      filterStudio: "Vídeo e IA", priceCustom: "Presupuesto personalizado", addToOrder: "Añadir al pedido", selectedLabel: "Añadido", tapToAdd: "Toca para añadir",
+      fxRateNote: "Tipo de cambio diario orientativo. El precio final se confirma en Telegram.", toastTelegramRequired: "Abre DAIKO desde el bot de Telegram para enviar un pedido.",
+      toastOrderFailed: "No se pudo enviar. La cesta se ha conservado.", authorPageHeading: "Johan Frost · Página del creador", authorPageSub: "Se carga dentro de DAIKO; sigues en la Mini App.",
+      authorEmbedNote: "La página del creador está integrada aquí. Si el sitio remoto bloquea iframe, el perfil interno de arriba seguirá disponible."
+    };
+
+    /* =====================================================================
+       SERVICE CATALOG — clear deliverables and only confirmed price ranges
+       ===================================================================== */
+    const PROJECT_TYPES = [
+      {
+        id: "telegram-bot", category: "core", legacyService: 1, icon: "bot", minUsd: 3, maxUsd: 15,
+        platform: "Telegram",
+        name: { en: "Telegram Bot", uz: "Telegram bot", ru: "Telegram-бот", zh: "Telegram 机器人", es: "Bot de Telegram" },
+        desc: {
+          en: "A custom Telegram bot for commands, forms, order intake, notifications or customer support.",
+          uz: "Buyruqlar, shakllar, buyurtmalar, bildirishnomalar yoki mijozlarni qo‘llab-quvvatlash uchun Telegram bot.",
+          ru: "Telegram-бот для команд, форм, приёма заказов, уведомлений или поддержки клиентов.",
+          zh: "用于命令、表单、订单接收、通知或客户支持的定制 Telegram 机器人。",
+          es: "Un bot de Telegram a medida para comandos, formularios, pedidos, avisos o atención al cliente."
+        }
+      },
+      {
+        id: "telegram-mini-app", category: "core", legacyService: 2, icon: "miniapp", minUsd: 10, maxUsd: 25,
+        platform: "Telegram WebApp",
+        name: { en: "Telegram Mini App", uz: "Telegram Mini App", ru: "Telegram Mini App", zh: "Telegram 小程序", es: "Mini App de Telegram" },
+        desc: {
+          en: "An interactive web app opened inside Telegram, with a responsive interface and bot/backend connection.",
+          uz: "Telegram ichida ochiladigan, moslashuvchan interfeys va bot/server integratsiyasiga ega mini ilova.",
+          ru: "Интерактивное веб-приложение внутри Telegram с адаптивным интерфейсом и связью с ботом/сервером.",
+          zh: "在 Telegram 内打开的交互式网页应用，带有自适应界面及机器人/后端连接。",
+          es: "Una aplicación web interactiva dentro de Telegram, con interfaz adaptable e integración con bot y servidor."
+        }
+      },
+      {
+        id: "website", category: "core", legacyService: 0, icon: "website", minUsd: 30, maxUsd: 60,
+        platform: "Web",
+        name: { en: "Website", uz: "Veb-sayt", ru: "Веб-сайт", zh: "网站", es: "Sitio web" },
+        desc: {
+          en: "A responsive landing page, portfolio or small business website with the sections and forms you need.",
+          uz: "Kerakli bo‘limlar va shakllarga ega moslashuvchan landing page, portfolio yoki kichik biznes sayti.",
+          ru: "Адаптивный лендинг, портфолио или сайт малого бизнеса с нужными разделами и формами.",
+          zh: "包含所需版块和表单的响应式落地页、作品集或小型商业网站。",
+          es: "Una landing page, портfolio o web para un pequeño negocio, adaptable y con las secciones necesarias."
+        }
+      },
+      {
+        id: "android-apk", category: "core", legacyService: 4, icon: "apk", custom: true,
+        platform: "Android",
+        name: { en: "Android APK Build", uz: "Android APK yig‘ish", ru: "Сборка Android APK", zh: "Android APK 构建", es: "Desarrollo de APK Android" },
+        desc: {
+          en: "A real installable Android APK build. Scope, signing and delivery format are confirmed before work starts.",
+          uz: "Haqiqiy o‘rnatiladigan Android APK. Ish boshlanishidan oldin hajm, imzolash va topshirish formati kelishiladi.",
+          ru: "Настоящая устанавливаемая сборка Android APK. Объём, подпись и формат передачи согласуются заранее.",
+          zh: "真正可安装的 Android APK。开工前确认工作范围、签名和交付格式。",
+          es: "Un APK de Android instalable. El alcance, la firma y el formato de entrega se acuerdan antes de empezar."
+        }
+      },
+      {
+        id: "app-promo-video", category: "studio", legacyService: 4, icon: "video", custom: true,
+        platform: "Video Editing",
+        name: { en: "App Promo Video Editing", uz: "Ilova uchun promo video montaj", ru: "Монтаж промо-видео приложения", zh: "应用宣传视频剪辑", es: "Edición de vídeo promocional de la app" },
+        desc: {
+          en: "CapCut-style promotional editing for your app: cuts, transitions, captions, motion effects, music sync and export. This is video editing, not APK modification.",
+          uz: "Ilovangiz uchun CapCut uslubidagi promo montaj: kesish, o‘tishlar, subtitrlar, effektlar, musiqaga moslash va eksport. Bu video montaj, APK tahriri emas.",
+          ru: "Промо-монтаж приложения в стиле CapCut: нарезка, переходы, подписи, эффекты, синхронизация с музыкой и экспорт. Это видеомонтаж, а не изменение APK.",
+          zh: "为应用制作 CapCut 风格宣传视频：剪辑、转场、字幕、动效、音乐同步和导出。这是视频剪辑，不是修改 APK。",
+          es: "Edición promocional estilo CapCut: cortes, transiciones, subtítulos, efectos, sincronización musical y exportación. Es edición de vídeo, no modificación del APK."
+        }
+      },
+      {
+        id: "ai-automation", category: "studio", legacyService: 3, icon: "automation", custom: true,
+        platform: "AI / Workflow",
+        name: { en: "AI Automation", uz: "AI avtomatlashtirish", ru: "Автоматизация с ИИ", zh: "AI 自动化", es: "Automatización con IA" },
+        desc: {
+          en: "Automate repetitive tasks and connect services, bots, data or AI models into a practical workflow.",
+          uz: "Takroriy ishlarni avtomatlashtiring va xizmatlar, botlar, ma’lumotlar yoki AI modellarini yagona jarayonga ulang.",
+          ru: "Автоматизация повторяющихся задач и объединение сервисов, ботов, данных или ИИ-моделей в рабочий процесс.",
+          zh: "自动处理重复任务，并将服务、机器人、数据或 AI 模型连接成实用工作流。",
+          es: "Automatiza tareas repetitivas y conecta servicios, bots, datos o modelos de IA en un flujo de trabajo útil."
+        }
+      },
+      {
+        id: "cloud-deployment", category: "cloud", legacyService: 4, icon: "cloud", custom: true,
+        platform: "Cloud",
+        name: { en: "Cloud Deployment", uz: "Cloud deploy", ru: "Облачное развёртывание", zh: "云端部署", es: "Despliegue en la nube" },
+        desc: {
+          en: "Deploy or configure a bot, API or web project on a suitable host. Provider, resources and domain are agreed first.",
+          uz: "Bot, API yoki veb-loyihani mos hostingga joylash yoki sozlash. Provayder, resurslar va domen oldindan kelishiladi.",
+          ru: "Развёртывание или настройка бота, API либо сайта на подходящем хостинге. Провайдера, ресурсы и домен согласуем заранее.",
+          zh: "将机器人、API 或网站部署到合适的托管平台。先确认服务商、资源和域名。",
+          es: "Despliegue o configuración de un bot, API o web en un hosting adecuado. Primero se acuerdan proveedor, recursos y dominio."
+        }
+      },
+      {
+        id: "custom-project", category: "studio", legacyService: 4, icon: "custom", custom: true,
+        platform: "Custom",
+        name: { en: "Custom Digital Project", uz: "Maxsus raqamli loyiha", ru: "Индивидуальный цифровой проект", zh: "定制数字项目", es: "Proyecto digital a medida" },
+        desc: {
+          en: "For a project outside the listed services. Describe the goal and required features for a scope review and quote.",
+          uz: "Ro‘yxatdagi xizmatlardan tashqari loyiha uchun. Maqsad va funksiyalarni yozing — hajm va narx alohida ko‘rib chiqiladi.",
+          ru: "Для проекта вне списка услуг. Опишите цель и функции — мы оценим объём и подготовим предложение.",
+          zh: "适用于列表之外的项目。请说明目标和所需功能，以便评估范围并报价。",
+          es: "Para proyectos fuera de la lista. Describe el objetivo y las funciones para revisar el alcance y preparar un presupuesto."
+        }
+      }
+    ];
+
+    /* =====================================================================
+       16 MBTI ARCHETYPES
+       ===================================================================== */
+    const MBTI_TYPES = [
+      { code: "INTJ", name: "The Architect", group: "Analyst", desc: "Strategic systems thinker who designs clean, scalable architectures." },
+      { code: "INTP", name: "The Logician", group: "Analyst", desc: "Curious problem-solver driven by precision, logic, and elegant mechanics." },
+      { code: "ENTJ", name: "The Commander", group: "Analyst", desc: "Decisive builder who turns ambitious product visions into shipped reality." },
+      { code: "ENTP", name: "The Debater", group: "Analyst", desc: "Inventive strategist who thrives on rapid experimentation and clever ideas." },
+      { code: "INFJ", name: "The Advocate", group: "Diplomat", desc: "Insightful creator focused on meaningful, human-centered digital craft." },
+      { code: "INFP", name: "The Mediator", group: "Diplomat", desc: "Expressive storyteller shaping warm aesthetics and authentic experiences." },
+      { code: "ENFJ", name: "The Protagonist", group: "Diplomat", desc: "Inspiring organizer who aligns teams and communities around shared goals." },
+      { code: "ENFP", name: "The Campaigner", group: "Diplomat", desc: "Energetic visionary bringing playful spark and creativity to every launch." },
+      { code: "ISTJ", name: "The Logistician", group: "Sentinel", desc: "Dependable engineer who values stability, clean documentation, and rigor." },
+      { code: "ISFJ", name: "The Defender", group: "Sentinel", desc: "Attentive craftsperson ensuring every edge case and user detail feels cared for." },
+      { code: "ESTJ", name: "The Executive", group: "Sentinel", desc: "Structured operator who keeps deployments punctual, crisp, and predictable." },
+      { code: "ESFJ", name: "The Consul", group: "Sentinel", desc: "Supportive collaborator building welcoming, intuitive product flows." },
+      { code: "ISTP", name: "The Virtuoso", group: "Explorer", desc: "Hands-on tinkerer mastering tools, containers, and performance tuning." },
+      { code: "ISFP", name: "The Adventurer", group: "Explorer", desc: "Visual minimalist with a sharp eye for color, rhythm, and tactile polish." },
+      { code: "ESTP", name: "The Entrepreneur", group: "Explorer", desc: "Action-first maker who ships fast, iterates live, and embraces momentum." },
+      { code: "ESFP", name: "The Entertainer", group: "Explorer", desc: "Vibrant creator energizing interfaces with delightful motion and feedback." }
+    ];
+
+    /* =====================================================================
+       TACTILE AUDIO (Web Audio API) & TELEGRAM HAPTICS
+       ===================================================================== */
+    let audioCtx = null;
+
+    function playTapFeedback(strength = "light") {
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+          window.Telegram.WebApp.HapticFeedback.impactOccurred(strength);
+        }
+      } catch (e) {}
+
+      try {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const freq = strength === "medium" ? 260 : 420;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.055);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       POINTER-FOLLOW SPOTLIGHT (--mx, --my, --bx, --by)
+       ===================================================================== */
+    function bindSpotlightTracking() {
+      document.addEventListener("pointermove", (e) => {
+        const target = e.target.closest(".fx-spotlight");
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        target.style.setProperty("--mx", x.toFixed(1) + "%");
+        target.style.setProperty("--my", y.toFixed(1) + "%");
+        target.style.setProperty("--bx", x.toFixed(1) + "%");
+        target.style.setProperty("--by", y.toFixed(1) + "%");
+      }, { passive: true });
+    }
+
+    /* =====================================================================
+       TOAST & CLIPBOARD (document.execCommand('copy') safe)
+       ===================================================================== */
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("daiko-toast");
+      const text = document.getElementById("daiko-toast-text");
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-show"), 2400);
+    }
+
+    function copyHandle(handle) {
+      playTapFeedback("light");
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = handle;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      const t = I18N[state.lang] || I18N.en;
+      showToast(`${t.toastCopied}: ${handle}`);
+    }
+
+    /* =====================================================================
+       NAVIGATION
+       ===================================================================== */
+    function navigateTo(view) {
+      playTapFeedback("light");
+      state.view = view;
+      document.querySelectorAll(".daiko-view").forEach((el) => {
+        el.classList.toggle("is-active", el.id === `view-${view}`);
+      });
+      document.querySelectorAll(".nav-pill-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.nav === view);
+      });
+      if (view === "author") loadEmbeddedAuthorPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loadEmbeddedAuthorPage() {
+      const frame = document.getElementById("author-profile-frame");
+      const status = document.getElementById("author-embed-status");
+      if (!frame) return;
+      if (frame.dataset.loaded === "true") return;
+      if (status) status.textContent = "Loading…";
+      frame.addEventListener("load", () => { if (status) status.textContent = "Loaded"; }, { once: true });
+      frame.src = frame.dataset.src;
+      frame.dataset.loaded = "true";
+    }
+
+    /* =====================================================================
+       THEME, LANGUAGE, PARTICLES, FULLSCREEN
+       ===================================================================== */
+    function setTheme(theme) {
+      playTapFeedback("light");
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        const active = btn.dataset.themeBtn === theme;
+        btn.classList.toggle("bg-[var(--accent-soft)]", active);
+        btn.classList.toggle("text-[var(--accent)]", active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+    }
+
+    function setLanguage(lang, syncCurrency = true) {
+      if (!I18N[lang]) lang = "en";
+      playTapFeedback("light");
+      state.lang = lang;
+      try { localStorage.setItem(STORAGE_KEYS.lang, lang); } catch (e) {}
+      if (syncCurrency) setCurrencyWithoutTap(LANGUAGE_CURRENCY[lang] || "USD");
+      document.documentElement.lang = lang;
+      const select = document.getElementById("language-select");
+      if (select) select.value = lang;
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const active = btn.dataset.langBtn === lang;
+        btn.classList.toggle("bg-[var(--accent-soft)]", active);
+        btn.classList.toggle("text-[var(--accent)]", active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+      applyI18n();
+      updateCurrencyControl();
+      renderOrderCatalog();
+      renderOrderSummary();
+      renderMbtiGrid();
+    }
+
+    function setCurrencyWithoutTap(currency) {
+      state.currency = currency;
+      try { localStorage.setItem(STORAGE_KEYS.currency, currency); } catch (e) {}
+    }
+
+    function applyI18n() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (Object.prototype.hasOwnProperty.call(dict, key)) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.dataset.i18nPlaceholder;
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      updateMbtiLockUI();
+    }
+
+    function toggleParticles() {
+      playTapFeedback("light");
+      state.particles = !state.particles;
+      localStorage.setItem(STORAGE_KEYS.particles, String(state.particles));
+      const canvas = document.getElementById("daiko-particles");
+      if (canvas) canvas.classList.toggle("is-hidden", !state.particles);
+    }
+
+    function toggleFullscreen() {
+      playTapFeedback("light");
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       ORDER STUDIO RENDERING & LOGIC
+       ===================================================================== */
+    function setOrderFilter(filter) {
+      playTapFeedback("light");
+      state.orderFilter = filter;
+      document.querySelectorAll(".order-filter-btn").forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle("bg-[var(--accent-soft)]", active);
+        btn.classList.toggle("border-[var(--border-strong)]", active);
+        btn.classList.toggle("text-[var(--text-primary)]", active);
+        btn.classList.toggle("bg-white/5", !active);
+        btn.classList.toggle("border-white/10", !active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+      renderOrderCatalog();
+    }
+
+    function serviceName(item) {
+      return (item && item.name && (item.name[state.lang] || item.name.en)) || "Service";
+    }
+
+    function serviceDescription(item) {
+      return (item && item.desc && (item.desc[state.lang] || item.desc.en)) || "";
+    }
+
+    function animateCartFlight(source, item) {
+      const target = document.getElementById("summary-count-badge");
+      if (!source || !target || !item || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const icon = source.querySelector(".icon-badge") || source;
+      const start = icon.getBoundingClientRect();
+      const end = target.getBoundingClientRect();
+      if (!start.width || !end.width) return;
+      const ghost = document.createElement("div");
+      ghost.className = "ak-service-ghost";
+      ghost.innerHTML = ICON_SVGS[item.icon] || ICON_SVGS.custom;
+      Object.assign(ghost.style, { left: start.left + "px", top: start.top + "px", width: start.width + "px", height: start.height + "px" });
+      document.body.appendChild(ghost);
+      const dx = end.left + end.width / 2 - (start.left + start.width / 2);
+      const dy = end.top + end.height / 2 - (start.top + start.height / 2);
+      const cleanup = () => ghost.remove();
+      try {
+        const animation = ghost.animate([
+          { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${dx * .58}px,${dy * .58 - 34}px) scale(.78) rotate(-8deg)`, opacity: .98, offset: .62 },
+          { transform: `translate(${dx}px,${dy}px) scale(.2) rotate(12deg)`, opacity: .08 }
+        ], { duration: 640, easing: "cubic-bezier(.22,1,.36,1)" });
+        animation.onfinish = cleanup; animation.oncancel = cleanup;
+        setTimeout(cleanup, 850);
+      } catch (e) { cleanup(); }
+    }
+
+    function pulseOrderBag(kind = "add") {
+      const panel = document.getElementById("order-summary-panel");
+      const badge = document.getElementById("summary-count-badge");
+      const total = document.getElementById("summary-total");
+      [panel, badge, total].forEach((el) => {
+        if (!el) return;
+        const cls = el === panel ? "ak-bag-bump" : el === badge ? "ak-badge-pop" : "ak-total-bump";
+        el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 700);
+      });
+      if (kind === "add") {
+        try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success"); } catch (e) {}
+      }
+    }
+
+    function renderOrderCatalog() {
+      const grid = document.getElementById("order-cards-grid");
+      if (!grid) return;
+      const items = PROJECT_TYPES.filter((p) => state.orderFilter === "all" || p.category === state.orderFilter);
+      grid.innerHTML = items.map((item, idx) => {
+        const globalIdx = PROJECT_TYPES.findIndex((p) => p.id === item.id);
+        const qty = state.cart[item.id] || 0;
+        const selected = qty > 0;
+        const title = serviceName(item);
+        const desc = serviceDescription(item);
+        return `
+          <article class="service-card daiko-card fx-spotlight fx-sheen p-5 flex flex-col justify-between gap-4 anim-order-in ${selected ? "is-selected" : ""}"
+               data-accent-idx="${globalIdx}" data-service-id="${item.id}"
+               style="animation-delay:${idx * 55}ms" role="button" tabindex="0"
+               aria-label="${title} · ${formatProjectPrice(item)}" onclick="toggleOrderItem('${item.id}', this)"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOrderItem('${item.id}',this)}">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="icon-badge service-icon-badge w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">
+                  <span class="service-art">${ICON_SVGS[item.icon] || ICON_SVGS.custom}</span>
+                </div>
+                <div class="text-right price-stack">
+                  <div class="text-base sm:text-lg font-black tracking-tight service-price">${formatProjectPrice(item)}</div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">${item.platform}</div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-base font-extrabold">${title}</h4>
+                  ${item.custom ? `<span class="custom-quote-chip">${(I18N[state.lang] || I18N.en).priceCustom}</span>` : ""}
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed mt-1.5">${desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 service-card-foot">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${selected ? "text-[var(--card-accent)]" : "text-[var(--text-muted)]"}">
+                ${selected ? `${(I18N[state.lang] || I18N.en).selectedLabel} · ${qty}` : (I18N[state.lang] || I18N.en).tapToAdd}
+              </span>
+              <span class="service-add-or-check w-8 h-8 rounded-full flex items-center justify-center ${selected ? "is-added" : ""}">
+                ${selected
+                  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+                  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'}
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleOrderItem(id, source) {
+      playTapFeedback("medium");
+      const item = PROJECT_TYPES.find((p) => p.id === id);
+      const adding = !state.cart[id];
+      if (adding) {
+        animateCartFlight(source, item);
+        state.cart[id] = 1;
+      } else {
+        delete state.cart[id];
+      }
+      saveCart();
+      renderOrderCatalog();
+      renderOrderSummary();
+      pulseOrderBag(adding ? "add" : "remove");
+    }
+
+    function updateItemQty(id, delta) {
+      playTapFeedback("light");
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) delete state.cart[id];
+      else state.cart[id] = next;
+      saveCart();
+      renderOrderCatalog();
+      renderOrderSummary();
+      pulseOrderBag(delta > 0 ? "add" : "remove");
+    }
+
+    function clearOrder() {
+      playTapFeedback("light");
+      state.cart = {};
+      saveCart();
+      renderOrderCatalog();
+      renderOrderSummary();
+      pulseOrderBag("remove");
+    }
+
+    function saveCart() {
+      try { localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart)); } catch (e) {}
+    }
+
+    function renderOrderSummary() {
+      const wrap = document.getElementById("order-summary-items");
+      const badge = document.getElementById("summary-count-badge");
+      const subEl = document.getElementById("summary-subtotal");
+      const totEl = document.getElementById("summary-total");
+      if (!wrap || !badge || !subEl || !totEl) return;
+      const t = I18N[state.lang] || I18N.en;
+      const entries = Object.entries(state.cart);
+      let count = 0, minTotal = 0, maxTotal = 0, hasCustom = false;
+      if (!entries.length) {
+        wrap.innerHTML = `<div class="summary-empty text-xs text-[var(--text-muted)] text-center py-6 px-3 rounded-2xl bg-black/20 border border-dashed border-white/10">${t.summaryEmpty}</div>`;
+      } else {
+        wrap.innerHTML = entries.map(([id, qty], index) => {
+          const item = PROJECT_TYPES.find((p) => p.id === id);
+          if (!item) return "";
+          count += qty;
+          if (item.custom) hasCustom = true;
+          else { minTotal += item.minUsd * qty; maxTotal += item.maxUsd * qty; }
+          return `
+            <div class="anim-item-pop summary-cart-row" style="animation-delay:${index * 35}ms">
+              <div class="summary-row-main">
+                <div class="summary-row-art">${ICON_SVGS[item.icon] || ICON_SVGS.custom}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold truncate">${serviceName(item)}</div>
+                  <div class="text-[10px] text-[var(--text-secondary)]">${item.platform} · ${formatProjectPrice(item)}</div>
+                </div>
+              </div>
+              <div class="summary-row-controls">
+                <button type="button" aria-label="Decrease quantity" onclick="event.stopPropagation();updateItemQty('${id}',-1)">−</button>
+                <span>${qty}</span>
+                <button type="button" aria-label="Increase quantity" onclick="event.stopPropagation();updateItemQty('${id}',1)">+</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+      const range = (minTotal || maxTotal) ? `${formatMoneyFromUsd(minTotal)} – ${formatMoneyFromUsd(maxTotal)}` : t.priceCustom;
+      const withCustom = hasCustom ? `${range} + ${t.priceCustom}` : range;
+      badge.textContent = String(count);
+      subEl.textContent = withCustom;
+      totEl.textContent = withCustom;
+      badge.setAttribute("aria-label", `${count} selected`);
+    }
+
+    async function submitOrder() {
+      const t = I18N[state.lang] || I18N.en;
+      const entries = Object.entries(state.cart);
+      if (!entries.length) { showToast(t.toastOrderEmpty); return; }
+      const app = window.Telegram && window.Telegram.WebApp;
+      const initData = app && app.initData;
+      if (!initData) { showToast(t.toastTelegramRequired); return; }
+      const endpoint = `${(window.AK_CONFIG?.apiBase || "https://akatsuki-new.fly.dev").replace(/\/$/, "")}/api/submit`;
+      const note = (document.getElementById("order-brief-input")?.value || "").trim();
+      const button = document.getElementById("submit-order-btn");
+      if (button) button.disabled = true;
+      let sent = 0;
+      try {
+        for (const [id, qty] of entries) {
+          const item = PROJECT_TYPES.find((p) => p.id === id);
+          if (!item) continue;
+          const priceGuide = item.custom ? "Custom quote" : `USD ${item.minUsd}-${item.maxUsd}`;
+          const fullBrief = [
+            `Service: ${item.name.en}`,
+            `Quantity: ${qty}`,
+            `Price guide: ${priceGuide}`,
+            `Display currency: ${state.currency}`,
+            `Project brief: ${note || "To be discussed in Telegram."}`
+          ].join("\n");
+          const requestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `daiko-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          const payload = {
+            initData,
+            data: {
+              action: "order",
+              service: item.legacyService,
+              brief: fullBrief,
+              budget: priceGuide,
+              deadline: "To be agreed after scope review",
+              request_id: requestId,
+              lang: state.lang
+            }
+          };
+          const response = await fetch(endpoint, {
+            method: "POST", mode: "cors", credentials: "omit",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const body = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(body.error || body.message || `Server returned ${response.status}`);
+          sent++;
+          delete state.cart[id];
+          saveCart();
+          renderOrderCatalog();
+          renderOrderSummary();
+        }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
+        saved.unshift({ id: Date.now(), count: sent, note, mbti: state.lockedMbti, currency: state.currency, createdAt: new Date().toISOString(), status: "submitted" });
+        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(saved));
+        if (sent) showToast(`${sent} ${sent === 1 ? "request" : "requests"} sent to DAIKO.`);
+      } catch (error) {
+        showToast(`${t.toastOrderFailed} ${error.message}`);
+      } finally {
+        if (button) button.disabled = false;
+        pulseOrderBag("remove");
+      }
+    }
+
+    /* =====================================================================
+       MBTI RENDERING & PERMANENT LOCK
+       ===================================================================== */
+    function setMbtiGroup(group) {
+      playTapFeedback("light");
+      state.mbtiGroup = group;
+      document.querySelectorAll(".mbti-group-btn").forEach((btn) => {
+        const active = btn.dataset.mbtiGroup === group;
+        btn.classList.toggle("bg-[var(--accent-soft)]", active);
+        btn.classList.toggle("border-[var(--border-strong)]", active);
+        btn.classList.toggle("text-[var(--text-primary)]", active);
+        btn.classList.toggle("bg-white/5", !active);
+        btn.classList.toggle("border-white/10", !active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+      renderMbtiGrid();
+    }
+
+    function updateMbtiLockUI() {
+      const banner = document.getElementById("mbti-lock-banner");
+      const lockText = document.getElementById("mbti-lock-text");
+      const homeStatus = document.getElementById("home-mbti-status");
+      if (state.lockedMbti) {
+        banner?.classList.remove("hidden");
+        banner?.classList.add("inline-flex");
+        if (lockText) lockText.textContent = `Locked: ${state.lockedMbti}`;
+        if (homeStatus) homeStatus.textContent = `Archetype: ${state.lockedMbti}`;
+      } else {
+        banner?.classList.add("hidden");
+        banner?.classList.remove("inline-flex");
+        if (homeStatus) homeStatus.textContent = "";
+      }
+    }
+
+    function renderMbtiGrid() {
+      const grid = document.getElementById("mbti-grid");
+      if (!grid) return;
+      const q = (document.getElementById("mbti-search-input")?.value || "").trim().toLowerCase();
+      const list = MBTI_TYPES.filter((m) => {
+        const groupOk = state.mbtiGroup === "all" || m.group === state.mbtiGroup;
+        const qOk = !q || m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.group.toLowerCase().includes(q);
+        return groupOk && qOk;
+      });
+      grid.innerHTML = list.map((m) => {
+        const isLocked = state.lockedMbti === m.code;
+        return `
+          <button type="button" onclick="openMbtiModal('${m.code}')" class="daiko-card fx-spotlight p-4 text-left hover:border-[var(--border-strong)] hover:-translate-y-0.5 active:scale-[0.975] ${isLocked ? "border-[var(--accent)] bg-[var(--accent-soft)]" : ""}">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-black">${m.code}</span>
+              ${isLocked ? '<svg class="w-4 h-4 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : ""}
+            </div>
+            <div class="text-xs font-semibold text-[var(--accent)] mt-0.5">${m.name}</div>
+            <div class="text-[10px] text-[var(--text-muted)] mt-1">${m.group}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openMbtiModal(code) {
+      playTapFeedback("light");
+      const m = MBTI_TYPES.find((x) => x.code === code);
+      if (!m) return;
+      state.selectedMbtiCode = code;
+      document.getElementById("modal-mbti-group").textContent = m.group;
+      document.getElementById("modal-mbti-code").textContent = m.code;
+      document.getElementById("modal-mbti-name").textContent = m.name;
+      document.getElementById("modal-mbti-desc").textContent = m.desc;
+      const lockBtn = document.getElementById("modal-mbti-lock-btn");
+      if (state.lockedMbti) {
+        lockBtn.style.display = "none";
+      } else {
+        lockBtn.style.display = "block";
+      }
+      document.getElementById("mbti-modal").classList.add("is-open");
+    }
+
+    function closeMbtiModal() {
+      document.getElementById("mbti-modal").classList.remove("is-open");
+    }
+
+    function confirmLockMbti() {
+      if (state.lockedMbti || !state.selectedMbtiCode) return;
+      playTapFeedback("medium");
+      state.lockedMbti = state.selectedMbtiCode;
+      localStorage.setItem(STORAGE_KEYS.mbtiLock, state.lockedMbti);
+      updateMbtiLockUI();
+      renderMbtiGrid();
+      closeMbtiModal();
+      showToast(`MBTI locked: ${state.lockedMbti}`);
+    }
+
+    /* =====================================================================
+       TOUR & ADMIN MODALS
+       ===================================================================== */
+    function openTourModal() {
+      playTapFeedback("light");
+      document.getElementById("tour-modal").classList.add("is-open");
+    }
+
+    function closeTourModal() {
+      document.getElementById("tour-modal").classList.remove("is-open");
+    }
+
+    function openAdminModal() {
+      playTapFeedback("light");
+      const orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
+      document.getElementById("admin-api-base").textContent = window.AK_CONFIG.apiBase || "https://akatsuki-new.fly.dev";
+      document.getElementById("admin-order-count").textContent = orders.length;
+      document.getElementById("admin-mbti-lock").textContent = state.lockedMbti || "Unlocked";
+      document.getElementById("admin-modal").classList.add("is-open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.remove("is-open");
+    }
+
+    function resetDemoState() {
+      playTapFeedback("medium");
+      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+      state.lockedMbti = null;
+      state.cart = {};
+      updateMbtiLockUI();
+      renderOrderCatalog();
+      renderOrderSummary();
+      renderMbtiGrid();
+      closeAdminModal();
+      showToast("Local state reset");
+    }
+
+    /* =====================================================================
+       AMBIENT PARTICLE CANVAS
+       ===================================================================== */
+    function initParticles() {
+      const canvas = document.getElementById("daiko-particles");
+      if (!canvas) return;
+      if (!state.particles) canvas.classList.add("is-hidden");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const dots = Array.from({ length: 34 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.00025,
+        vy: -0.00018 - Math.random() * 0.00025,
+        alt: Math.random() > 0.5
+      }));
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function frame() {
+        if (state.particles) {
+          ctx.clearRect(0, 0, w, h);
+          const styles = getComputedStyle(document.documentElement);
+          const c1 = styles.getPropertyValue("--particle-color").trim() || "rgba(225,29,72,0.4)";
+          const c2 = styles.getPropertyValue("--particle-alt").trim() || "rgba(255,255,255,0.22)";
+          dots.forEach((d) => {
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+            if (d.x < -0.02) d.x = 1.02;
+            if (d.x > 1.02) d.x = -0.02;
+            ctx.beginPath();
+            ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = d.alt ? c2 : c1;
+            ctx.fill();
+          });
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    /* =====================================================================
+       BOOT
+       ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        }
+      } catch (e) {}
+
+      setTheme(state.theme);
+      setLanguage(state.lang, false);
+      updateCurrencyControl();
+      loadCurrencyRates();
+      setOrderFilter("all");
+      setMbtiGroup("all");
+      bindSpotlightTracking();
+      initParticles();
+    });
+  </script>
+
+<div class="ak-wm-watermark-stage" aria-label="DAIKO Telegram watermark">
+  <div class="ak-wm-particle-field" aria-hidden="true">
+    <span class="ak-wm-particle" style="width:3px;height:3px;top:70%;left:85%;--duration:7s;--delay:0s;--dx:-18px;--dy:-55px"></span>
+    <span class="ak-wm-particle" style="width:5px;height:5px;top:80%;left:70%;--duration:9s;--delay:1.2s;--dx:22px;--dy:-65px"></span>
+    <span class="ak-wm-particle" style="width:2px;height:2px;top:60%;left:90%;--duration:6s;--delay:.6s;--dx:-12px;--dy:-45px"></span>
+    <span class="ak-wm-particle" style="width:4px;height:4px;top:75%;left:60%;--duration:8s;--delay:2s;--dx:30px;--dy:-70px"></span>
+    <span class="ak-wm-particle" style="width:3px;height:3px;top:85%;left:80%;--duration:10s;--delay:.3s;--dx:-25px;--dy:-50px"></span>
+    <span class="ak-wm-particle" style="width:2px;height:2px;top:65%;left:75%;--duration:7.5s;--delay:1.8s;--dx:15px;--dy:-60px"></span>
+    <span class="ak-wm-particle" style="width:6px;height:6px;top:78%;left:88%;--duration:11s;--delay:.9s;--dx:-35px;--dy:-80px"></span>
+    <span class="ak-wm-particle" style="width:3px;height:3px;top:72%;left:55%;--duration:6.5s;--delay:2.5s;--dx:40px;--dy:-50px"></span>
+    <span class="ak-wm-particle" style="width:2px;height:2px;top:88%;left:65%;--duration:9s;--delay:1.5s;--dx:-20px;--dy:-75px"></span>
+    <span class="ak-wm-particle" style="width:4px;height:4px;top:68%;left:82%;--duration:8.5s;--delay:3s;--dx:25px;--dy:-65px"></span>
+  </div>
+  <div class="ak-wm-aura" aria-hidden="true"></div>
+  <a class="ak-wm-channel-watermark" href="https://t.me/qwastui" aria-label="Open @qwastui on Telegram" rel="noopener">
+    <span class="ak-wm-tg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"></path></svg></span>
+    <span class="ak-wm-channel-label">@qwastui</span>
+  </a>
+</div>
+<script>
+(() => {
+  const watermark = document.querySelector('.ak-wm-channel-watermark');
+  if (!watermark) return;
+  watermark.addEventListener('click', (event) => {
+    const app = window.Telegram && window.Telegram.WebApp;
+    if (app && typeof app.openTelegramLink === 'function') {
+      event.preventDefault();
+      app.openTelegramLink('https://t.me/qwastui');
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
