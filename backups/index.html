@@ -784,7 +784,8 @@
   .daiko-commerce-dialog{width:min(760px,calc(100vw - 18px));max-width:760px;max-height:92dvh;margin:auto;padding:0;border:1px solid var(--border-subtle);border-radius:20px;background:#0b0b0d;color:var(--text-primary);box-shadow:0 28px 90px #000d}.daiko-commerce-dialog::backdrop{background:#000b;backdrop-filter:blur(9px)}.dc-shell{padding:16px;max-height:92dvh;overflow:auto}.dc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.dc-head>div{display:grid;gap:3px}.dc-head strong{font-size:16px}.dc-head span,.dc-pending{font-size:11px;color:var(--text-secondary)}.dc-head button,.dc-game-head button{border:1px solid var(--border-subtle);border-radius:9px;background:#ffffff0a;padding:7px 12px;color:var(--text-primary)}.daiko-commerce-dialog .dc-toolbar{display:flex;gap:7px;margin:12px 0}.daiko-commerce-dialog .dc-toolbar button{padding:9px 13px;border:1px solid var(--border-subtle);border-radius:9px;background:#ffffff08;color:var(--text-primary);font-size:12px}.daiko-commerce-dialog .dc-toolbar button[aria-selected="true"]{border-color:#22c55e;color:#bbf7d0;background:#14532d55}.daiko-commerce-dialog #dcContent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.daiko-commerce-dialog .dc-card{padding:13px;border:1px solid var(--border-subtle);border-radius:13px;background:#ffffff06}.daiko-commerce-dialog .dc-card h4{font-size:14px;font-weight:800}.daiko-commerce-dialog .dc-card p{font-size:11px;color:var(--text-secondary);line-height:1.5}.daiko-commerce-dialog .dc-card button{width:100%;margin-top:10px;padding:9px;border:1px solid #22c55e66;border-radius:9px;background:#14532d33;color:#bbf7d0;font-size:11px;font-weight:800}.dc-game-wrap{display:grid;gap:10px;margin-top:14px}.dc-game-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.dc-game-wrap iframe{width:100%;height:min(68dvh,650px);border:1px solid var(--border-subtle);border-radius:12px;background:#09090b}
   header.daiko-glass{align-items:center;row-gap:10px}header.daiko-glass>.flex.flex-wrap{flex:1 1 620px;justify-content:flex-end;min-width:0}.locale-select{max-width:160px;min-width:0}@media(max-width:680px){header.daiko-glass{justify-content:center}header.daiko-glass>.flex.flex-wrap{flex:1 1 100%;justify-content:center}.locale-select{flex:1 1 125px;max-width:none}.admin-users-list{grid-template-columns:1fr;max-height:45dvh}.admin-games-list{grid-template-columns:1fr}.daiko-commerce-dialog #dcContent{grid-template-columns:1fr}.admin-users-tools{align-items:stretch;flex-direction:column}}
   @media(prefers-reduced-motion:reduce){.daiko-theme-art img,.service-card,.watermark-block{transition:none!important;animation:none!important}}
-.admin-rewards-section{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border-subtle)}.admin-rewards-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-reward-card{display:grid;gap:6px;padding:11px;border:1px solid var(--border-subtle);border-radius:11px;background:#ffffff05}.admin-reward-card strong{font-size:12px}.admin-reward-card>span,.admin-reward-card p{font-size:10px;color:var(--text-secondary);overflow-wrap:anywhere}.admin-reward-card .admin-user-controls button:first-child{border-color:#22c55e66;color:#bbf7d0}.admin-reward-card .admin-user-controls button:last-child{border-color:#ef444455;color:#fca5a5}@media(max-width:680px){.admin-rewards-list{grid-template-columns:1fr}}</style>
+.admin-rewards-section{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--border-subtle)}.admin-rewards-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-reward-card{display:grid;gap:6px;padding:11px;border:1px solid var(--border-subtle);border-radius:11px;background:#ffffff05}.admin-reward-card strong{font-size:12px}.admin-reward-card>span,.admin-reward-card p{font-size:10px;color:var(--text-secondary);overflow-wrap:anywhere}.admin-reward-card .admin-user-controls button:first-child{border-color:#22c55e66;color:#bbf7d0}.admin-reward-card .admin-user-controls button:last-child{border-color:#ef444455;color:#fca5a5}@media(max-width:680px){.admin-rewards-list{grid-template-columns:1fr}}.author-meta-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.author-meta-tags>span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--border-subtle);border-radius:999px;background:#ffffff07;color:var(--text-secondary);font-size:11px;font-weight:750;letter-spacing:.02em}.author-meta-developer svg{width:14px;height:14px;color:var(--text-primary)}
+</style>
 <link rel="stylesheet" href="./commerce-ui.css">
 </head>
 <body>
@@ -1086,12 +1087,10 @@
 
           <div class="space-y-3 text-center md:text-left flex-1">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--badge-bg)] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--badge-text)]">
-              <span data-i18n="authorRole">Founder of DAIKO 水 水</span>
+              <span data-i18n="authorRole">Founder of DAIKO 水</span>
             </div>
             <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Johan Frost</h2>
-            <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl" data-i18n="authorBio">
-              Independent builder crafting clean, fast, tactile digital products — from custom Telegram bots and immersive Mini Apps to Android APK builds, app promo video editing and cloud deployments. Every build is shaped for clarity, motion polish, and zero bloat.
-            </p>
+            <div class="author-meta-tags" aria-label="Profile"><span>INTP</span><span>8w7</span><span class="author-meta-developer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developer</span><span>Anime</span></div>
 
             <!-- Telegram Contact Pill (@qwastui) — copies in-app, no forced tab -->
             <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -1116,11 +1115,11 @@
 
         <section class="author-embed-card rounded-3xl overflow-hidden border border-white/10 bg-black/25">
           <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/10">
-            <div class="min-w-0"><h3 class="text-sm font-bold" data-i18n="authorPageHeading">Johan Frost · Creator page</h3><p class="text-[11px] text-[var(--text-muted)]" data-i18n="authorPageSub">Loaded inside DAIKO — you stay in the Mini App.</p></div>
+            <div class="min-w-0"><h3 class="text-sm font-bold" data-i18n="authorPageHeading">Johan Frost · Founder page</h3><p class="text-[11px] text-[var(--text-muted)]" data-i18n="authorPageSub">Loaded inside DAIKO — you stay in the Mini App.</p></div>
             <span class="author-embed-status" id="author-embed-status" role="status">Ready</span>
           </div>
-          <iframe id="author-profile-frame" title="Johan Frost creator page" data-src="https://johanfrost-cloud.github.io/masterpiece-profile/?view=persistent-20261215" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" class="author-profile-frame"></iframe>
-          <p class="px-4 py-2 text-[10px] text-[var(--text-muted)]" data-i18n="authorEmbedNote">The creator page is embedded here. If the remote host blocks framing, the in-app profile above remains available.</p>
+          <iframe id="author-profile-frame" title="Johan Frost founder page" data-src="https://johanfrost-cloud.github.io/masterpiece-profile/?view=persistent-20261215" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" class="author-profile-frame"></iframe>
+          <p class="px-4 py-2 text-[10px] text-[var(--text-muted)]" data-i18n="authorEmbedNote">The founder page is embedded here. If the remote host blocks framing, the in-app profile above remains available.</p>
         </section>
 
         <!-- Studio Focus Areas -->
@@ -1469,7 +1468,7 @@
         backHomeBtn: "Back to Home",
         authorSectionLabel: "In-App Profile",
         authorRole: "Founder of DAIKO 水 水",
-        authorBio: "Independent builder crafting clean, fast, tactile digital products — from custom Telegram bots and immersive Mini Apps to Android APK builds, app promo video editing and cloud deployments. Every build is shaped for clarity, motion polish, and zero bloat.",
+        authorBio: "INTP · 8w7 · Developer · Anime",
         tapToCopy: "(tap to copy)",
         authorStartOrder: "Request a Build",
         authorFocusHeading: "Studio Focus Areas",
@@ -1546,7 +1545,7 @@
         backHomeBtn: "Bosh sahifaga qaytish",
         authorSectionLabel: "Ilova ichidagi profil",
         authorRole: "DAIKO 水 yaratuvchisi",
-        authorBio: "Telegram botlar, Mini Applar, Android APKlar va ishonchli cloud deploylar yaratuvchi mustaqil dasturchi. Har bir loyiha aniqlik, animatsiya va yengillikka asoslangan.",
+        authorBio: "INTP · 8w7 · Developer · Anime",
         tapToCopy: "(nusxalash)",
         authorStartOrder: "Buyurtma berish",
         authorFocusHeading: "Asosiy yo‘nalishlar",
@@ -1623,7 +1622,7 @@
         backHomeBtn: "На главную",
         authorSectionLabel: "Встроенный профиль",
         authorRole: "Создатель DAIKO 水",
-        authorBio: "Независимый разработчик чистых, быстрых и тактильных продуктов — от Telegram-ботов и Mini Apps до подписанных Android APK и надёжных облачных деплоев.",
+        authorBio: "INTP · 8w7 · Developer · Anime",
         tapToCopy: "(нажмите, чтобы скопировать)",
         authorStartOrder: "Заказать сборку",
         authorFocusHeading: "Направления студии",
@@ -1687,7 +1686,7 @@
       mbtiLockWarning: "注意：确认后，此类型将永久保存到你的 DAIKO 水 资料。", lockArchetypeBtn: "锁定类型",
       groupAll: "全部", groupAnalyst: "分析家", groupDiplomat: "外交家", groupSentinel: "守护者", groupExplorer: "探险家",
       backHomeBtn: "返回首页", authorSectionLabel: "应用内作者资料", authorRole: "DAIKO 水 创作者",
-      authorBio: "独立开发者，专注于简洁、快速且细节精致的数字产品，包括 Telegram 机器人、Mini App、Android APK 和云端部署。",
+      authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "（点击复制）", authorStartOrder: "提交项目需求", authorFocusHeading: "工作方向",
       focusBots: "Telegram 机器人", focusMiniApps: "Mini App", focusApks: "Android APK 构建", focusEdits: "应用宣传视频", focusCloud: "云端部署",
       heroEyebrow: "", heroTitleLine1: "", tourTitle: "欢迎使用 DAIKO 水", tourStep1: "切换 ORIGINAL、MIXED、INK 主题，以及英语、乌兹别克语、俄语、中文和西班牙语。",
@@ -1716,7 +1715,7 @@
       mbtiLockWarning: "Nota: al confirmar, este arquetipo quedará fijado permanentemente en tu perfil DAIKO 水.", lockArchetypeBtn: "Fijar arquetipo",
       groupAll: "Todos", groupAnalyst: "Analistas", groupDiplomat: "Diplomáticos", groupSentinel: "Centinelas", groupExplorer: "Exploradores",
       backHomeBtn: "Volver al inicio", authorSectionLabel: "Perfil dentro de la app", authorRole: "Creador de DAIKO 水",
-      authorBio: "Desarrollador independiente especializado en productos digitales claros y rápidos: bots de Telegram, Mini Apps, APK de Android y despliegues en la nube.",
+      authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "(toca para copiar)", authorStartOrder: "Solicitar un proyecto", authorFocusHeading: "Áreas de trabajo",
       focusBots: "Bots de Telegram", focusMiniApps: "Mini Apps", focusApks: "Desarrollo de APK Android", focusEdits: "Vídeos promocionales", focusCloud: "Despliegues cloud",
       heroEyebrow: "", heroTitleLine1: "", tourTitle: "Bienvenido a DAIKO 水", tourStep1: "Cambia los temas ORIGINAL, MIXED, INK y los idiomas inglés, uzbeko, ruso, chino y español.",
