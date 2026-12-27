@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudoku</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    padding: 20px;
+    user-select: none;
+  }
+  h1 {
+    margin-bottom: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+  .info {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 15px;
+    font-size: 1.05rem;
+  }
+  .info span { opacity: 0.9; }
+  .info b { color: #ffd166; font-weight: 700; }
+  .info .pulse { animation: statPulse 0.5s ease; }
+  @keyframes statPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.18); color: #ff6b81; }
+  }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: min(92vw, 486px);
+    height: min(92vw, 486px);
+    background: #0d1b2a;
+    border: 3px solid #0d1b2a;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transition: box-shadow 0.4s ease;
+  }
+  #board.win-glow {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 40px rgba(56,239,125,0.6);
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 5vw, 28px);
+    font-weight: 600;
+    background: #fff;
+    color: #1e3c72;
+    border: 1px solid #b8c4d0;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, transform 0.12s ease;
+    overflow: hidden;
+  }
+  .cell.fixed { background: #e8eef5; color: #0d1b2a; cursor: default; }
+  .cell.selected { background: #ffd166 !important; }
+  .cell.highlight { background: #d6e4f0; }
+  .cell.highlight.selected { background: #ffd166 !important; }
+  .cell.same-value { background: #fff0c2; }
+  .cell.error { color: #e63946; background: #ffe5e5; }
+  .cell.error.selected { background: #ffd166 !important; color: #e63946; }
+
+  .cell.pop { animation: pop 0.3s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop {
+    0% { transform: scale(0.55); }
+    65% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .cell.shake { animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+  .cell.win-pop {
+    animation: winPop 0.55s ease both;
+  }
+  @keyframes winPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.2); background: #38ef7d; color: #053b1c; box-shadow: 0 0 22px #38ef7d; }
+    100% { transform: scale(1); }
+  }
+
+  .cell:nth-child(3n) { border-right: 2.5px solid #0d1b2a; }
+  .cell:nth-child(9n) { border-right: 1px solid #b8c4d0; }
+  .cell:nth-child(n+19):nth-child(-n+27),
+  .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2.5px solid #0d1b2a; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .num-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: #fff;
+    color: #1e3c72;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  }
+  .num-btn:hover { background: #ffd166; box-shadow: 0 4px 14px rgba(255,209,102,0.45); }
+  .num-btn:active { transform: scale(0.92); }
+  .num-btn.ripple { animation: ripple 0.4s ease; }
+  @keyframes ripple {
+    0% { box-shadow: 0 0 0 0 rgba(255,209,102,0.7); }
+    100% { box-shadow: 0 0 0 14px rgba(255,209,102,0); }
+  }
+  .action-btn {
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: #ffd166;
+    color: #1e3c72;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  }
+  .action-btn:hover { background: #ffb703; box-shadow: 0 4px 14px rgba(255,183,3,0.45); }
+  .action-btn:active { transform: scale(0.96); }
+
+  #message {
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    min-height: 1.5em;
+    color: #90e0ef;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  #message.show { opacity: 1; transform: translateY(0); }
+
+  #confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    opacity: 0.95;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to {
+      transform: translateY(105vh) rotate(720deg);
+      opacity: 0.2;
+    }
+  }
+</style>
+</head>
+<body>
+<h1>SUDOKU</h1>
+<div class="info">
+  <span id="mistakesWrap">Mistakes: <b id="mistakes">0</b></span>
+  <span>Time: <b id="timer">00:00</b></span>
+</div>
+<div id="board"></div>
+<div class="controls">
+  <button class="num-btn" data-num="1">1</button>
+  <button class="num-btn" data-num="2">2</button>
+  <button class="num-btn" data-num="3">3</button>
+  <button class="num-btn" data-num="4">4</button>
+  <button class="num-btn" data-num="5">5</button>
+  <button class="num-btn" data-num="6">6</button>
+  <button class="num-btn" data-num="7">7</button>
+  <button class="num-btn" data-num="8">8</button>
+  <button class="num-btn" data-num="9">9</button>
+  <button class="action-btn" id="erase">Erase</button>
+  <button class="action-btn" id="new">New Game</button>
+</div>
+<div id="message"></div>
+<div id="confetti"></div>
+
+<script>
+// ================= AUDIO (Web Audio API — no files) =================
+const Sound = (() => {
+  let ctx = null;
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone({ freq = 440, type = 'sine', duration = 0.12, gain = 0.12, slideTo = null, delay = 0 }) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g).connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+  return {
+    unlock() { ensure(); },
+    select() { tone({ freq: 880, type: 'sine', duration: 0.05, gain: 0.05 }); },
+    place() {
+      tone({ freq: 523.25, type: 'sine', duration: 0.11, gain: 0.11 });
+      tone({ freq: 783.99, type: 'sine', duration: 0.13, gain: 0.08, delay: 0.045 });
+    },
+    erase() { tone({ freq: 320, type: 'sawtooth', duration: 0.11, gain: 0.07, slideTo: 150 }); },
+    error() {
+      tone({ freq: 190, type: 'square', duration: 0.16, gain: 0.11, slideTo: 95 });
+      tone({ freq: 150, type: 'sawtooth', duration: 0.2, gain: 0.09, delay: 0.07 });
+    },
+    gameOver() {
+      [392, 349.23, 293.66, 220].forEach((f, i) =>
+        tone({ freq: f, type: 'triangle', duration: 0.3, gain: 0.12, delay: i * 0.16 })
+      );
+    },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        tone({ freq: f, type: 'sine', duration: 0.32, gain: 0.12, delay: i * 0.1 });
+        tone({ freq: f * 2, type: 'triangle', duration: 0.2, gain: 0.04, delay: i * 0.1 });
+      });
+    },
+    newGame() {
+      tone({ freq: 440, type: 'sine', duration: 0.09, gain: 0.07 });
+      tone({ freq: 660, type: 'sine', duration: 0.11, gain: 0.07, delay: 0.07 });
+      tone({ freq: 880, type: 'sine', duration: 0.14, gain: 0.08, delay: 0.14 });
+    }
+  };
+})();
+['pointerdown', 'keydown'].forEach(ev =>
+  window.addEventListener(ev, () => Sound.unlock(), { once: true })
+);
+
+// ================= SUDOKU ENGINE =================
+function generateSolved() {
+  const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+  fill(grid);
+  return grid;
+}
+function fill(grid) {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (grid[r][c] === 0) {
+        for (const n of shuffle([1,2,3,4,5,6,7,8,9])) {
+          if (isValid(grid, r, c, n)) {
+            grid[r][c] = n;
+            if (fill(grid)) return true;
+            grid[r][c] = 0;
+          }
+        }
+        return false;
+      }
+    }
+  }
+  return true;
+}
+function isValid(grid, r, c, n) {
+  for (let i = 0; i < 9; i++) if (grid[r][i] === n || grid[i][c] === n) return false;
+  const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++)
+      if (grid[br + i][bc + j] === n) return false;
+  return true;
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function countSolutions(grid, limit = 2) {
+  let count = 0;
+  (function solve() {
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] === 0) {
+          for (let n = 1; n <= 9; n++) {
+            if (isValid(grid, r, c, n)) {
+              grid[r][c] = n;
+              solve();
+              grid[r][c] = 0;
+              if (count >= limit) return;
+            }
+          }
+          return;
+        }
+      }
+    }
+    count++;
+  })();
+  return count;
+}
+function makePuzzle(clues = 36) {
+  const solved = generateSolved();
+  const puzzle = solved.map(row => row.slice());
+  const positions = shuffle([...Array(81).keys()]);
+  let removed = 0;
+  for (const pos of positions) {
+    if (removed >= 81 - clues) break;
+    const r = Math.floor(pos / 9), c = pos % 9;
+    const backup = puzzle[r][c];
+    if (backup === 0) continue;
+    puzzle[r][c] = 0;
+    if (countSolutions(puzzle.map(row => row.slice())) !== 1) puzzle[r][c] = backup;
+    else removed++;
+  }
+  return { puzzle, solved };
+}
+
+// ================= GAME STATE =================
+let puzzle, solution, board, selected = null, mistakes = 0;
+let timerInterval, seconds = 0, gameOver = false;
+const boardEl = document.getElementById('board');
+const mistakesEl = document.getElementById('mistakes');
+const mistakesWrap = document.getElementById('mistakesWrap');
+const timerEl = document.getElementById('timer');
+const messageEl = document.getElementById('message');
+const confettiEl = document.getElementById('confetti');
+
+function showMessage(text, color = '#90e0ef') {
+  messageEl.textContent = text;
+  messageEl.style.color = color;
+  messageEl.classList.add('show');
+}
+
+function newGame() {
+  clearInterval(timerInterval);
+  confettiEl.innerHTML = '';
+  boardEl.classList.remove('win-glow');
+  seconds = 0; mistakes = 0; gameOver = false; selected = null;
+  mistakesEl.textContent = '0';
+  timerEl.textContent = '00:00';
+  messageEl.classList.remove('show');
+  const { puzzle: p, solved: s } = makePuzzle(36);
+  puzzle = p;
+  solution = s;
+  board = p.map(row => row.slice());
+  renderBoard();
+  Sound.newGame();
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const sec = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${sec}`;
+  }, 1000);
+}
+
+function renderBoard() {
+  boardEl.innerHTML = '';
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      const v = board[r][c];
+      if (v !== 0) cell.textContent = v;
+      if (puzzle[r][c] !== 0) {
+        cell.classList.add('fixed');
+      } else if (v !== 0 && v !== solution[r][c]) {
+        cell.classList.add('error');
+      }
+      cell.addEventListener('click', () => selectCell(r, c));
+      boardEl.appendChild(cell);
+    }
+  }
+  updateHighlights();
+}
+
+function selectCell(r, c) {
+  if (gameOver) return;
+  selected = { r, c };
+  Sound.select();
+  updateHighlights();
+}
+
+function updateHighlights() {
+  const cells = boardEl.children;
+  const selVal = selected ? board[selected.r][selected.c] : 0;
+  for (let i = 0; i < 81; i++) {
+    const cell = cells[i];
+    const r = Math.floor(i / 9), c = i % 9;
+    cell.classList.remove('selected', 'highlight', 'same-value');
+    if (!selected) continue;
+    const sr = selected.r, sc = selected.c;
+    if (r === sr && c === sc) {
+      cell.classList.add('selected');
+    } else if (
+      r === sr || c === sc ||
+      (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))
+    ) {
+      cell.classList.add('highlight');
+    }
+    if (selVal !== 0 && board[r][c] === selVal && !(r === sr && c === sc)) {
+      cell.classList.add('same-value');
+    }
+  }
+}
+
+function placeNumber(n) {
+  if (!selected || gameOver) return;
+  const { r, c } = selected;
+  if (puzzle[r][c] !== 0) return;
+  const cell = boardEl.children[r * 9 + c];
+
+  if (board[r][c] === n) {
+    board[r][c] = 0;
+    Sound.erase();
+    updateCellDisplay(r, c);
+  } else {
+    board[r][c] = n;
+    cell.classList.remove('pop');
+    void cell.offsetWidth;
+    cell.classList.add('pop');
+
+    if (n !== solution[r][c]) {
+      mistakes++;
+      mistakesEl.textContent = mistakes;
+      mistakesWrap.classList.remove('pulse');
+      void mistakesWrap.offsetWidth;
+      mistakesWrap.classList.add('pulse');
+      Sound.error();
+      cell.classList.remove('shake');
+      void cell.offsetWidth;
+      cell.classList.add('shake');
+      if (mistakes >= 3) {
+        gameOver = true;
+        clearInterval(timerInterval);
+        showMessage('❌ Game Over — too many mistakes', '#ff6b81');
+        Sound.gameOver();
+      }
+    } else {
+      Sound.place();
+    }
+    updateCellDisplay(r, c);
+  }
+  updateHighlights();
+  checkWin();
+}
+
+function eraseCell() {
+  if (!selected || gameOver) return;
+  const { r, c } = selected;
+  if (puzzle[r][c] !== 0) return;
+  if (board[r][c] === 0) return;
+  board[r][c] = 0;
+  Sound.erase();
+  updateCellDisplay(r, c);
+  updateHighlights();
+}
+
+function updateCellDisplay(r, c) {
+  const cell = boardEl.children[r * 9 + c];
+  const v = board[r][c];
+  cell.textContent = v === 0 ? '' : v;
+  cell.classList.remove('error');
+  if (v !== 0 && puzzle[r][c] === 0 && v !== solution[r][c]) {
+    cell.classList.add('error');
+  }
+}
+
+function checkWin() {
+  for (let r = 0; r < 9; r++)
+    for (let c = 0; c < 9; c++)
+      if (board[r][c] !== solution[r][c]) return;
+  gameOver = true;
+  clearInterval(timerInterval);
+  showMessage(`🎉 Solved in ${timerEl.textContent} with ${mistakes} mistake(s)!`, '#38ef7d');
+  Sound.win();
+  boardEl.classList.add('win-glow');
+  boardEl.querySelectorAll('.cell').forEach(el => el.classList.remove('error'));
+  const cells = boardEl.children;
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9), c = i % 9;
+    cells[i].style.animationDelay = `${(r + c) * 30}ms`;
+    cells[i].classList.add('win-pop');
+  }
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#ffd166', '#ffb703', '#38ef7d', '#00c9ff', '#ff6b81', '#ffffff'];
+  for (let i = 0; i < 120; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.animationDelay = (Math.random() * 0.7) + 's';
+    piece.style.width = (6 + Math.random() * 7) + 'px';
+    piece.style.height = (9 + Math.random() * 9) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    confettiEl.appendChild(piece);
+  }
+  setTimeout(() => { confettiEl.innerHTML = ''; }, 5000);
+}
+
+// ================= EVENTS =================
+document.querySelectorAll('.num-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.remove('ripple');
+    void btn.offsetWidth;
+    btn.classList.add('ripple');
+    placeNumber(Number(btn.dataset.num));
+  });
+});
+document.getElementById('erase').addEventListener('click', eraseCell);
+document.getElementById('new').addEventListener('click', newGame);
+
+document.addEventListener('keydown', e => {
+  if (gameOver) return;
+  if (e.key >= '1' && e.key <= '9') {
+    placeNumber(Number(e.key));
+  } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+    eraseCell();
+  } else if (selected) {
+    let r = selected.r, c = selected.c;
+    if (e.key === 'ArrowUp') r = (r + 8) % 9;
+    else if (e.key === 'ArrowDown') r = (r + 1) % 9;
+    else if (e.key === 'ArrowLeft') c = (c + 8) % 9;
+    else if (e.key === 'ArrowRight') c = (c + 1) % 9;
+    else return;
+    e.preventDefault();
+    selectCell(r, c);
+  }
+});
+
+newGame();
+</script>
+</body>
+</html>
