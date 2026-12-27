@@ -5,31 +5,31 @@
  let commerce=null,selectedService='',activeGame=null,loading=false,currentTab='services';
  const catalogue={
   services:[
-   {icon:'🛍️',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
-   {icon:'🤖',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'From $20'},
-   {icon:'🌐',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'From $30'},
-   {icon:'📱',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'From $50'},
-   {icon:'⚡',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
+   {icon:'◈',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
+   {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'From $20'},
+   {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'From $30'},
+   {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'From $50'},
+   {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
   ],
   hosting:[
-   {icon:'☁️',title:'Kerit Cloud · bot hosting',desc:'Deployment setup in your own Kerit Cloud account. You contract with and pay Kerit Cloud directly; current provider terms and resource limits apply.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
-   {icon:'🚀',title:'Fly.io · application hosting',desc:'Deploy an eligible app in your own Fly.io account. You contract with and pay Fly.io directly; DAIKO does not resell or sublicense Fly.io resources.',bullets:['App and API deployment','Secrets and environment configuration','Health checks and scaling','Persistent storage only when configured'],price:'Provider usage + setup · quoted separately',link:'https://www.fly.io/legal/acceptable-use-policy/'},
-   {icon:'🔐',title:'Cloudflare Tunnel',desc:'Configure your own eligible origin through outbound-only cloudflared connections in your Cloudflare account. This is secure routing, not a way to evade hosting-provider rules.',bullets:['Tunnel and hostname configuration','Origin service routing','Access policy and DNS setup','Health checks and troubleshooting'],price:'Setup service · hosting billed separately',link:'https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/'},
-   {icon:'🌍',title:'Website hosting & domain',desc:'Choose a suitable hosting setup for a static site, API-backed site or full web application.',bullets:['Domain and DNS setup','HTTPS and deployment','Backups and monitoring','Handover documentation'],price:'Monthly infrastructure · quoted separately'}
+   {icon:'◈',title:'Kerit Cloud · bot hosting',desc:'Deployment setup in your own Kerit Cloud account. You contract with and pay Kerit Cloud directly; current provider terms and resource limits apply.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
+   {icon:'◈',title:'Fly.io · application hosting',desc:'Deploy an eligible app in your own Fly.io account. You contract with and pay Fly.io directly; DAIKO does not resell or sublicense Fly.io resources.',bullets:['App and API deployment','Secrets and environment configuration','Health checks and scaling','Persistent storage only when configured'],price:'Provider usage + setup · quoted separately',link:'https://www.fly.io/legal/acceptable-use-policy/'},
+   {icon:'◈',title:'Cloudflare Tunnel',desc:'Configure your own eligible origin through outbound-only cloudflared connections in your Cloudflare account. This is secure routing, not a way to evade hosting-provider rules.',bullets:['Tunnel and hostname configuration','Origin service routing','Access policy and DNS setup','Health checks and troubleshooting'],price:'Setup service · hosting billed separately',link:'https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/'},
+   {icon:'◈',title:'Website hosting & domain',desc:'Choose a suitable hosting setup for a static site, API-backed site or full web application.',bullets:['Domain and DNS setup','HTTPS and deployment','Backups and monitoring','Handover documentation'],price:'Monthly infrastructure · quoted separately'}
   ],
   cash:[
-   {icon:'🌐',title:'Website',desc:'A custom responsive website for your business, portfolio or idea.',price:'From $30',service:'Website development'},
-   {icon:'🤖',title:'Telegram bot',desc:'A bot with a real backend, database and admin workflow.',price:'From $20',service:'Telegram bot development'},
-   {icon:'📱',title:'Mini App',desc:'An interactive Telegram application with API integration.',price:'From $50',service:'Telegram Mini App'},
-   {icon:'⚡',title:'Automation',desc:'Automate repetitive tasks and connect your tools.',price:'From $50',service:'Workflow automation'},
-   {icon:'🧩',title:'Custom project',desc:'A tailored digital solution. Scope and quote are agreed before work begins.',price:'Request a quote',service:'Custom digital project'}
+   {icon:'◈',title:'Website',desc:'A custom responsive website for your business, portfolio or idea.',price:'From $30',service:'Website development'},
+   {icon:'◈',title:'Telegram bot',desc:'A bot with a real backend, database and admin workflow.',price:'From $20',service:'Telegram bot development'},
+   {icon:'◈',title:'Mini App',desc:'An interactive Telegram application with API integration.',price:'From $50',service:'Telegram Mini App'},
+   {icon:'◈',title:'Automation',desc:'Automate repetitive tasks and connect your tools.',price:'From $50',service:'Workflow automation'},
+   {icon:'◈',title:'Custom project',desc:'A tailored digital solution. Scope and quote are agreed before work begins.',price:'Request a quote',service:'Custom digital project'}
   ]
  };
  const gameList=[
-  {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',src:'./backups/color%20rush.html',icon:'🎨'},
-  {id:'sudoku',name:'Sudoku',desc:'Logic puzzle. Complete the board to submit a result.',src:'./backups/sudoku.html',icon:'🔢'},
-  {id:'t-rex',name:'T-Rex Runner',desc:'Avoid obstacles and build your distance.',src:'./backups/t%20rex.html',icon:'🦖'},
-  {id:'puzzle',name:'Reactor Challenge',desc:'Complete the interactive reactor event.',src:'./backups/yfvtug8iyghi79houhn.html',icon:'⚛️'}
+  {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',src:'./backups/color%20rush.html',icon:'◈'},
+  {id:'sudoku',name:'Sudoku',desc:'Logic puzzle. Complete the board to submit a result.',src:'./backups/sudoku.html',icon:'◈'},
+  {id:'t-rex',name:'T-Rex Runner',desc:'Avoid obstacles and build your distance.',src:'./backups/t%20rex.html',icon:'◈'},
+  {id:'puzzle',name:'Reactor Challenge',desc:'Complete the interactive reactor event.',src:'./backups/yfvtug8iyghi79houhn.html',icon:'◈'}
  ];
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
  function intro(title,desc){const x=el('div','dc-section-intro');x.append(el('h3','',title),el('p','',desc));return x;}
@@ -37,7 +37,7 @@
   const c=el('article','dc-card');c.append(el('span','dc-icon',item.icon||'◈'),el('h4','',item.title),el('p','',item.desc));
   if(item.bullets){const ul=el('ul');item.bullets.forEach(t=>ul.append(el('li','',t)));c.append(ul);}
   c.append(el('div','dc-price',item.price||''));const b=el('button','',actionLabel);b.type='button';b.addEventListener('click',()=>handler(item));c.append(b);
-  if(item.link){const a=el('a','dc-note','Provider policy / documentation ↗');a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';c.append(a);}
+  if(item.link){const a=el('a','dc-note','Provider policy / documentation ');a.href=item.link;a.target='_blank';a.rel='noopener noreferrer';c.append(a);}
   return c;
  }
  function setTab(tab){
@@ -46,19 +46,19 @@
   form.hidden=true;$('dcGameWrap').hidden=true;content.replaceChildren();
   if(tab==='services'){
    content.append(intro('Build something useful.','Select a service to start a structured project request. The final scope, timeline and price are confirmed before work begins.'));
-   catalogue.services.forEach(x=>content.append(card(x,'Request project ↗',v=>openOrder(v.title))));
+   catalogue.services.forEach(x=>content.append(card(x,'Request project ',v=>openOrder(v.title))));
    content.append(el('div','dc-note','The Store admin bot is a service we can build for your shop. It is separate from the private DAIKO owner/admin controls.'));
   }else if(tab==='hosting'){
    content.append(intro('Hosting & deployment','Infrastructure costs are separate from development costs. Deployment is configured in your own provider account; you pay that provider directly. We confirm the plan, region, resource needs and recurring charge before setup.'));
-   catalogue.hosting.forEach(x=>content.append(card(x,'Request hosting ↗',v=>openOrder(v.title))));
+   catalogue.hosting.forEach(x=>content.append(card(x,'Request hosting ',v=>openOrder(v.title))));
    content.append(el('div','dc-note','We will not bypass provider limits or acceptable-use rules. Cloudflare Tunnel is used only for legitimate origin connectivity.'));
   }else if(tab==='cash'){
    content.append(intro('Cash store','Development services are quoted separately from hosting and infrastructure. Starting prices are indicative, not guaranteed final prices.'));
-   catalogue.cash.forEach(x=>content.append(card(x,'Get a quote ↗',v=>openOrder(v.service))));
+   catalogue.cash.forEach(x=>content.append(card(x,'Get a quote ',v=>openOrder(v.service))));
   }else if(tab==='coins'){
    const bal=commerce?.account?.coins??0;
    content.append(intro('Coin store','Only approved coins can be spent. Game submissions remain pending until an administrator reviews them.'));
-   content.append(card({icon:'🎁',title:'One free digital service',desc:'Redeem 60 approved coins for one eligible starter service. The studio will confirm the scope and delivery terms with you.',price:'60 coins'},'Redeem 60 coins',redeem));
+   content.append(card({icon:'◈',title:'One free digital service',desc:'Redeem 60 approved coins for one eligible starter service. The studio will confirm the scope and delivery terms with you.',price:'60 coins'},'Redeem 60 coins',redeem));
    const wallet=el('button','dc-action','Refresh wallet history');wallet.type='button';wallet.addEventListener('click',loadWallet);content.append(wallet);
    content.append(el('div','dc-note','Your current approved balance is '+Number(bal).toFixed(3)+' coins. Virtual coins have no cash value and cannot be withdrawn.'));
   }else if(tab==='premium'){
@@ -67,7 +67,7 @@
    const c=el('article','dc-card');c.append(el('span','dc-icon','✦'),el('h4','','DAIKO Premium Access'),el('p','','Unlock premium service tiers, priority project review and a DAIKO Premium profile badge for 30 days.'));
    const ul=el('ul');['Premium service access','Priority review queue','DAIKO Premium checkmark badge','30-day access period'].forEach(t=>ul.append(el('li','',t)));c.append(ul);
    c.append(el('div','dc-price',premium?'Active subscription':'$2 / 30 days'));
-   const pay=el('button','','Pay $2 to @xF50EuhKy ↗');pay.type='button';pay.addEventListener('click',()=>telegramLink('https://t.me/xF50EuhKy'));c.append(pay);
+   const pay=el('button','','Pay $2 to @xF50EuhKy ');pay.type='button';pay.addEventListener('click',()=>telegramLink('https://t.me/xF50EuhKy'));c.append(pay);
    const verify=el('button','secondary','I have paid · open verification');verify.type='button';verify.addEventListener('click',submitPremium);c.append(verify);
    content.append(c);
    content.append(el('div','dc-note','After payment, open the DAIKO bot, tap “I have paid”, then send a transaction reference or screenshot. Premium activates only after the administrator verifies the payment. The badge is issued by DAIKO and is not Telegram’s official verification mark.'));
