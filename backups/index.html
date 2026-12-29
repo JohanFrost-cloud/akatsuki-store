@@ -56,7 +56,7 @@
       --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.82);
     }
 
-    [data-theme="MIXED"] {
+    [data-theme="BLUE"] {
       --bg-base: #071018;
       --bg-elevated: #0d1b26;
       --bg-card: rgba(13, 27, 38, 0.86);
@@ -679,7 +679,7 @@
 .font-cjk{font-family:"Noto Sans JP",serif}
 .glass-surface{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,rgba(30,25,27,.94),rgba(12,12,17,.94) 56%,rgba(7,8,12,.98));border:1px solid rgba(255,255,255,.10);box-shadow:0 26px 70px -38px #000, inset 0 1px rgba(255,255,255,.09)}
 .hero-feature-panel{min-height:350px}
-.hero-feature-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 28%,rgba(225,29,72,.12),transparent 36%),linear-gradient(115deg,transparent 20%,rgba(255,255,255,.035) 48%,transparent 72%);opacity:.9}
+.hero-feature-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 28%,rgba(255,255,255,.07),transparent 38%),linear-gradient(115deg,transparent 20%,rgba(255,255,255,.035) 48%,transparent 72%);opacity:.9}
 .hero-layout{position:relative;z-index:1;min-height:310px}
 .hero-copy{flex:1 1 58%;max-width:660px}
 .hero-brandline{font-size:clamp(2.25rem,4vw,3.375rem);letter-spacing:-.035em}
@@ -768,7 +768,7 @@
 .studio-signature p{display:inline-block;margin:0;color:#e8c35e;font-size:12px;font-weight:700;letter-spacing:.16em;text-shadow:0 0 14px rgba(232,195,94,.22)}
 
   .daiko-theme-art{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.daiko-theme-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;opacity:0;transition:opacity .45s ease;filter:brightness(.48) saturate(.8) contrast(1.05)}
-  [data-theme="ORIGINAL"] .theme-art-original{opacity:.24}[data-theme="MIXED"] .theme-art-mixed{opacity:.22}[data-theme="INK"] .daiko-theme-art img{opacity:0}
+  [data-theme="ORIGINAL"] .theme-art-original{opacity:.24}[data-theme="BLUE"] .theme-art-mixed{opacity:.22}[data-theme="INK"] .daiko-theme-art img{opacity:0}
   #daiko-particles,.ambient-wash{z-index:1}.daiko-shell{z-index:2}
   .seal-emblem{background:linear-gradient(145deg,#f4f4f5,#a1a1aa 24%,#27272a 52%,#e4e4e7 78%,#71717a)!important;border:1px solid #ffffffb8!important;color:#fafafa!important;box-shadow:inset 0 1px 2px #fff,inset 0 -7px 12px #0009,0 0 18px #fff3!important;animation:none!important;text-shadow:0 1px 2px #000!important}
   .watermark-stage{width:min(100%,280px)!important;min-height:0!important;display:grid;place-items:center!important}.watermark-stage::before,.watermark-stage::after{display:none!important;content:none!important}
@@ -789,7 +789,7 @@
 /* DAIKO visual refinement: no red wash, a true animated monochrome glass cube. */
 .ambient-wash{display:none!important;opacity:0!important;background:none!important}
 [data-theme="INK"] .daiko-theme-art img{opacity:0!important}
-[data-theme="MIXED"] .theme-art-mixed{opacity:.30!important;filter:brightness(.42) saturate(.78) contrast(1.08)}
+[data-theme="BLUE"] .theme-art-mixed{opacity:.30!important;filter:brightness(.42) saturate(.78) contrast(1.08)}
 .theme-art-original{display:none!important}
 .watermark-stage{width:min(100%,280px)!important;min-height:0!important;perspective:1100px!important;perspective-origin:50% 45%!important}
 .watermark-stage::before,.watermark-stage::after{display:none!important;content:none!important}
@@ -827,6 +827,12 @@
 .channel-gate-secondary{margin-top:9px;border:1px solid #ffffff20;background:#ffffff08;color:#e4e4e7}
 .channel-gate-primary:active,.channel-gate-secondary:active{transform:scale(.98)}
 .channel-gate-foot{margin:17px 0 0;color:#71717a;font-size:10px;line-height:1.5}
+
+    .studio-signature{display:flex;justify-content:center;align-items:center;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)}
+    .studio-signature-link{display:inline-flex;align-items:center;gap:11px;padding:8px 13px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(10,10,12,.82));color:#e5e5e7;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1);transition:transform .22s,border-color .22s,box-shadow .22s}
+    .studio-signature-link:hover{transform:translateY(-2px);border-color:rgba(220,220,230,.32);box-shadow:0 14px 32px rgba(0,0,0,.36),0 0 24px rgba(220,220,230,.08)}
+    .studio-signature-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(60,60,68,.22) 42%,rgba(0,0,0,.88));box-shadow:inset 0 1px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.5);font-family:'Noto Sans JP',serif;font-size:22px;font-weight:900;color:#f4f4f5;text-shadow:1px 1px 0 #777,0 0 12px rgba(255,255,255,.28)}
+    .studio-signature-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.studio-signature-maker{font-size:11px;font-weight:650;letter-spacing:.015em;color:#d4d4d8}.studio-signature-channel{font-size:10px;font-weight:600;letter-spacing:.06em;color:#8b8b95}
 </style>
   <link rel="stylesheet" href="daiko-refinements.css" />
 </head>
@@ -899,7 +905,7 @@
         <!-- Two visual themes: monochrome INK and the original blue artwork -->
         <div class="flex items-center rounded-xl p-0.5 bg-white/5 border border-white/10" role="group" aria-label="Theme">
           <button type="button" data-theme-btn="INK" onclick="setTheme('INK')" title="INK" class="theme-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">INK</button>
-          <button type="button" data-theme-btn="MIXED" onclick="setTheme('MIXED')" title="Blue theme" class="theme-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">BLUE</button>
+          <button type="button" data-theme-btn="BLUE" onclick="setTheme('BLUE')" title="Blue theme" class="theme-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">BLUE</button>
         </div>
 
         <!-- Particles Toggle -->
@@ -1174,7 +1180,10 @@
 
     <!-- Minimal studio signature -->
     <footer class="studio-signature mt-10 pb-4 text-center">
-      <p>Made by Johan Frost</p>
+      <a class="studio-signature-link" href="https://t.me/qwastui" onclick="openTelegramChannel(); return false;" aria-label="Open @qwastui Telegram channel">
+        <span class="studio-signature-mark" aria-hidden="true">水</span>
+        <span class="studio-signature-copy"><span class="studio-signature-maker">Made by Johan Frost</span><span class="studio-signature-channel">@qwastui</span></span>
+      </a>
     </footer>
   </div>
 
@@ -1258,7 +1267,7 @@
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">01</span><span data-i18n="tourStep1">Switch between INK and BLUE themes, choose your language and currency in the top bar.</span></li>
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">02</span><span data-i18n="tourStep2">Open Order Studio to pick from 9 precise builds across Telegram, Android, and Cloud.</span></li>
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">03</span><span data-i18n="tourStep3">Select your MBTI archetype — once confirmed, it permanently locks to your profile.</span></li>
-        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">04</span><span data-i18n="tourStep4">Visit Author to view Johan Frost's in-app studio profile and copy @qwastui.</span></li>
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">04</span><span data-i18n="tourStep4">Visit Author to view Johan Frost's in-app profile and open the @qwastui channel.</span></li>
       </ul>
       <button type="button" onclick="closeTourModal()" class="btn-primary-daiko w-full py-2.5 rounded-xl text-sm font-bold" data-i18n="tourGotIt">Got it</button>
     </div>
@@ -1322,7 +1331,7 @@
 
     const state = {
       view: "home",
-      theme: localStorage.getItem("daiko_theme_version") === "3" && localStorage.getItem(STORAGE_KEYS.theme) === "MIXED" ? "MIXED" : "INK",
+      theme: localStorage.getItem("daiko_theme_version") === "3" && localStorage.getItem(STORAGE_KEYS.theme) === "BLUE" ? "BLUE" : "INK",
       lang: localStorage.getItem(STORAGE_KEYS.lang) || "en",
       currency: localStorage.getItem(STORAGE_KEYS.currency) || ({ uz: "UZS", ru: "RUB", zh: "CNY", es: "EUR", en: "USD" }[localStorage.getItem(STORAGE_KEYS.lang) || "en"] || "USD"),
       particles: localStorage.getItem(STORAGE_KEYS.particles) !== "false",
@@ -1573,7 +1582,7 @@
         tourStep1: "INK va BLUE mavzularini yoki kerakli tilni tanlang.",
         tourStep2: "Buyurtma studiyasida bot, Mini App, sayt, APK, promo video, AI, cloud yoki maxsus loyihani tanlang.",
         tourStep3: "MBTI arxetipingizni tanlang — u doimiy ravishda qulflanadi.",
-        tourStep4: "Muallif sahifasini oching yoki @qwastui Telegram kanaliga o‘ting.",
+        tourStep4: "Muallif profilini ko‘ring va @qwastui Telegram kanalini oching.",
         tourGotIt: "Tushunarli",
         adminTitle: "Admin boshqaruvi",
         adminResetBtn: "Lokal holatni tiklash",
@@ -1643,14 +1652,14 @@
         fxRateNote: "Ориентировочный ежедневный курс. Итоговая цена согласуется в Telegram.",
         toastTelegramRequired: "Откройте DAIKO через Telegram-бота, чтобы отправить заказ.",
         toastOrderFailed: "Не удалось отправить заявку. Корзина сохранена.",
-        authorPageHeading: "Johan Frost · Страница автора",
+        authorPageHeading: "Johan Frost · Страница основателя",
         authorPageSub: "Открывается внутри DAIKO — вы остаётесь в Mini App.",
         authorEmbedNote: "Страница автора встроена здесь. Если внешний сайт запретит iframe, внутренний профиль выше останется доступен.",
         tourTitle: "Добро пожаловать в DAIKO 水",
         tourStep1: "Переключайтесь между темами INK и BLUE и выбирайте язык.",
         tourStep2: "Выберите бота, Mini App, сайт, APK, промо-видео, ИИ-автоматизацию, cloud или индивидуальный проект.",
         tourStep3: "Выберите свой архетип MBTI — после подтверждения он закрепится навсегда.",
-        tourStep4: "Откройте страницу основателя или перейдите в Telegram @qwastui.",
+        tourStep4: "Откройте профиль основателя и канал Telegram @qwastui.",
         tourGotIt: "Понятно",
         adminTitle: "Панель администратора",
         adminResetBtn: "Сбросить локальные данные",
@@ -1688,19 +1697,19 @@
       mbtiTitle: "16 种 MBTI 类型", mbtiSubtitle: "请谨慎选择 — 确认后将永久锁定。", mbtiSearchPlaceholder: "搜索 INTJ、建筑师、外交家…",
       mbtiLockWarning: "注意：确认后，此类型将永久保存到你的 DAIKO 水 资料。", lockArchetypeBtn: "锁定类型",
       groupAll: "全部", groupAnalyst: "分析家", groupDiplomat: "外交家", groupSentinel: "守护者", groupExplorer: "探险家",
-      backHomeBtn: "返回首页", authorSectionLabel: "应用内作者资料", authorRole: "DAIKO 水 创作者",
+      backHomeBtn: "返回首页", authorSectionLabel: "应用内作者资料", authorRole: "DAIKO 水 创始人",
       authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "（点击复制）", authorStartOrder: "提交项目需求", authorFocusHeading: "工作方向",
       focusBots: "Telegram 机器人", focusMiniApps: "Mini App", focusApks: "Android APK 构建", focusEdits: "应用宣传视频", focusCloud: "云端部署",
       heroEyebrow: "", heroTitleLine1: "", tourTitle: "欢迎使用 DAIKO 水", tourStep1: "切换 INK 和 BLUE 主题，并在顶部栏选择语言和货币。",
       tourStep2: "打开服务目录，选择机器人、Mini App、网站、APK、视频编辑、自动化或云部署。",
-      tourStep3: "选择 MBTI 类型 — 确认后将永久锁定。", tourStep4: "打开作者页面查看 Johan Frost 的资料并复制 @qwastui。", tourGotIt: "知道了",
+      tourStep3: "选择 MBTI 类型 — 确认后将永久锁定。", tourStep4: "打开创始人资料并进入 @qwastui Telegram 频道。", tourGotIt: "知道了",
       adminTitle: "管理员控制", adminResetBtn: "重置本地状态", closeBtn: "关闭", toastCopied: "已复制",
       toastOrderEmpty: "请先选择至少一项服务。", toastOrderSubmitted: "项目请求已发送。我们会通过 Telegram 联系你。",
       filterStudio: "视频与 AI", priceCustom: "按需求报价", addToOrder: "加入订单", selectedLabel: "已添加", tapToAdd: "点击添加",
       fxRateNote: "每日参考汇率。最终价格将在 Telegram 中确认。", toastTelegramRequired: "请通过 Telegram 机器人打开 DAIKO 后再提交订单。",
-      toastOrderFailed: "发送失败。你的项目购物袋已保留。", authorPageHeading: "Johan Frost · 创作者页面", authorPageSub: "在 DAIKO 内加载 — 无需离开 Mini App。",
-      authorEmbedNote: "创作者页面嵌入在此处。如果远程网站禁止 iframe，上方的应用内资料仍可使用。"
+      toastOrderFailed: "发送失败。你的项目购物袋已保留。", authorPageHeading: "Johan Frost · 创始人页面", authorPageSub: "在 DAIKO 内加载 — 无需离开 Mini App。",
+      authorEmbedNote: "创始人页面嵌入在此处。如果远程网站禁止 iframe，上方的应用内资料仍可使用。"
     };
     I18N.es = {
       ...I18N.en,
@@ -1717,18 +1726,18 @@
       mbtiTitle: "16 arquetipos MBTI", mbtiSubtitle: "Elige con cuidado: una vez confirmado, quedará bloqueado.", mbtiSearchPlaceholder: "Buscar INTJ, Arquitecto, Diplomático…",
       mbtiLockWarning: "Nota: al confirmar, este arquetipo quedará fijado permanentemente en tu perfil DAIKO 水.", lockArchetypeBtn: "Fijar arquetipo",
       groupAll: "Todos", groupAnalyst: "Analistas", groupDiplomat: "Diplomáticos", groupSentinel: "Centinelas", groupExplorer: "Exploradores",
-      backHomeBtn: "Volver al inicio", authorSectionLabel: "Perfil dentro de la app", authorRole: "Creador de DAIKO 水",
+      backHomeBtn: "Volver al inicio", authorSectionLabel: "Perfil dentro de la app", authorRole: "Fundador de DAIKO 水",
       authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "(toca para copiar)", authorStartOrder: "Solicitar un proyecto", authorFocusHeading: "Áreas de trabajo",
       focusBots: "Bots de Telegram", focusMiniApps: "Mini Apps", focusApks: "Desarrollo de APK Android", focusEdits: "Vídeos promocionales", focusCloud: "Despliegues cloud",
       heroEyebrow: "", heroTitleLine1: "", tourTitle: "Bienvenido a DAIKO 水", tourStep1: "Cambia entre los temas INK y BLUE y elige tu idioma y moneda en la barra superior.",
       tourStep2: "Abre el catálogo y elige bots, Mini Apps, sitios web, APK, edición de vídeo, automatización o despliegue cloud.",
-      tourStep3: "Elige tu arquetipo MBTI: después de confirmarlo quedará bloqueado.", tourStep4: "Abre Autor para ver el perfil de Johan Frost y copiar @qwastui.", tourGotIt: "Entendido",
+      tourStep3: "Elige tu arquetipo MBTI: después de confirmarlo quedará bloqueado.", tourStep4: "Abre Autor para ver el perfil de Johan Frost y abrir el canal @qwastui.", tourGotIt: "Entendido",
       adminTitle: "Panel de administración", adminResetBtn: "Restablecer estado local", closeBtn: "Cerrar", toastCopied: "Copiado",
       toastOrderEmpty: "Selecciona al menos un servicio primero.", toastOrderSubmitted: "Solicitud enviada. Te contactaremos por Telegram.",
       filterStudio: "Vídeo e IA", priceCustom: "Presupuesto personalizado", addToOrder: "Añadir al pedido", selectedLabel: "Añadido", tapToAdd: "Toca para añadir",
       fxRateNote: "Tipo de cambio diario orientativo. El precio final se confirma en Telegram.", toastTelegramRequired: "Abre DAIKO desde el bot de Telegram para enviar un pedido.",
-      toastOrderFailed: "No se pudo enviar. La cesta se ha conservado.", authorPageHeading: "Johan Frost · Página del creador", authorPageSub: "Se carga dentro de DAIKO; sigues en la Mini App.",
+      toastOrderFailed: "No se pudo enviar. La cesta se ha conservado.", authorPageHeading: "Johan Frost · Página del fundador", authorPageSub: "Se carga dentro de DAIKO; sigues en la Mini App.",
       authorEmbedNote: "La página del creador está integrada aquí. Si el sitio remoto bloquea iframe, el perfil interno de arriba seguirá disponible."
     };
 
@@ -1968,7 +1977,7 @@
        THEME, LANGUAGE, PARTICLES, FULLSCREEN
        ===================================================================== */
     function setTheme(theme) {
-      if (theme !== "INK" && theme !== "MIXED") theme = "INK";
+      if (theme !== "INK" && theme !== "BLUE") theme = "INK";
       playTapFeedback("light");
       state.theme = theme;
       document.documentElement.setAttribute("data-theme", theme);
@@ -2612,40 +2621,7 @@
     });
   </script>
 
-<div class="ak-wm-watermark-stage" aria-label="DAIKO Telegram watermark">
-  <div class="ak-wm-particle-field" aria-hidden="true">
-    <span class="ak-wm-particle" style="width:3px;height:3px;top:70%;left:85%;--duration:7s;--delay:0s;--dx:-18px;--dy:-55px"></span>
-    <span class="ak-wm-particle" style="width:5px;height:5px;top:80%;left:70%;--duration:9s;--delay:1.2s;--dx:22px;--dy:-65px"></span>
-    <span class="ak-wm-particle" style="width:2px;height:2px;top:60%;left:90%;--duration:6s;--delay:.6s;--dx:-12px;--dy:-45px"></span>
-    <span class="ak-wm-particle" style="width:4px;height:4px;top:75%;left:60%;--duration:8s;--delay:2s;--dx:30px;--dy:-70px"></span>
-    <span class="ak-wm-particle" style="width:3px;height:3px;top:85%;left:80%;--duration:10s;--delay:.3s;--dx:-25px;--dy:-50px"></span>
-    <span class="ak-wm-particle" style="width:2px;height:2px;top:65%;left:75%;--duration:7.5s;--delay:1.8s;--dx:15px;--dy:-60px"></span>
-    <span class="ak-wm-particle" style="width:6px;height:6px;top:78%;left:88%;--duration:11s;--delay:.9s;--dx:-35px;--dy:-80px"></span>
-    <span class="ak-wm-particle" style="width:3px;height:3px;top:72%;left:55%;--duration:6.5s;--delay:2.5s;--dx:40px;--dy:-50px"></span>
-    <span class="ak-wm-particle" style="width:2px;height:2px;top:88%;left:65%;--duration:9s;--delay:1.5s;--dx:-20px;--dy:-75px"></span>
-    <span class="ak-wm-particle" style="width:4px;height:4px;top:68%;left:82%;--duration:8.5s;--delay:3s;--dx:25px;--dy:-65px"></span>
-  </div>
-  <div class="ak-wm-aura" aria-hidden="true"></div>
-  <a class="ak-wm-channel-watermark" href="https://t.me/qwastui" aria-label="Open @qwastui on Telegram" rel="noopener">
-    <span class="ak-wm-tg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"></path></svg></span>
-    <span class="ak-wm-text"><span class="ak-wm-channel-label">@qwastui</span><span class="ak-wm-maker-label">Made by Johan Frost</span></span>
-  </a>
-</div>
-<script>
-(() => {
-  const watermark = document.querySelector('.ak-wm-channel-watermark');
-  if (!watermark) return;
-  watermark.addEventListener('click', (event) => {
-    const app = window.Telegram && window.Telegram.WebApp;
-    if (app && typeof app.openTelegramLink === 'function') {
-      event.preventDefault();
-      app.openTelegramLink('https://t.me/qwastui');
-    }
-  });
-})();
-</script>
-
-<dialog id="daikoCommerceDialog" class="daiko-commerce-dialog"><div class="dc-shell"><div class="dc-head"><div><strong>DAIKO Games</strong><span id="dcCoins">0.000 coins</span></div><button type="button" id="dcClose" aria-label="Close games">×</button></div><div class="dc-toolbar"><button type="button" data-dc-tab="games" aria-selected="true">Games</button></div><div id="dcPending" class="dc-pending"></div><div id="dcPremiumBadge" hidden></div><div id="dcContent"></div><form id="dcOrderForm" hidden><h3 id="dcFormTitle"></h3><label>Project details<textarea id="dcBrief" required minlength="10"></textarea></label><label>Budget<input id="dcBudget"></label><label>Deadline<input id="dcDeadline"></label><div id="dcFormStatus"></div><button id="dcFormSubmit" type="submit">Send request</button></form><section id="dcGameWrap" class="dc-game-wrap" hidden><div class="dc-game-head"><strong id="dcGameTitle">Game</strong><button type="button" id="dcGameClose">Close game</button></div><div id="dcGameStatus" role="status"></div><iframe id="dcGameFrame" title="DAIKO game" loading="lazy" allow="fullscreen; gamepad" referrerpolicy="same-origin"></iframe></section></div></dialog>
+<dialog id="daikoCommerceDialog" class="daiko-commerce-dialog"><div class="dc-shell"><div class="dc-head"><div><strong>DAIKO Games</strong><span id="dcCoins">0.000 coins</span></div><button type="button" id="dcClose" aria-label="Close games">×</button></div><div class="dc-toolbar"><button type="button" data-dc-tab="games" aria-selected="true">Games</button></div><div id="dcPending" class="dc-pending"></div><div id="dcContent"></div><form id="dcOrderForm" hidden><h3 id="dcFormTitle"></h3><label>Project details<textarea id="dcBrief" required minlength="10"></textarea></label><label>Budget<input id="dcBudget"></label><label>Deadline<input id="dcDeadline"></label><div id="dcFormStatus"></div><button id="dcFormSubmit" type="submit">Send request</button></form><section id="dcGameWrap" class="dc-game-wrap" hidden><div class="dc-game-head"><strong id="dcGameTitle">Game</strong><button type="button" id="dcGameClose">Close game</button></div><div id="dcGameStatus" role="status"></div><iframe id="dcGameFrame" title="DAIKO game" loading="lazy" allow="fullscreen; gamepad" referrerpolicy="same-origin"></iframe></section></div></dialog>
 <script src="./commerce-ui.js" defer></script>
 </body>
 </html>
