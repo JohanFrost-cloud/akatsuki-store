@@ -555,11 +555,11 @@ def reset_test_records():
 @dp.message(Command('reset'),F.chat.type=='private')
 async def reset_command(m:Message,state:FSMContext):
  if not private_admin(m):return
- await state.clear(); await send_reset_prompt(m)
+ await state.clear(); await send_reset_prompt(m,m.from_user.id)
 
-async def send_reset_prompt(message):
- counts=reset_counts(); token=secrets.token_hex(8)
- _reset_challenges[ADMIN]=(token,time.monotonic()+120,counts)
+async def send_reset_prompt(message,admin_uid=ADMIN):
+ admin_uid=int(admin_uid); counts=reset_counts(); token=secrets.token_hex(8)
+ _reset_challenges[admin_uid]=(token,time.monotonic()+120,counts)
  await message.answer(f'CLEAN RESET | Irreversible without backup\n\nCustomers: {counts["support_customers"]}\nOrders: {counts["orders"]}\nApplications: {counts["applications"]}\nDeliveries: {counts["project_deliveries"]}\nSaved language settings: {counts["users"]}\nSupport messages: {counts["support_messages"]}\n\nClears these records and API request history. Customer numbering restarts at #1. Order/application/delivery IDs are not reused to protect against old Telegram buttons. Channel members, invite configuration and server settings stay unchanged. Existing Telegram messages and delivered files are not deleted.\n\nA local database backup is created first. Confirm within 2 minutes.',reply_markup=kb([[('Confirm clean reset',f'reset_confirm:{token}')],[('Cancel','reset_cancel')]]))
 
 @dp.callback_query(F.data=='reset_test')
@@ -567,19 +567,19 @@ async def reset_test_prompt(c:CallbackQuery,state:FSMContext):
  if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
  await c.answer(); await state.clear()
- await send_reset_prompt(c.message)
+ await send_reset_prompt(c.message,c.from_user.id)
 
 @dp.callback_query(F.data=='reset_cancel')
 async def reset_test_cancel(c:CallbackQuery):
  if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
- _reset_challenges.pop(ADMIN,None); await c.answer('Reset cancelled.'); await panel_message(c.message)
+ _reset_challenges.pop(c.from_user.id,None); await c.answer('Reset cancelled.'); await panel_message(c.message)
 
 @dp.callback_query(F.data.startswith('reset_confirm:'))
 async def reset_test_confirm(c:CallbackQuery,state:FSMContext):
  if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
- challenge=_reset_challenges.get(ADMIN)
+ challenge=_reset_challenges.get(c.from_user.id)
  token=c.data.split(':',1)[1]
  if not challenge or challenge[0]!=token or time.monotonic()>challenge[1]:
   await c.answer('Confirmation expired. Open reset again.',show_alert=True); return
@@ -829,7 +829,7 @@ async def api(request):
     return web.json_response({'error':'Reward is no longer pending review.'},status=409)
    now=int(time.time())
    if decision=='approve':
-    changed=db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,ADMIN,reward_id)).rowcount
+    changed=db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,uid,reward_id)).rowcount
     if not changed: db.rollback(); return web.json_response({'error':'Reward was already reviewed.'},status=409)
     credit_coins(reward['uid'],reward['reward_milli'],f"Game reward: {reward['game']}",f"game-reward:{reward_id}")
    else:
@@ -1286,7 +1286,7 @@ async def game_review(c:CallbackQuery):
  if not r or r["status"]!="pending":
   await c.answer("Already reviewed.",show_alert=True); return
  if action=="approve":
-  db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),ADMIN,n))
+  db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),c.from_user.id,n))
   credit_coins(r["uid"],r["reward_milli"],f"Game reward: {r['game']}",f"game-reward:{n}")
   await notify(r["uid"],f" Game reward #{n} approved: +{r['reward_milli']/1000:.3f} coins.")
  else:
