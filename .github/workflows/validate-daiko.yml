@@ -50,10 +50,15 @@ jobs:
 
           html_files = (
               'index.html',
+              'backups/index.html',
               'color rush.html',
               'sudoku.html',
               't rex.html',
               'yfvtug8iyghi79houhn.html',
+              'backups/color rush.html',
+              'backups/sudoku.html',
+              'backups/t rex.html',
+              'backups/yfvtug8iyghi79houhn.html',
           )
           script_count = 0
           for name in html_files:
@@ -75,6 +80,11 @@ jobs:
           Path('/tmp/commerce-ui.js').write_text(
               Path('commerce-ui.js').read_text(encoding='utf-8'), encoding='utf-8'
           )
+          backend = Path('backups/main.py').read_text(encoding='utf-8')
+          for asset in ('commerce-ui.css', 'commerce-ui.js', 'daiko-refinements.css'):
+              assert f"add_get('/{asset}'" in backend, f'Fly backend does not serve /{asset}'
+          for game in ('color rush.html', 'sudoku.html', 't rex.html', 'yfvtug8iyghi79houhn.html'):
+              assert Path('backups', game).is_file(), f'Missing Fly-served game: {game}'
           print(f'Validated {len(html_files)} HTML documents and extracted {script_count} inline scripts.')
           PY
           for f in /tmp/daiko-*.js /tmp/daiko-*.mjs /tmp/commerce-ui.js; do
