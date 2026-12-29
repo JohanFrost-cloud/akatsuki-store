@@ -5,7 +5,6 @@
  let commerce=null,selectedService='',activeGame=null,loading=false,currentTab='services';
  const catalogue={
   services:[
-   {icon:'◈',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
    {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'$3–$15'},
    {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'$30–$60'},
    {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'$10–$25'},
@@ -53,7 +52,6 @@
   if(tab==='services'){
    content.append(intro('Build something useful.','Select a service to start a structured project request. The final scope, timeline and price are confirmed before work begins.'));
    catalogue.services.forEach(x=>content.append(card(x,'Request project ',v=>openOrder(v.title))));
-   content.append(el('div','dc-note','The Store admin bot is a service we can build for your shop. It is separate from the private DAIKO owner/admin controls.'));
   }else if(tab==='hosting'){
    content.append(intro('Hosting & deployment','Infrastructure costs are separate from development costs. Deployment is configured in your own provider account; you pay that provider directly. We confirm the plan, region, resource needs and recurring charge before setup.'));
    catalogue.hosting.forEach(x=>content.append(card(x,'Request hosting ',v=>openOrder(v.title))));
@@ -67,16 +65,6 @@
    content.append(card({icon:'◈',title:'One free digital service',desc:'Redeem 60 approved coins for one eligible starter service. The studio will confirm the scope and delivery terms with you.',price:'60 coins'},'Redeem 60 coins',redeem));
    const wallet=el('button','dc-action','Refresh wallet history');wallet.type='button';wallet.addEventListener('click',loadWallet);content.append(wallet);
    content.append(el('div','dc-note','Your current approved balance is '+Number(bal).toFixed(3)+' coins. Virtual coins have no cash value and cannot be withdrawn.'));
-  }else if(tab==='premium'){
-   content.append(intro('DAIKO Premium','A separate membership subscription—not a project fee and not hosting. Premium access is manually verified after payment.'));
-   const premium=commerce?.account?.premium;
-   const c=el('article','dc-card');c.append(el('span','dc-icon','✦'),el('h4','','DAIKO Premium Access'),el('p','','Unlock premium service tiers, priority project review and a DAIKO Premium profile badge for 30 days.'));
-   const ul=el('ul');['Premium service access','Priority review queue','DAIKO Premium checkmark badge','30-day access period'].forEach(t=>ul.append(el('li','',t)));c.append(ul);
-   c.append(el('div','dc-price',premium?'Active subscription':'$2 / 30 days'));
-   const pay=el('button','','Pay $2 to @xF50EuhKy ');pay.type='button';pay.addEventListener('click',()=>telegramLink('https://t.me/xF50EuhKy'));c.append(pay);
-   const verify=el('button','secondary','I have paid · open verification');verify.type='button';verify.addEventListener('click',submitPremium);c.append(verify);
-   content.append(c);
-   content.append(el('div','dc-note','After payment, open the DAIKO bot, tap “I have paid”, then send a transaction reference or screenshot. Premium activates only after the administrator verifies the payment. The badge is issued by DAIKO and is not Telegram’s official verification mark.'));
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
    gameList.forEach(g=>{
@@ -105,8 +93,6 @@
    if(currentTab==='games')setTab('games');
    $('dcCoins').textContent=Number(commerce.account.coins||0).toFixed(3)+' ◈';
    $('dcPending').textContent=(commerce.pending_game_rewards||0)+' game reward(s) pending review';
-   $('dcPremiumBadge').hidden=!commerce.account.premium;
-   $('dcPremiumBadge').textContent=commerce.account.premium?'✓ DAIKO PREMIUM':'';
   }catch(e){$('dcPending').textContent='Account data unavailable: '+e.message;}
  }
  async function loadWallet(){
@@ -123,14 +109,6 @@
    const r=await callAPI({action:'redeem',item:'free-service'});
    $('dcPending').textContent=r.message||'Redemption submitted.';
    await loadCommerce();
-  }catch(e){$('dcPending').textContent=e.message;}
- }
- async function submitPremium(){
-  if(!needAuth())return;
-  try{
-   const r=await callAPI({action:'premium_request'});
-   $('dcPending').textContent=r.message||'Payment verification request created.';
-   if(r.bot_url)telegramLink(r.bot_url);
   }catch(e){$('dcPending').textContent=e.message;}
  }
  $('dcOrderForm').addEventListener('submit',async e=>{
@@ -180,10 +158,9 @@
  window.addEventListener('ak-profile-refresh',()=>{
   if(!hasAuth())return;
   callAPI({action:'commerce'}).then(r=>{
-   commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';$('dcPremiumBadge').hidden=!r.account.premium;
-   const name=$('akName');if(name){let badge=document.getElementById('dcProfileBadge');if(r.account.premium){if(!badge){badge=el('span','dc-verified','✓ DAIKO PREMIUM');badge.id='dcProfileBadge';badge.title='DAIKO-issued premium membership badge; not Telegram verification.';name.append(badge);}}else badge?.remove();}
+   commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';
    const settingsBadge=$('akSettingsVerified');if(settingsBadge)settingsBadge.textContent='TELEGRAM SESSION';
-   let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins · '+(r.account.premium?'DAIKO Premium active':'Standard account');
+   let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins';
   }).catch(()=>{});
  });
  if(hasAuth())window.dispatchEvent(new Event('ak-profile-refresh'));
