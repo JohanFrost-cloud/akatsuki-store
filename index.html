@@ -2768,6 +2768,12 @@
 
       const adminButton=document.getElementById("daiko-admin-btn");
       if(adminButton)adminButton.hidden=!DAIKO_ADMIN_IDS.has(String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||""));
+      if(window.Telegram?.WebApp?.initData){
+        const sendPresence=()=>{if(!document.hidden)callAPI({action:"heartbeat"}).catch(()=>{});};
+        sendPresence();
+        if(!window.__daikoPresenceTimer)window.__daikoPresenceTimer=setInterval(sendPresence,60000);
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden)sendPresence();});
+      }
       setTheme(state.theme);
       localStorage.setItem("daiko_theme_version", "3");
       setLanguage(state.lang, false);
