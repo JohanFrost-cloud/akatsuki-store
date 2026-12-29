@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.acknowledge_ephemeral_database == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ephemeral-db-ok]')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
