@@ -48,7 +48,11 @@
  function setTab(tab){
   currentTab=tab;
   const tabs=[...document.querySelectorAll('[data-dc-tab]')];
-  tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dcTab===tab)));
+  tabs.forEach(b=>{
+   const active=b.dataset.dcTab===tab;
+   b.setAttribute('aria-selected',String(active));
+   b.tabIndex=active?0:-1;
+  });
   const activeTab=tabs.find(b=>b.dataset.dcTab===tab);
   if(activeTab)content.setAttribute('aria-labelledby',activeTab.id);
   form.hidden=true;$('dcGameWrap').hidden=true;content.replaceChildren();
@@ -153,6 +157,16 @@
   }catch(err){$('dcGameStatus').textContent='Result could not be accepted: '+err.message;activeGame=null;}
  });
  document.querySelectorAll('[data-dc-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.dcTab)));
+ const tabList=document.querySelector('[role="tablist"]');
+ tabList?.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const tabs=[...tabList.querySelectorAll('[data-dc-tab]')];
+  const current=tabs.indexOf(document.activeElement);
+  if(current<0)return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(current+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[next].focus();setTab(tabs[next].dataset.dcTab);
+ });
  $('daikoCommerceOpen')?.addEventListener('click',()=>{setTab('services');dialog.showModal();loadCommerce();});
  // The header Games button is owned by the main Games view; do not bind it twice here.
  $('dcClose').addEventListener('click',()=>{dialog.close();if(activeGame){activeGame=null;$('dcGameFrame').src='about:blank';$('dcGameWrap').hidden=true;}});
