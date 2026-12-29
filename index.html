@@ -2014,7 +2014,7 @@
       document.querySelectorAll(".nav-pill-btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.nav === view);
       });
-      if (view === "author") loadEmbeddedAuthorPage();
+      if (view === "author") { openDaikoAuthor(); return; }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2664,5 +2664,63 @@
 
 <dialog id="daikoCommerceDialog" class="daiko-commerce-dialog"><div class="dc-shell"><div class="dc-head"><div><strong>DAIKO Games</strong><span id="dcCoins">0.000 coins</span></div><button type="button" id="dcClose" aria-label="Close games">×</button></div><div class="dc-toolbar"><button type="button" data-dc-tab="games" aria-selected="true">Games</button></div><div id="dcPending" class="dc-pending"></div><div id="dcContent"></div><form id="dcOrderForm" hidden><h3 id="dcFormTitle"></h3><label>Project details<textarea id="dcBrief" required minlength="10"></textarea></label><label>Budget<input id="dcBudget"></label><label>Deadline<input id="dcDeadline"></label><div id="dcFormStatus"></div><button id="dcFormSubmit" type="submit">Send request</button></form><section id="dcGameWrap" class="dc-game-wrap" hidden><div class="dc-game-head"><strong id="dcGameTitle">Game</strong><button type="button" id="dcGameClose">Close game</button></div><div id="dcGameStatus" role="status"></div><iframe id="dcGameFrame" title="DAIKO game" loading="lazy" allow="fullscreen; gamepad" referrerpolicy="same-origin"></iframe></section></div></dialog>
 <script src="./commerce-ui.js" defer></script>
+
+<style id="daiko-author-language-refinement">
+#daikoAuthorViewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#08090b;color:#f4f4f5;overflow:hidden;z-index:2147483646}
+#daikoAuthorViewer[open]{display:flex;flex-direction:column}#daikoAuthorViewer:not([open]){display:none}#daikoAuthorViewer::backdrop{background:#050506}
+#daikoAuthorToolbar{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 12px;padding-top:max(7px,env(safe-area-inset-top));background:#101114;border-bottom:1px solid #ffffff18;flex:none;font:13px system-ui}
+#daikoAuthorToolbar button{display:flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff08;color:#f4f4f5;font:inherit;cursor:pointer}
+#daikoAuthorFrame{display:block;border:0;width:100%;min-height:0;flex:1 1 0;background:#08090b}
+#daikoAuthorLoading{font:12px system-ui;color:#a1a1aa}
+#daikoAuthorToolbar[hidden]{display:none}
+#daikoLanguageGate{position:fixed;inset:0;z-index:2147483645;display:none;place-items:center;padding:22px;background:rgba(3,4,6,.88);backdrop-filter:blur(16px)}
+#daikoLanguageGate.is-open{display:grid}
+#daikoLanguageGate .language-panel{width:min(100%,430px);padding:24px;border:1px solid #ffffff1c;border-radius:22px;background:linear-gradient(155deg,#17191d,#090a0c);box-shadow:0 28px 90px #000b}
+#daikoLanguageGate .language-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 13px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff06;color:#f4f4f5;text-align:left}
+#daikoLanguageGate .language-choice[aria-pressed=true]{border-color:#a3a3a3;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff12}
+#daikoLanguageGate .language-choice .flag{font-size:20px}
+#daikoLanguageGate .language-continue{width:100%;min-height:48px;border-radius:12px;background:#e5e7eb;color:#101114;font-weight:700}
+@media(prefers-reduced-motion:no-preference){#daikoAuthorViewer[open]{animation:daikoAuthorIn .28s cubic-bezier(.2,.8,.2,1)}#daikoLanguageGate.is-open .language-panel{animation:daikoLangIn .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes daikoAuthorIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@keyframes daikoLangIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+</style>
+<dialog id="daikoAuthorViewer" aria-label="Johan Frost — Founder of DAIKO 水">
+ <div id="daikoAuthorToolbar"><button type="button" id="daikoAuthorClose" aria-label="Back to DAIKO">← <span id="daikoAuthorBackText">Back</span></button><strong style="font-size:12px;letter-spacing:.08em">DAIKO / AUTHOR</strong><span id="daikoAuthorLoading" role="status" hidden>Loading…</span><button type="button" id="daikoAuthorFull" style="margin-left:auto">Fullscreen</button></div>
+ <iframe id="daikoAuthorFrame" title="Johan Frost — Founder profile" allow="fullscreen; autoplay; encrypted-media" allowfullscreen webkitallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</dialog>
+<div id="daikoLanguageGate" role="dialog" aria-modal="true" aria-labelledby="daikoLanguageTitle">
+ <div class="language-panel"><div style="font-size:10px;letter-spacing:.2em;color:#a1a1aa">DAIKO 水 · SETUP</div><h2 id="daikoLanguageTitle" style="font-size:25px;font-weight:750;margin:9px 0 5px">Choose your language</h2><p style="font-size:13px;color:#a1a1aa;margin:0 0 18px">Select the language you want to use in the app. You can change it later in Settings.</p>
+ <div id="daikoLanguageChoices" style="display:grid;gap:8px">
+ <button class="language-choice" data-lang="en" aria-pressed="true"><span class="flag">🇬🇧</span> English</button>
+ <button class="language-choice" data-lang="uz" aria-pressed="false"><span class="flag">🇺🇿</span> O‘zbekcha</button>
+ <button class="language-choice" data-lang="ru" aria-pressed="false"><span class="flag">🇷🇺</span> Русский</button>
+ <button class="language-choice" data-lang="zh" aria-pressed="false"><span class="flag">🇨🇳</span> 中文</button>
+ <button class="language-choice" data-lang="es" aria-pressed="false"><span class="flag">🇪🇸</span> Español</button></div>
+ <button id="daikoLanguageContinue" class="language-continue" style="margin-top:18px">Continue</button>
+ </div>
+</div>
+<script id="daiko-author-language-script">
+(()=>{const $=id=>document.getElementById(id),langSelect=$('language-select'),author=$('daikoAuthorViewer'),frame=$('daikoAuthorFrame'),close=$('daikoAuthorClose'),full=$('daikoAuthorFull'),loading=$('daikoAuthorLoading'),gate=$('daikoLanguageGate'),choices=$('daikoLanguageChoices'),continueBtn=$('daikoLanguageContinue'),app=window.Telegram?.WebApp;
+const profileUrl='https://johanfrost-cloud.github.io/masterpiece-profile/?view=persistent-20261215';let opened=false,expanded=false,selected=(localStorage.getItem('daiko_lang')||'en');
+function syncGate(){choices.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===selected)))}
+function openGate(){gate.classList.add('is-open');syncGate();const first=choices.querySelector('[data-lang="'+selected+'"]');first?.focus()}
+function finishLanguage(){if(typeof setLanguage==='function')setLanguage(selected);else if(langSelect){langSelect.value=selected;langSelect.dispatchEvent(new Event('change',{bubbles:true}))}try{localStorage.setItem('daiko_language_setup_done','1')}catch{}gate.classList.remove('is-open')}
+choices.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;selected=b.dataset.lang;syncGate()});
+continueBtn.addEventListener('click',finishLanguage);
+function isFullscreen(){return !!(app?.isFullscreen||document.fullscreenElement===author||document.fullscreenElement===frame||document.webkitFullscreenElement===author||document.webkitFullscreenElement===frame)}
+function updateFull(){full.textContent=isFullscreen()||expanded?'Exit fullscreen':'Fullscreen'}
+async function requestFull(){if(!opened)return;if(app&&app.platform&&app.platform!=='unknown'){try{app.expand()}catch{}if(typeof app.requestFullscreen==='function'){try{app.requestFullscreen();return}catch{}}expanded=true;updateFull();return}
+const fn=frame.requestFullscreen||frame.webkitRequestFullscreen;if(fn){try{await fn.call(frame);expanded=false;updateFull();return}catch{}}expanded=true;updateFull()}
+async function exitFull(){expanded=false;try{if(app?.isFullscreen&&typeof app.exitFullscreen==='function')app.exitFullscreen();else if(document.fullscreenElement||document.webkitFullscreenElement){const fn=document.exitFullscreen||document.webkitExitFullscreen;await fn?.call(document)}}catch{}updateFull()}
+window.openDaikoAuthor=()=>{if(opened)return;opened=true;document.body.classList.add('ak-author-open');author.showModal();loading.hidden=false;frame.src=profileUrl;try{app?.BackButton?.hide();if(app?.platform&&app.platform!=='unknown')requestFull()}catch{}};
+function closeAuthor(){if(!opened)return;opened=false;exitFull();author.close();frame.removeAttribute('src');loading.hidden=true;document.body.classList.remove('ak-author-open')}
+frame.addEventListener('load',()=>{if(opened){loading.hidden=true;updateFull()}});
+close.addEventListener('click',closeAuthor);full.addEventListener('click',()=>isFullscreen()||expanded?exitFull():requestFull());
+author.addEventListener('cancel',e=>{e.preventDefault();closeAuthor()});author.addEventListener('close',()=>{if(opened)closeAuthor()});
+document.addEventListener('fullscreenchange',updateFull);window.addEventListener('resize',updateFull);
+try{app?.onEvent('fullscreenChanged',updateFull);app?.onEvent('fullscreenFailed',()=>{expanded=true;updateFull()})}catch{}
+if(!localStorage.getItem('daiko_language_setup_done')){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openGate,{once:true});else setTimeout(openGate,0)}
+})();
+</script>
 </body>
 </html>
