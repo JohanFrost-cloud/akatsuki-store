@@ -833,19 +833,48 @@
     .studio-signature-link:hover{transform:translateY(-2px);border-color:rgba(220,220,230,.32);box-shadow:0 14px 32px rgba(0,0,0,.36),0 0 24px rgba(220,220,230,.08)}
     .studio-signature-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(60,60,68,.22) 42%,rgba(0,0,0,.88));box-shadow:inset 0 1px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.5);font-family:'Noto Sans JP',serif;font-size:22px;font-weight:900;color:#f4f4f5;text-shadow:1px 1px 0 #777,0 0 12px rgba(255,255,255,.28)}
     .studio-signature-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.studio-signature-maker{font-size:11px;font-weight:650;letter-spacing:.015em;color:#d4d4d8}.studio-signature-channel{font-size:10px;font-weight:600;letter-spacing:.06em;color:#8b8b95}
+
+/* DAIKO premium refinement — restrained silver, compact glass emblem, low-end friendly */
+:root,[data-theme="ORIGINAL"]{--border-strong:rgba(225,225,232,.34);--accent:#d7d7df;--accent-2:#f1f1f4;--accent-soft:rgba(220,220,230,.075);--accent-glow:rgba(220,220,230,.18);--particle-color:rgba(220,220,230,.28);--particle-alt:rgba(140,145,155,.18);--gold:#bfc1c9;--gold-soft:rgba(200,202,210,.07);--gold-glow:rgba(200,202,210,.16);--badge-bg:rgba(220,220,230,.08);--badge-text:#e5e5eb}
+[data-theme="INK"]{--border-strong:rgba(225,225,232,.34);--accent:#d7d7df;--accent-2:#f1f1f4;--accent-soft:rgba(220,220,230,.075);--accent-glow:rgba(220,220,230,.18);--particle-color:rgba(220,220,230,.28);--particle-alt:rgba(140,145,155,.18);--gold:#bfc1c9;--gold-soft:rgba(200,202,210,.07);--gold-glow:rgba(200,202,210,.16);--badge-bg:rgba(220,220,230,.08);--badge-text:#e5e5eb}
+.watermark-stage{width:148px!important;min-height:142px!important;perspective:900px!important}
+.watermark-stage::before,.watermark-stage::after{display:none!important;content:none!important}
+.watermark-block{width:clamp(104px,11vw,124px)!important;border-radius:19px!important;border:1px solid rgba(235,237,244,.42)!important;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(125,130,140,.12) 35%,rgba(12,13,16,.96) 78%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.46),inset 0 -10px 20px rgba(0,0,0,.62),0 18px 38px -24px #000,0 0 24px rgba(210,214,225,.12)!important;animation:daikoGlassFloat 8s ease-in-out infinite!important;will-change:transform}
+.watermark-block::before{display:none!important;content:none!important}
+.watermark-block::after{background:linear-gradient(130deg,rgba(255,255,255,.24),transparent 42%,rgba(0,0,0,.24))!important;transform:translateZ(8px)!important;opacity:.55!important}
+.watermark-ink-layer{inset:7px!important;border-radius:13px!important;transform:translateZ(3px)!important;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.015) 44%,rgba(0,0,0,.42))!important}
+.watermark-inner-frame{display:none!important}
+.watermark-glyph{font-size:clamp(58px,6.5vw,72px)!important;color:#e7e8ed!important;transform:translateZ(13px)!important;text-shadow:0 1px 0 rgba(255,255,255,.45),0 3px 5px rgba(0,0,0,.8),0 0 18px rgba(220,225,235,.24)!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))!important}
+@keyframes daikoGlassFloat{0%,100%{transform:rotateX(3deg) rotateY(-4deg) translateY(0)}50%{transform:rotateX(-2deg) rotateY(3deg) translateY(-3px)}}
+.service-card.is-selected{border-color:rgba(52,211,153,.72)!important;background:linear-gradient(145deg,rgba(16,185,129,.12),rgba(12,16,15,.94))!important;box-shadow:0 14px 32px -18px rgba(16,185,129,.36),0 0 0 1px rgba(52,211,153,.24)!important}
+.service-card.is-selected .icon-badge{color:#6ee7b7!important;border-color:rgba(52,211,153,.55)!important;background:rgba(16,185,129,.12)!important;box-shadow:0 0 16px -5px rgba(52,211,153,.45)!important}
+.service-card.is-selected .service-add,.service-add.is-added{color:#052e22!important;background:linear-gradient(145deg,#a7f3d0,#34d399)!important;border-color:rgba(167,243,208,.7)!important;box-shadow:0 5px 18px -8px rgba(16,185,129,.6)!important}
+.service-card,.service-add,.admin-user-card,.admin-game-toggle{transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+.service-card:active,.service-add:active{transform:scale(.985)}
+.admin-user-card{border-color:rgba(255,255,255,.10)!important;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important}
+.admin-user-controls button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+.channel-gate-card{background:linear-gradient(160deg,rgba(24,25,29,.98),rgba(7,8,10,.99))!important;border-color:rgba(210,214,224,.22)!important;box-shadow:0 30px 90px -36px #000,0 0 44px -28px rgba(210,214,224,.3)!important}
+.channel-gate-mark{width:76px!important;height:76px!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025))!important;border:1px solid rgba(220,224,232,.28)!important;box-shadow:0 0 30px rgba(220,224,232,.12),inset 0 1px rgba(255,255,255,.16)!important}
+.channel-gate-mark svg{display:none!important}.channel-gate-mark::after{content:"❌";font-size:43px;line-height:1;filter:drop-shadow(0 0 12px rgba(230,230,238,.24))}
+.channel-gate-kicker,.channel-gate-foot{display:none!important}
+.channel-gate-card h1{font-size:clamp(22px,4vw,30px)!important;letter-spacing:-.035em!important;color:#f2f2f5!important}
+.channel-gate-card #channel-gate-message{color:#a5a5ae!important;font-size:13px!important}
+.channel-gate-primary{background:linear-gradient(145deg,#e5e7eb,#9ca3af)!important;color:#111!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 10px 28px -16px rgba(220,225,235,.65)!important}
+.channel-gate-secondary{border-color:rgba(220,224,232,.22)!important;color:#d4d4d8!important}
+@media(max-width:600px){.watermark-stage{width:120px!important;min-height:120px!important}.watermark-block{width:100px!important}.watermark-glyph{font-size:58px!important}}
+@media(prefers-reduced-motion:reduce){.watermark-block{animation:none!important}.service-card,.service-add{transition:none!important}}
+
 </style>
   <link rel="stylesheet" href="daiko-refinements.css" />
 </head>
 <body>
 <div id="channel-gate" hidden role="dialog" aria-modal="true" aria-labelledby="channel-gate-title">
   <div class="channel-gate-card">
-    <div class="channel-gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></div>
-    <p class="channel-gate-kicker">DAIKO 水 · CHANNEL ACCESS</p>
-    <h1 id="channel-gate-title">Send a join request to the channel</h1>
-    <p id="channel-gate-message">DAIKO access is available to channel members and users with a pending join request.</p>
-    <button type="button" class="channel-gate-primary" onclick="openChannelJoin()">Send a join request</button>
-    <button type="button" class="channel-gate-secondary" onclick="checkChannelAccess()">I sent a request · Check again</button>
-    <p class="channel-gate-foot">After sending your request, return here. Access is checked securely by DAIKO.</p>
+    <div class="channel-gate-mark" aria-hidden="true"></div>
+    <h1 id="channel-gate-title">Subscribe to channel first</h1>
+    <p id="channel-gate-message">Subscribe to the DAIKO channel to continue.</p>
+    <button type="button" class="channel-gate-primary" onclick="openChannelJoin()">Subscribe to channel</button>
+    <button type="button" class="channel-gate-secondary" onclick="checkChannelAccess()">Check access</button>
   </div>
 </div>
 
@@ -2488,48 +2517,31 @@
        AMBIENT PARTICLE CANVAS
        ===================================================================== */
     function initParticles() {
-      const canvas = document.getElementById("daiko-particles");
-      if (!canvas) return;
-      if (!state.particles) canvas.classList.add("is-hidden");
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
-      const dots = Array.from({ length: 34 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1 + Math.random() * 2.1,
-        vx: (Math.random() - 0.5) * 0.00025,
-        vy: -0.00018 - Math.random() * 0.00025,
-        alt: Math.random() > 0.5
-      }));
-
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      function frame() {
-        if (state.particles) {
-          ctx.clearRect(0, 0, w, h);
-          const styles = getComputedStyle(document.documentElement);
-          const c1 = styles.getPropertyValue("--particle-color").trim() || "rgba(225,29,72,0.4)";
-          const c2 = styles.getPropertyValue("--particle-alt").trim() || "rgba(255,255,255,0.22)";
-          dots.forEach((d) => {
-            d.x += d.vx;
-            d.y += d.vy;
-            if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
-            if (d.x < -0.02) d.x = 1.02;
-            if (d.x > 1.02) d.x = -0.02;
-            ctx.beginPath();
-            ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
-            ctx.fillStyle = d.alt ? c2 : c1;
-            ctx.fill();
-          });
+      const canvas=document.getElementById("daiko-particles");
+      if(!canvas||canvas.dataset.initialized==="1")return;
+      canvas.dataset.initialized="1";
+      const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});
+      if(!ctx)return;
+      const lowMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const count=Math.min(22,Math.max(12,Math.floor((window.innerWidth*window.innerHeight)/65000)));
+      const dots=Array.from({length:count},()=>({x:Math.random(),y:Math.random(),r:.7+Math.random()*.8,vx:(Math.random()-.5)*.00016,vy:-.00012-Math.random()*.00012}));
+      let w=0,h=0,last=0,raf=0,visible=!document.hidden;
+      function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.25);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);}
+      function frame(ts){
+        raf=0;if(!visible||!state.particles||lowMotion)return;
+        if(ts-last<32){raf=requestAnimationFrame(frame);return;}last=ts;
+        ctx.clearRect(0,0,w,h);
+        const styles=getComputedStyle(document.documentElement),c1=styles.getPropertyValue("--particle-color").trim()||"rgba(220,220,230,.25)",c2=styles.getPropertyValue("--particle-alt").trim()||"rgba(140,145,155,.16)";
+        for(let i=0;i<dots.length;i++){const d=dots[i];d.x+=d.vx;d.y+=d.vy;if(d.y<-.02){d.y=1.02;d.x=Math.random();}if(d.x<-.02)d.x=1.02;if(d.x>1.02)d.x=-.02;
+          ctx.beginPath();ctx.arc(d.x*w,d.y*h,d.r,0,Math.PI*2);ctx.fillStyle=i%4===0?c2:c1;ctx.fill();
+          for(let j=i+1;j<dots.length;j++){const q=dots[j],dx=(d.x-q.x)*w,dy=(d.y-q.y)*h,dist=dx*dx+dy*dy;if(dist<105*105){ctx.strokeStyle="rgba(190,195,205,"+(0.09*(1-Math.sqrt(dist)/105))+")";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(d.x*w,d.y*h);ctx.lineTo(q.x*w,q.y*h);ctx.stroke();}}
         }
-        requestAnimationFrame(frame);
+        raf=requestAnimationFrame(frame);
       }
-      frame();
+      function resume(){visible=!document.hidden;if(visible&&state.particles&&!lowMotion&&!raf)raf=requestAnimationFrame(frame);else if(!visible&&raf){cancelAnimationFrame(raf);raf=0;}}
+      resize();window.addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",resume);
+      if(!lowMotion&&state.particles)raf=requestAnimationFrame(frame);
+      if(!state.particles)canvas.classList.add("is-hidden");
     }
 
     /* =====================================================================
@@ -2582,7 +2594,9 @@
         const badge=document.createElement("span");badge.className="admin-user-state"+(u.banned?" is-banned":"");badge.textContent=u.banned?"Blocked":"Active";top.append(ident,badge);card.append(top);
         const stats=document.createElement("div");stats.className="admin-user-stats";stats.textContent=String(u.rank||"member").toUpperCase()+" · "+Number(u.coins||0).toFixed(3)+" coins";card.append(stats);
         const controls=document.createElement("div");controls.className="admin-user-controls";
-        const ban=document.createElement("button");ban.type="button";ban.textContent=u.banned?"Unblock":"Block";ban.addEventListener("click",async()=>{try{await adminCommand(u.id,u.banned?"unban":"ban");}catch(e){adminStatus(e.message,true);}});
+        const currentTelegramId=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+        const isFounder=String(u.id)===String(currentTelegramId);
+        const ban=document.createElement("button");ban.type="button";ban.textContent=isFounder?"Founder account":(u.banned?"Unblock":"Block");ban.disabled=isFounder&&!u.banned;ban.title=isFounder?"The founder account cannot be blocked.":"";ban.addEventListener("click",async()=>{if(isFounder&&!u.banned)return;try{await adminCommand(u.id,u.banned?"unban":"ban");}catch(e){adminStatus(e.message,true);}});
         const rank=document.createElement("select");["member","trusted","vip"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.toUpperCase();rank.append(o);});rank.value=["member","trusted","vip"].includes(u.rank)?u.rank:"member";rank.addEventListener("change",async()=>{try{await adminCommand(u.id,"set_rank",rank.value);}catch(e){adminStatus(e.message,true);}});
         const add=document.createElement("button");add.type="button";add.textContent="+1 coin";add.addEventListener("click",async()=>{try{await adminCommand(u.id,"coin_add");}catch(e){adminStatus(e.message,true);}});
         const remove=document.createElement("button");remove.type="button";remove.textContent="−1 coin";remove.addEventListener("click",async()=>{try{await adminCommand(u.id,"coin_remove");}catch(e){adminStatus(e.message,true);}});
