@@ -24,6 +24,5 @@ primary_region = 'fra'
   cpu_kind = 'shared'
   cpus = 1
 
-[mounts]
-  source = 'daiko_data'
-  destination = '/data'
+[env]
+  DATA_DIR = '/app'
