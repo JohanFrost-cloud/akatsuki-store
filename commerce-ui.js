@@ -47,7 +47,10 @@
  }
  function setTab(tab){
   currentTab=tab;
-  document.querySelectorAll('[data-dc-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dcTab===tab)));
+  const tabs=[...document.querySelectorAll('[data-dc-tab]')];
+  tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dcTab===tab)));
+  const activeTab=tabs.find(b=>b.dataset.dcTab===tab);
+  if(activeTab)content.setAttribute('aria-labelledby',activeTab.id);
   form.hidden=true;$('dcGameWrap').hidden=true;content.replaceChildren();
   if(tab==='services'){
    content.append(intro('Build something useful.','Select a service to start a structured project request. The final scope, timeline and price are confirmed before work begins.'));
