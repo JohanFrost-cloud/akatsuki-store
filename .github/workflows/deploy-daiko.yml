@@ -55,4 +55,4 @@ jobs:
         working-directory: backups
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --app akatsuki-new --config fly.toml --remote-only
+        run: flyctl deploy --app akatsuki-new --config fly.toml --local-only
