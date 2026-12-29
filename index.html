@@ -2827,7 +2827,20 @@ if(!localStorage.getItem('daiko_language_setup_done')){if(document.readyState===
    if(result.status==="pending")window.statusMessage?.("Win verified: 5 coins pending administrator approval.");
   }catch(err){status(err.message||"Could not submit the game result.",true)}
  });
- const open=$("daikoGamesOpen");open?.addEventListener("click",()=>{window.navigateTo?.("games");window.loadDaikoGames()});
+ function showGamesView(){
+  if(typeof window.navigateTo==="function")window.navigateTo("games");
+  else{
+   document.querySelectorAll(".daiko-view").forEach(v=>v.classList.toggle("is-active",v.id==="view-games"));
+   document.querySelectorAll(".nav-pill-btn").forEach(b=>b.classList.toggle("is-active",b.dataset.nav==="games"));
+   $("view-games")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.loadDaikoGames();
+ }
+ const open=$("daikoGamesOpen");open?.addEventListener("click",showGamesView);
+ document.addEventListener("pointermove",e=>{
+  const card=e.target.closest("#mbti-grid>button");if(!card)return;
+  const r=card.getBoundingClientRect();card.style.setProperty("--mx",(e.clientX-r.left)+"px");card.style.setProperty("--my",(e.clientY-r.top)+"px");
+ },{passive:true});
  const oldNav=window.navigateTo;
  if(typeof oldNav==="function"){const wrapped=oldNav;window.navigateTo=function(view){wrapped(view);if(view==="games")window.loadDaikoGames();};}
 })();
