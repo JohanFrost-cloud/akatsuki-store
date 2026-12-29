@@ -2,8 +2,10 @@
 <html lang="en" data-theme="INK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DAIKO 水</title>
+  <meta name="description" content="DAIKO 水 — a Telegram-connected creative studio for digital services, projects and community experiences." />
+  <meta name="theme-color" content="#050505" />
 
   <!-- Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -866,6 +868,38 @@
 
 </style>
   <link rel="stylesheet" href="daiko-refinements.css" />
+
+<style id="daiko-games-mbti-refinement">
+#mbti-grid>button{position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(255,255,255,.12)!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 10px 28px -24px #000;transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s!important}
+#mbti-grid>button:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(225,225,236,.15),transparent 66%);opacity:0;transition:opacity .2s}
+#mbti-grid>button:hover{transform:translateY(-4px) scale(1.012);border-color:rgba(225,225,238,.42)!important;box-shadow:0 18px 38px -26px rgba(225,225,238,.48),inset 0 1px 0 rgba(255,255,255,.1)!important}
+#mbti-grid>button:hover:before{opacity:1}
+#mbti-grid>button:active{transform:scale(.985)}
+#admin-modal .daiko-card{border:1px solid rgba(220,220,232,.15)!important;background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;box-shadow:0 18px 50px -38px rgba(220,220,232,.36),inset 0 1px 0 rgba(255,255,255,.06)}
+#admin-users-list .admin-user-card{border:1px solid rgba(220,220,232,.13);border-radius:15px;padding:13px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015));transition:border-color .2s,transform .2s}
+#admin-users-list .admin-user-card:hover{border-color:rgba(220,220,232,.34);transform:translateY(-1px)}
+#admin-users-list .admin-user-state{border:1px solid rgba(220,220,232,.2);border-radius:99px;padding:4px 8px;font-size:10px;color:#d4d4dc}
+#admin-users-list .admin-user-state.is-banned{border-color:rgba(248,113,113,.35);color:#fca5a5}
+#admin-users-list .admin-user-controls button,#admin-users-list .admin-notify-row button{border:1px solid rgba(220,220,232,.18);border-radius:9px;background:rgba(255,255,255,.065);padding:8px 10px;font-size:11px;color:#e5e5e9;transition:background .18s,border-color .18s}
+#admin-users-list .admin-user-controls button:hover,#admin-users-list .admin-notify-row button:hover{background:rgba(255,255,255,.13);border-color:rgba(220,220,232,.4)}
+#admin-users-list .admin-user-controls button:disabled{opacity:.42;cursor:not-allowed}
+#admin-users-list .admin-user-controls select,#admin-users-list .admin-notify-row input{min-height:34px;border:1px solid rgba(220,220,232,.18);border-radius:9px;background:#111114;color:#eee;padding:6px 9px;font-size:11px}
+#admin-users-list .admin-user-stats{font-size:11px;color:#a1a1aa;margin:7px 0}
+@media(prefers-reduced-motion:reduce){#mbti-grid>button,#admin-users-list .admin-user-card{transition:none!important}}
+
+#view-games .daiko-game-card{position:relative;overflow:hidden;border:1px solid rgba(220,220,232,.14);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));padding:16px;transition:transform .24s,border-color .24s,box-shadow .24s}
+#view-games .daiko-game-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(220,220,232,.12),transparent 65%);opacity:0;transition:opacity .2s}
+#view-games .daiko-game-card:hover{transform:translateY(-3px);border-color:rgba(220,220,232,.38);box-shadow:0 16px 38px -26px rgba(235,235,245,.4)}
+#view-games .daiko-game-card:hover:before{opacity:1}
+#view-games .daiko-game-card button{background:linear-gradient(135deg,#f0f0f3,#aeb0b9 55%,#e7e7eb);color:#111116;border:1px solid rgba(255,255,255,.65);box-shadow:0 5px 18px rgba(210,210,225,.12);transition:transform .18s,filter .18s}
+#view-games .daiko-game-card button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#view-mbti [class*="mbti-card"],#view-mbti [data-mbti-code]{transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s}
+#view-mbti [class*="mbti-card"]:hover,#view-mbti [data-mbti-code]:hover{transform:translateY(-3px);border-color:rgba(220,220,232,.42)!important;box-shadow:0 14px 34px -24px rgba(225,225,238,.5)}
+#view-mbti [data-mbti-code]:active{transform:scale(.985)}
+.hero-action-primary{background:linear-gradient(135deg,#f3f3f6 0%,#c5c6ce 48%,#e9e9ed 100%)!important;color:#111217!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 8px 26px rgba(210,210,225,.16),inset 0 1px 0 #fff!important}
+.hero-action-primary:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 12px 34px rgba(210,210,225,.22)!important}
+@media(prefers-reduced-motion:reduce){#view-games .daiko-game-card,#view-games .daiko-game-card button,#view-mbti [data-mbti-code]{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="channel-gate" hidden role="dialog" aria-modal="true" aria-labelledby="channel-gate-title">
@@ -1153,7 +1187,22 @@
     <!-- =================================================================
          VIEW 4: IN-APP AUTHOR PAGE (#view-author — NO external browser link)
          ================================================================= -->
-    <section id="view-author" class="daiko-view space-y-5">
+    
+    <!-- DAIKO GAMES — server-authorized game sessions -->
+    <section id="view-games" class="daiko-view space-y-5">
+      <div class="flex items-end justify-between gap-3 flex-wrap">
+        <div><p class="text-[10px] tracking-[.2em] text-zinc-500 font-bold">DAIKO ARCADE</p><h2 class="text-2xl sm:text-3xl font-black tracking-tight">Games</h2><p class="text-sm text-zinc-400 mt-1">Play enabled games. Every verified win earns 5 coins, subject to your daily limit.</p></div>
+        <button type="button" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 text-xs font-semibold" onclick="loadDaikoGames()">Refresh</button>
+      </div>
+      <div id="daiko-games-status" class="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-zinc-400" role="status">Checking which games are available…</div>
+      <div id="daiko-games-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="daiko-game-stage" class="hidden rounded-2xl overflow-hidden border border-white/15 bg-black">
+        <div class="flex items-center justify-between gap-3 px-3 py-2 border-b border-white/10"><strong id="daiko-game-title" class="text-sm">Game</strong><button type="button" class="text-xs px-3 py-1.5 rounded-lg bg-white/10" onclick="closeDaikoGame()">Close game</button></div>
+        <iframe id="daiko-game-frame" title="DAIKO game" class="block w-full border-0 bg-black" style="height:min(72dvh,720px);min-height:420px" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      </div>
+      <p class="text-[11px] text-zinc-500">Rewards are checked by the DAIKO server and remain pending until administrator approval. Browser-side scores are never credited directly.</p>
+    </section>
+<section id="view-author" class="daiko-view space-y-5">
       <div class="flex items-center justify-between">
         <button type="button" onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold inline-flex items-center gap-2 transition active:scale-[0.975]">
           <svg class="daiko-icon-svg w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -1774,7 +1823,7 @@
        ===================================================================== */
     const PROJECT_TYPES = [
       {
-        id: "telegram-bot", category: "core", legacyService: 1, icon: "bot", minUsd: 3, maxUsd: 15,
+        id: "telegram-bot", category: "core", legacyService: 1, icon: "bot", minUsd: 9, maxUsd: 35,
         platform: "Telegram",
         name: { en: "Telegram Bot", uz: "Telegram bot", ru: "Telegram-бот", zh: "Telegram 机器人", es: "Bot de Telegram" },
         desc: {
@@ -1786,7 +1835,7 @@
         }
       },
       {
-        id: "telegram-mini-app", category: "core", legacyService: 2, icon: "miniapp", minUsd: 10, maxUsd: 25,
+        id: "telegram-mini-app", category: "core", legacyService: 2, icon: "miniapp", minUsd: 25, maxUsd: 90,
         platform: "Telegram WebApp",
         name: { en: "Telegram Mini App", uz: "Telegram Mini App", ru: "Telegram Mini App", zh: "Telegram 小程序", es: "Mini App de Telegram" },
         desc: {
@@ -1798,7 +1847,7 @@
         }
       },
       {
-        id: "website", category: "core", legacyService: 0, icon: "website", minUsd: 30, maxUsd: 60,
+        id: "website", category: "core", legacyService: 0, icon: "website", minUsd: 30, maxUsd: 150,
         platform: "Web",
         name: { en: "Website", uz: "Veb-sayt", ru: "Веб-сайт", zh: "网站", es: "Sitio web" },
         desc: {
@@ -1810,7 +1859,7 @@
         }
       },
       {
-        id: "android-apk", category: "core", legacyService: 4, icon: "apk", custom: true,
+        id: "android-apk", category: "core", legacyService: 4, icon: "apk", minUsd: 45, maxUsd: 150,
         platform: "Android",
         name: { en: "Android APK Build", uz: "Android APK yig‘ish", ru: "Сборка Android APK", zh: "Android APK 构建", es: "Desarrollo de APK Android" },
         desc: {
@@ -1822,7 +1871,7 @@
         }
       },
       {
-        id: "app-promo-video", category: "studio", legacyService: 4, icon: "video", custom: true,
+        id: "app-promo-video", category: "studio", legacyService: 4, icon: "video", minUsd: 9, maxUsd: 60,
         platform: "Video Editing",
         name: { en: "App Promo Video Editing", uz: "Ilova uchun promo video montaj", ru: "Монтаж промо-видео приложения", zh: "应用宣传视频剪辑", es: "Edición de vídeo promocional de la app" },
         desc: {
@@ -1834,7 +1883,7 @@
         }
       },
       {
-        id: "ai-automation", category: "studio", legacyService: 3, icon: "automation", custom: true,
+        id: "ai-automation", category: "studio", legacyService: 3, icon: "automation", minUsd: 35, maxUsd: 150,
         platform: "AI / Workflow",
         name: { en: "AI Automation", uz: "AI avtomatlashtirish", ru: "Автоматизация с ИИ", zh: "AI 自动化", es: "Automatización con IA" },
         desc: {
@@ -1846,7 +1895,7 @@
         }
       },
       {
-        id: "cloud-deployment", category: "cloud", legacyService: 4, icon: "cloud", custom: true,
+        id: "cloud-deployment", category: "cloud", legacyService: 4, icon: "cloud", minUsd: 15, maxUsd: 90,
         platform: "Cloud",
         name: { en: "Cloud Deployment", uz: "Cloud deploy", ru: "Облачное развёртывание", zh: "云端部署", es: "Despliegue en la nube" },
         desc: {
@@ -1858,7 +1907,7 @@
         }
       },
       {
-        id: "custom-project", category: "studio", legacyService: 4, icon: "custom", custom: true,
+        id: "custom-project", category: "studio", legacyService: 4, icon: "custom", minUsd: 9, maxUsd: 150,
         platform: "Custom",
         name: { en: "Custom Digital Project", uz: "Maxsus raqamli loyiha", ru: "Индивидуальный цифровой проект", zh: "定制数字项目", es: "Proyecto digital a medida" },
         desc: {
@@ -2014,7 +2063,7 @@
       document.querySelectorAll(".nav-pill-btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.nav === view);
       });
-      if (view === "author") loadEmbeddedAuthorPage();
+      if (view === "author") { openDaikoAuthor(); return; }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2664,5 +2713,139 @@
 
 <dialog id="daikoCommerceDialog" class="daiko-commerce-dialog"><div class="dc-shell"><div class="dc-head"><div><strong>DAIKO Games</strong><span id="dcCoins">0.000 coins</span></div><button type="button" id="dcClose" aria-label="Close games">×</button></div><div class="dc-toolbar"><button type="button" data-dc-tab="games" aria-selected="true">Games</button></div><div id="dcPending" class="dc-pending"></div><div id="dcContent"></div><form id="dcOrderForm" hidden><h3 id="dcFormTitle"></h3><label>Project details<textarea id="dcBrief" required minlength="10"></textarea></label><label>Budget<input id="dcBudget"></label><label>Deadline<input id="dcDeadline"></label><div id="dcFormStatus"></div><button id="dcFormSubmit" type="submit">Send request</button></form><section id="dcGameWrap" class="dc-game-wrap" hidden><div class="dc-game-head"><strong id="dcGameTitle">Game</strong><button type="button" id="dcGameClose">Close game</button></div><div id="dcGameStatus" role="status"></div><iframe id="dcGameFrame" title="DAIKO game" loading="lazy" allow="fullscreen; gamepad" referrerpolicy="same-origin"></iframe></section></div></dialog>
 <script src="./commerce-ui.js" defer></script>
+
+<style id="daiko-author-language-refinement">
+#daikoAuthorViewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#08090b;color:#f4f4f5;overflow:hidden;z-index:2147483646}
+#daikoAuthorViewer[open]{display:flex;flex-direction:column}#daikoAuthorViewer:not([open]){display:none}#daikoAuthorViewer::backdrop{background:#050506}
+#daikoAuthorToolbar{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 12px;padding-top:max(7px,env(safe-area-inset-top));background:#101114;border-bottom:1px solid #ffffff18;flex:none;font:13px system-ui}
+#daikoAuthorToolbar button{display:flex;align-items:center;gap:7px;min-height:34px;padding:6px 11px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff08;color:#f4f4f5;font:inherit;cursor:pointer}
+#daikoAuthorFrame{display:block;border:0;width:100%;min-height:0;flex:1 1 0;background:#08090b}
+#daikoAuthorLoading{font:12px system-ui;color:#a1a1aa}
+#daikoAuthorToolbar[hidden]{display:none}
+#daikoLanguageGate{position:fixed;inset:0;z-index:2147483645;display:none;place-items:center;padding:22px;background:rgba(3,4,6,.88);backdrop-filter:blur(16px)}
+#daikoLanguageGate.is-open{display:grid}
+#daikoLanguageGate .language-panel{width:min(100%,430px);padding:24px;border:1px solid #ffffff1c;border-radius:22px;background:linear-gradient(155deg,#17191d,#090a0c);box-shadow:0 28px 90px #000b}
+#daikoLanguageGate .language-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 13px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff06;color:#f4f4f5;text-align:left}
+#daikoLanguageGate .language-choice[aria-pressed=true]{border-color:#a3a3a3;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff12}
+#daikoLanguageGate .language-choice .flag{font-size:20px}
+#daikoLanguageGate .language-continue{width:100%;min-height:48px;border-radius:12px;background:#e5e7eb;color:#101114;font-weight:700}
+@media(prefers-reduced-motion:no-preference){#daikoAuthorViewer[open]{animation:daikoAuthorIn .28s cubic-bezier(.2,.8,.2,1)}#daikoLanguageGate.is-open .language-panel{animation:daikoLangIn .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes daikoAuthorIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@keyframes daikoLangIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+</style>
+<dialog id="daikoAuthorViewer" aria-label="Johan Frost — Founder of DAIKO 水">
+ <div id="daikoAuthorToolbar"><button type="button" id="daikoAuthorClose" aria-label="Back to DAIKO">← <span id="daikoAuthorBackText">Back</span></button><strong style="font-size:12px;letter-spacing:.08em">DAIKO / AUTHOR</strong><span id="daikoAuthorLoading" role="status" hidden>Loading…</span><button type="button" id="daikoAuthorFull" style="margin-left:auto">Fullscreen</button></div>
+ <iframe id="daikoAuthorFrame" title="Johan Frost — Founder profile" allow="fullscreen; autoplay; encrypted-media" allowfullscreen webkitallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</dialog>
+<div id="daikoLanguageGate" role="dialog" aria-modal="true" aria-labelledby="daikoLanguageTitle">
+ <div class="language-panel"><div style="font-size:10px;letter-spacing:.2em;color:#a1a1aa">DAIKO 水 · SETUP</div><h2 id="daikoLanguageTitle" style="font-size:25px;font-weight:750;margin:9px 0 5px">Choose your language</h2><p style="font-size:13px;color:#a1a1aa;margin:0 0 18px">Select the language you want to use in the app. You can change it later in Settings.</p>
+ <div id="daikoLanguageChoices" style="display:grid;gap:8px">
+ <button class="language-choice" data-lang="en" aria-pressed="true"><span class="flag">🇬🇧</span> English</button>
+ <button class="language-choice" data-lang="uz" aria-pressed="false"><span class="flag">🇺🇿</span> O‘zbekcha</button>
+ <button class="language-choice" data-lang="ru" aria-pressed="false"><span class="flag">🇷🇺</span> Русский</button>
+ <button class="language-choice" data-lang="zh" aria-pressed="false"><span class="flag">🇨🇳</span> 中文</button>
+ <button class="language-choice" data-lang="es" aria-pressed="false"><span class="flag">🇪🇸</span> Español</button></div>
+ <button id="daikoLanguageContinue" class="language-continue" style="margin-top:18px">Continue</button>
+ </div>
+</div>
+<script id="daiko-author-language-script">
+(()=>{const $=id=>document.getElementById(id),langSelect=$('language-select'),author=$('daikoAuthorViewer'),frame=$('daikoAuthorFrame'),close=$('daikoAuthorClose'),full=$('daikoAuthorFull'),loading=$('daikoAuthorLoading'),gate=$('daikoLanguageGate'),choices=$('daikoLanguageChoices'),continueBtn=$('daikoLanguageContinue'),app=window.Telegram?.WebApp;
+const profileUrl='https://johanfrost-cloud.github.io/masterpiece-profile/?view=persistent-20261215';let opened=false,expanded=false,selected=(localStorage.getItem('daiko_lang')||'en');
+function syncGate(){choices.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===selected)))}
+function openGate(){gate.classList.add('is-open');syncGate();const first=choices.querySelector('[data-lang="'+selected+'"]');first?.focus()}
+function finishLanguage(){if(typeof setLanguage==='function')setLanguage(selected);else if(langSelect){langSelect.value=selected;langSelect.dispatchEvent(new Event('change',{bubbles:true}))}try{localStorage.setItem('daiko_language_setup_done','1')}catch{}gate.classList.remove('is-open')}
+choices.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;selected=b.dataset.lang;syncGate()});
+continueBtn.addEventListener('click',finishLanguage);
+function isFullscreen(){return !!(app?.isFullscreen||document.fullscreenElement===author||document.fullscreenElement===frame||document.webkitFullscreenElement===author||document.webkitFullscreenElement===frame)}
+function updateFull(){full.textContent=isFullscreen()||expanded?'Exit fullscreen':'Fullscreen'}
+async function requestFull(){if(!opened)return;if(app&&app.platform&&app.platform!=='unknown'){try{app.expand()}catch{}if(typeof app.requestFullscreen==='function'){try{app.requestFullscreen();return}catch{}}expanded=true;updateFull();return}
+const fn=frame.requestFullscreen||frame.webkitRequestFullscreen;if(fn){try{await fn.call(frame);expanded=false;updateFull();return}catch{}}expanded=true;updateFull()}
+async function exitFull(){expanded=false;try{if(app?.isFullscreen&&typeof app.exitFullscreen==='function')app.exitFullscreen();else if(document.fullscreenElement||document.webkitFullscreenElement){const fn=document.exitFullscreen||document.webkitExitFullscreen;await fn?.call(document)}}catch{}updateFull()}
+window.openDaikoAuthor=()=>{if(opened)return;opened=true;document.body.classList.add('ak-author-open');author.showModal();loading.hidden=false;frame.src=profileUrl;try{app?.BackButton?.hide();if(app?.platform&&app.platform!=='unknown')requestFull()}catch{}};
+function closeAuthor(){if(!opened)return;opened=false;exitFull();author.close();frame.removeAttribute('src');loading.hidden=true;document.body.classList.remove('ak-author-open')}
+frame.addEventListener('load',()=>{if(opened){loading.hidden=true;updateFull()}});
+close.addEventListener('click',closeAuthor);full.addEventListener('click',()=>isFullscreen()||expanded?exitFull():requestFull());
+author.addEventListener('cancel',e=>{e.preventDefault();closeAuthor()});author.addEventListener('close',()=>{if(opened)closeAuthor()});
+document.addEventListener('fullscreenchange',updateFull);window.addEventListener('resize',updateFull);
+try{app?.onEvent('fullscreenChanged',updateFull);app?.onEvent('fullscreenFailed',()=>{expanded=true;updateFull()})}catch{}
+if(!localStorage.getItem('daiko_language_setup_done')){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openGate,{once:true});else setTimeout(openGate,0)}
+})();
+</script>
+
+<script id="daiko-games-integration-v1">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const defs=[
+  {id:"color-rush",name:"Color Rush",symbol:"◉",desc:"Match the gates and build a 100-point run.",src:"/backups/color%20rush.html",goal:"100 points"},
+  {id:"sudoku",name:"Sudoku",symbol:"▦",desc:"Complete the Sudoku board correctly.",src:"/backups/sudoku.html",goal:"Solve the board"},
+  {id:"t-rex",name:"T-Rex Runner",symbol:"⌁",desc:"Avoid obstacles and reach 1,000 metres.",src:"/backups/t%20rex.html",goal:"1,000 metres"},
+  {id:"puzzle",name:"Reactor Challenge",symbol:"◎",desc:"Complete the reactor challenge sequence.",src:"/backups/yfvtug8iyghi79houhn.html",goal:"Complete the event"}
+ ];
+ let enabled={},active=null,sessionId=null,submitted=false;
+ const status=(m,bad=false)=>{const e=$("daiko-games-status");if(e){e.textContent=m;e.style.color=bad?"#fca5a5":""}};
+ window.loadDaikoGames=async()=>{
+  const grid=$("daiko-games-grid");if(!grid)return;
+  if(!window.needAuth?.()){status("Open DAIKO inside Telegram to play.",true);return}
+  status("Loading games enabled by the administrator…");
+  try{
+   const cfg=await window.callAPI({action:"public_config"});enabled=cfg.games||{};
+   const list=defs.filter(g=>enabled[g.id]===true);
+   grid.replaceChildren();
+   if(!list.length){status("No games are enabled right now. Check again later.");return}
+   list.forEach(g=>{
+    const card=document.createElement("article");card.className="daiko-game-card";
+    const head=document.createElement("div");head.className="flex items-center gap-3";
+    const icon=document.createElement("div");icon.className="grid place-items-center w-12 h-12 rounded-xl bg-white/8 border border-white/10 text-2xl";icon.textContent=g.symbol;
+    const copy=document.createElement("div");copy.className="min-w-0";const name=document.createElement("strong");name.className="block text-sm";name.textContent=g.name;const goal=document.createElement("span");goal.className="block text-[11px] text-zinc-400 mt-1";goal.textContent="Goal: "+g.goal;copy.append(name,goal);head.append(icon,copy);
+    const desc=document.createElement("p");desc.className="text-xs text-zinc-400 mt-3 min-h-8";desc.textContent=g.desc;
+    const btn=document.createElement("button");btn.type="button";btn.className="mt-3 w-full rounded-xl py-2.5 text-xs font-bold";btn.textContent="Play game";btn.addEventListener("click",()=>startDaikoGame(g.id));
+    card.append(head,desc,btn);card.addEventListener("pointermove",e=>{const r=card.getBoundingClientRect();card.style.setProperty("--mx",(e.clientX-r.left)+"px");card.style.setProperty("--my",(e.clientY-r.top)+"px")});grid.append(card);
+   });
+   status(list.length+" game(s) available. A verified win earns 5 coins, pending review.");
+  }catch(e){status(e.message||"Could not load games.",true)}
+ };
+ async function startDaikoGame(id){
+  const g=defs.find(x=>x.id===id);if(!g||!enabled[id])return;
+  try{
+   status("Starting "+g.name+"…");
+   const result=await window.callAPI({action:"game_start",game:id});
+   if(!result.session_id)throw new Error("The server did not create a game session.");
+   active=id;sessionId=result.session_id;submitted=false;
+   $("daiko-game-title").textContent=g.name;$("daiko-game-stage").classList.remove("hidden");
+   $("daiko-game-frame").src=(window.AK_CONFIG?.apiBase||"https://akatsuki-new.fly.dev")+g.src;
+   $("daiko-game-stage").scrollIntoView({behavior:"smooth",block:"start"});
+   status("Game started. Complete the target to submit your result.");
+  }catch(e){status(e.message||"Could not start this game.",true)}
+ }
+ window.closeDaikoGame=()=>{$("daiko-game-frame").removeAttribute("src");$("daiko-game-stage").classList.add("hidden");active=null;sessionId=null;submitted=false;};
+ window.addEventListener("message",async e=>{
+  const base=new URL(window.AK_CONFIG?.apiBase||"https://akatsuki-new.fly.dev",location.href);
+  if(e.origin!==base.origin||e.source!==$("daiko-game-frame")?.contentWindow)return;
+  const d=e.data;if(!d||d.type!=="daiko-game-result"||submitted||!sessionId||d.game!==active)return;
+  submitted=true;status("Checking your result with the DAIKO server…");
+  try{
+   const result=await window.callAPI({action:"game_submit",game:active,session_id:sessionId,score:Number(d.score)||0,distance_m:Number(d.distance_m)||0,duration_s:Number(d.duration_s)||0});
+   status(result.message||"Result received. "+(result.status||""));
+   if(result.status==="pending")window.statusMessage?.("Win verified: 5 coins pending administrator approval.");
+  }catch(err){status(err.message||"Could not submit the game result.",true)}
+ });
+ function showGamesView(){
+  if(typeof window.navigateTo==="function")window.navigateTo("games");
+  else{
+   document.querySelectorAll(".daiko-view").forEach(v=>v.classList.toggle("is-active",v.id==="view-games"));
+   document.querySelectorAll(".nav-pill-btn").forEach(b=>b.classList.toggle("is-active",b.dataset.nav==="games"));
+   $("view-games")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  window.loadDaikoGames();
+ }
+ const open=$("daikoGamesOpen");open?.addEventListener("click",showGamesView);
+ document.addEventListener("pointermove",e=>{
+  const card=e.target.closest("#mbti-grid>button");if(!card)return;
+  const r=card.getBoundingClientRect();card.style.setProperty("--mx",(e.clientX-r.left)+"px");card.style.setProperty("--my",(e.clientY-r.top)+"px");
+ },{passive:true});
+ const oldNav=window.navigateTo;
+ if(typeof oldNav==="function"){const wrapped=oldNav;window.navigateTo=function(view){wrapped(view);if(view==="games")window.loadDaikoGames();};}
+})();
+</script>
 </body>
 </html>
