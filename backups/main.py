@@ -848,6 +848,7 @@ async def api(request):
    target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
    if not isinstance(target,str) or not target.isdigit() or len(target)>20: raise ValueError('Invalid target user.')
    target_id=int(target); ensure_account(target_id)
+   if command=='ban' and target_id==ADMIN: return web.json_response({'error':'The founder account cannot be blocked.'},status=403)
    if command in ('ban','unban'):
     banned=1 if command=='ban' else 0
     db.execute("UPDATE commerce_accounts SET banned=?,ban_reason=? WHERE uid=?",(banned,'Administrator action' if banned else '',target_id)); db.commit()
@@ -1047,6 +1048,7 @@ CREATE INDEX IF NOT EXISTS coin_ledger_uid ON coin_ledger(uid,id);
 CREATE TABLE IF NOT EXISTS daiko_web_config(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS daiko_assessments(uid INTEGER PRIMARY KEY,result TEXT NOT NULL,answers TEXT NOT NULL,updated_at INTEGER NOT NULL);
 """)
+db.execute("UPDATE commerce_accounts SET banned=0,ban_reason='' WHERE uid=?",(ADMIN,))
 db.commit()
 
 # Migrate existing accounts without resetting balances or bans.
@@ -1299,6 +1301,8 @@ async def user_ban_callback(c:CallbackQuery):
  if not private_admin(c):
   await c.answer("Not authorized.",show_alert=True); return
  action,raw=c.data.split(":"); uid=int(raw)
+ if action=="user_ban" and uid==ADMIN:
+  await c.answer("The founder account cannot be blocked.",show_alert=True); return
  ensure_account(uid)
  if action=="user_ban":
   db.execute("UPDATE commerce_accounts SET banned=1,ban_reason='Administrator action' WHERE uid=?",(uid,))
@@ -1341,6 +1345,7 @@ async def ban_command(m:Message):
  if not private_admin(m): return
  try: _,raw=m.text.split(maxsplit=1); uid=int(raw)
  except Exception: await m.answer("Usage: /ban TELEGRAM_ID"); return
+ if uid==ADMIN: await m.answer("The founder account cannot be blocked."); return
  ensure_account(uid); db.execute("UPDATE commerce_accounts SET banned=1,ban_reason='Administrator action' WHERE uid=?",(uid,)); db.commit()
  await m.answer(f"User {uid} banned.")
 
