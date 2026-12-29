@@ -127,6 +127,7 @@
   let player, gates, particles, score, streak, bestStreak;
   let speed, spawnTimer, spawnInterval, gameOver, t, lastSwitchTime, flash;
   let paused = false, lastFrame = performance.now(), passedCount = 0;
+  let hiddenPause = false, pauseBeforeHidden = false;
 
   const PLAYER_Y = H - 150;
   const GATE_R_OUTER = 72;
@@ -147,6 +148,7 @@
     flash = 0;
     passedCount = 0;
     paused = false;
+    hiddenPause = false; pauseBeforeHidden = false; lastFrame = performance.now();
     gameoverEl.classList.remove('show');
     updateSwatches();
   }
@@ -276,6 +278,7 @@
           }
         } else {
           gameOver = true;
+          try { window.parent.postMessage({type:'daiko-game-result',game:'color-rush',score:score,distance_m:0,duration_s:Math.max(5,Math.floor(t))},location.origin); } catch(e) {}
           gameoverEl.classList.add('show');
           for (let j = 0; j < 40; j++) {
             particles.push({
@@ -451,7 +454,15 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && !gameOver) paused = true;
+    if (document.hidden && !gameOver) {
+      pauseBeforeHidden = paused;
+      paused = true;
+      hiddenPause = true;
+    } else if (!document.hidden && hiddenPause) {
+      paused = pauseBeforeHidden;
+      hiddenPause = false;
+      lastFrame = performance.now();
+    }
   });
 
   reset();
