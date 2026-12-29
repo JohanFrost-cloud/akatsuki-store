@@ -28,7 +28,7 @@
 
   <style>
     /* =====================================================================
-       DESIGN TOKENS & 3 THEMES (ORIGINAL / MIXED / INK)
+       DESIGN TOKENS & 2 THEMES (INK / BLUE)
        ===================================================================== */
     :root,
     [data-theme="ORIGINAL"] {
@@ -828,6 +828,7 @@
 .channel-gate-primary:active,.channel-gate-secondary:active{transform:scale(.98)}
 .channel-gate-foot{margin:17px 0 0;color:#71717a;font-size:10px;line-height:1.5}
 </style>
+  <link rel="stylesheet" href="daiko-refinements.css" />
 </head>
 <body>
 <div id="channel-gate" hidden role="dialog" aria-modal="true" aria-labelledby="channel-gate-title">
@@ -1254,7 +1255,7 @@
         </button>
       </div>
       <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
-        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">01</span><span data-i18n="tourStep1">Switch between ORIGINAL, MIXED, and INK themes or EN / UZ / RU languages in the top bar.</span></li>
+        <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">01</span><span data-i18n="tourStep1">Switch between INK and BLUE themes, choose your language and currency in the top bar.</span></li>
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">02</span><span data-i18n="tourStep2">Open Order Studio to pick from 9 precise builds across Telegram, Android, and Cloud.</span></li>
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">03</span><span data-i18n="tourStep3">Select your MBTI archetype — once confirmed, it permanently locks to your profile.</span></li>
         <li class="flex gap-2.5"><span class="text-[var(--accent)] font-bold">04</span><span data-i18n="tourStep4">Visit Author to view Johan Frost's in-app studio profile and copy @qwastui.</span></li>
@@ -1691,7 +1692,7 @@
       authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "（点击复制）", authorStartOrder: "提交项目需求", authorFocusHeading: "工作方向",
       focusBots: "Telegram 机器人", focusMiniApps: "Mini App", focusApks: "Android APK 构建", focusEdits: "应用宣传视频", focusCloud: "云端部署",
-      heroEyebrow: "", heroTitleLine1: "", tourTitle: "欢迎使用 DAIKO 水", tourStep1: "切换 ORIGINAL、MIXED、INK 主题，以及英语、乌兹别克语、俄语、中文和西班牙语。",
+      heroEyebrow: "", heroTitleLine1: "", tourTitle: "欢迎使用 DAIKO 水", tourStep1: "切换 INK 和 BLUE 主题，并在顶部栏选择语言和货币。",
       tourStep2: "打开服务目录，选择机器人、Mini App、网站、APK、视频编辑、自动化或云部署。",
       tourStep3: "选择 MBTI 类型 — 确认后将永久锁定。", tourStep4: "打开作者页面查看 Johan Frost 的资料并复制 @qwastui。", tourGotIt: "知道了",
       adminTitle: "管理员控制", adminResetBtn: "重置本地状态", closeBtn: "关闭", toastCopied: "已复制",
@@ -1720,7 +1721,7 @@
       authorBio: "INTP · 8w7 · Developer · Anime",
       tapToCopy: "(toca para copiar)", authorStartOrder: "Solicitar un proyecto", authorFocusHeading: "Áreas de trabajo",
       focusBots: "Bots de Telegram", focusMiniApps: "Mini Apps", focusApks: "Desarrollo de APK Android", focusEdits: "Vídeos promocionales", focusCloud: "Despliegues cloud",
-      heroEyebrow: "", heroTitleLine1: "", tourTitle: "Bienvenido a DAIKO 水", tourStep1: "Cambia los temas ORIGINAL, MIXED, INK y los idiomas inglés, uzbeko, ruso, chino y español.",
+      heroEyebrow: "", heroTitleLine1: "", tourTitle: "Bienvenido a DAIKO 水", tourStep1: "Cambia entre los temas INK y BLUE y elige tu idioma y moneda en la barra superior.",
       tourStep2: "Abre el catálogo y elige bots, Mini Apps, sitios web, APK, edición de vídeo, automatización o despliegue cloud.",
       tourStep3: "Elige tu arquetipo MBTI: después de confirmarlo quedará bloqueado.", tourStep4: "Abre Autor para ver el perfil de Johan Frost y copiar @qwastui.", tourGotIt: "Entendido",
       adminTitle: "Panel de administración", adminResetBtn: "Restablecer estado local", closeBtn: "Cerrar", toastCopied: "Copiado",
@@ -2627,7 +2628,7 @@
   <div class="ak-wm-aura" aria-hidden="true"></div>
   <a class="ak-wm-channel-watermark" href="https://t.me/qwastui" aria-label="Open @qwastui on Telegram" rel="noopener">
     <span class="ak-wm-tg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"></path></svg></span>
-    <span class="ak-wm-channel-label">@qwastui</span>
+    <span class="ak-wm-text"><span class="ak-wm-channel-label">@qwastui</span><span class="ak-wm-maker-label">Made by Johan Frost</span></span>
   </a>
 </div>
 <script>
