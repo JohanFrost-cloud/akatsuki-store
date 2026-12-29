@@ -1381,7 +1381,28 @@
           <span id="admin-mbti-lock" class="font-bold text-[var(--text-primary)]">Unlocked</span>
         </div>
       </div>
-<section id="admin-live-panel" class="admin-live-panel" aria-live="polite"><div class="admin-live-heading"><div><strong>Live administration</strong><span>Server-verified data and controls</span></div><button type="button" id="admin-refresh-btn" class="admin-small-btn">Refresh</button></div><div id="admin-live-status" class="admin-live-status">Connect from Telegram to load administrator data.</div><div class="admin-users-tools"><strong id="admin-users-total">Users</strong><input id="admin-user-search" type="search" autocomplete="off" placeholder="Search name, username or Telegram ID"></div><div id="admin-users-list" class="admin-users-list"></div><div class="admin-games-section"><div class="admin-live-heading"><div><strong>Game availability</strong><span>Changes are saved to the backend</span></div></div><div id="admin-games-list" class="admin-games-list"></div><button type="button" id="admin-save-games" class="admin-save-btn">Save game settings</button></div><div class="admin-rewards-section"><div class="admin-live-heading"><div><strong>Game reward reviews</strong><span>Approve or reject server-recorded wins</span></div><strong id="admin-rewards-total">0 pending</strong></div><div id="admin-rewards-list" class="admin-rewards-list"></div></div></section>
+<section id="admin-live-panel" class="admin-live-panel" aria-live="polite">
+ <div class="admin-live-heading admin-console-heading">
+  <div><span class="admin-console-kicker">DAIKO / OPERATIONS</span><strong>Administration console</strong><span>Live Telegram accounts, game controls and reward approvals</span></div>
+  <button type="button" id="admin-refresh-btn" class="admin-small-btn">Refresh data</button>
+ </div>
+ <div class="admin-kpis" aria-label="Administration overview">
+  <div class="admin-kpi"><span>Registered</span><strong id="admin-kpi-users">—</strong><small>Telegram accounts</small></div>
+  <div class="admin-kpi"><span>Online now</span><strong id="admin-kpi-online">—</strong><small>Seen in last 2 minutes</small></div>
+  <div class="admin-kpi"><span>Restricted</span><strong id="admin-kpi-blocked">—</strong><small>Blocked accounts</small></div>
+  <div class="admin-kpi"><span>Pending rewards</span><strong id="admin-kpi-rewards">—</strong><small>Awaiting review</small></div>
+ </div>
+ <div id="admin-live-status" class="admin-live-status" role="status">Verifying administrator access…</div>
+ <div class="admin-directory-section">
+  <div class="admin-live-heading"><div><strong>Registered user directory</strong><span>Telegram identity, activity, account state and controls</span></div><strong id="admin-users-total">Users</strong></div>
+  <div class="admin-users-tools"><label for="admin-user-search">Find account</label><input id="admin-user-search" type="search" autocomplete="off" placeholder="Name, username or Telegram ID"></div>
+  <div id="admin-users-list" class="admin-users-list"></div>
+ </div>
+ <div class="admin-management-grid">
+  <div class="admin-games-section"><div class="admin-live-heading"><div><strong>Game availability</strong><span>Control which existing games are playable</span></div></div><div id="admin-games-list" class="admin-games-list"></div><button type="button" id="admin-save-games" class="admin-save-btn">Save game settings</button></div>
+  <div class="admin-rewards-section"><div class="admin-live-heading"><div><strong>Game reward reviews</strong><span>Approve or reject server-recorded wins</span></div><strong id="admin-rewards-total">0 pending</strong></div><div id="admin-rewards-list" class="admin-rewards-list"></div></div>
+ </div>
+</section>
             <div class="flex gap-2">
         <button type="button" onclick="resetDemoState()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold transition" data-i18n="adminResetBtn">
           Reset Local State
@@ -2629,30 +2650,72 @@
       }catch(error){note.textContent=error.message;}
     }
     let adminUsersCache=[],adminGamesCache={};
+    const DAIKO_ADMIN_IDS=new Set(["8790634266","5235995973"]);
+    let adminPhotoObserver=null;
     function adminStatus(message,isError=false){const el=document.getElementById("admin-live-status");if(el){el.textContent=message;el.classList.toggle("is-error",!!isError);}}
     async function adminCommand(target_id,command,message=""){await callAPI({action:"admin_command",target_id:String(target_id),command,message});await loadAdminDashboard();}
+    function formatAdminDate(value){
+      const seconds=Number(value);
+      if(!seconds)return "Not recorded";
+      try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(seconds*1000));}
+      catch(e){return new Date(seconds*1000).toLocaleString();}
+    }
+    async function loadAdminUserPhoto(img){
+      if(!img||img.dataset.requested==="1")return;
+      img.dataset.requested="1";
+      try{
+        const result=await callAPI({action:"admin_user_photo",target_id:img.dataset.uid});
+        if(result.photo&&img.isConnected){img.src=result.photo;img.classList.add("is-loaded");}
+      }catch(e){img.dataset.unavailable="1";}
+    }
     function renderAdminUsers(){
-      const list=document.getElementById("admin-users-list"),query=(document.getElementById("admin-user-search")?.value||"").trim().toLowerCase();if(!list)return;list.replaceChildren();
+      const list=document.getElementById("admin-users-list"),query=(document.getElementById("admin-user-search")?.value||"").trim().toLowerCase();
+      if(!list)return;
+      if(adminPhotoObserver){adminPhotoObserver.disconnect();adminPhotoObserver=null;}
+      list.replaceChildren();
       const rows=adminUsersCache.filter(u=>[u.id,u.first_name,u.last_name,u.username].some(v=>String(v||"").toLowerCase().includes(query)));
-      document.getElementById("admin-users-total").textContent="All users · "+adminUsersCache.length+" · Showing "+rows.length;
-      if(!rows.length){list.textContent="No matching users.";return;}
+      document.getElementById("admin-users-total").textContent="Showing "+rows.length+" / "+adminUsersCache.length;
+      if(!rows.length){const empty=document.createElement("div");empty.className="admin-empty-state";empty.textContent="No matching accounts.";list.append(empty);return;}
+      const loadPhoto=img=>loadAdminUserPhoto(img);
+      if("IntersectionObserver" in window){
+        adminPhotoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){loadPhoto(entry.target);adminPhotoObserver?.unobserve(entry.target);}}),{root:list,rootMargin:"100px"});
+      }
       rows.forEach(u=>{
-        const card=document.createElement("article");card.className="admin-user-card";const top=document.createElement("div");top.className="admin-user-top";
-        const ident=document.createElement("div");ident.className="admin-user-ident";const name=document.createElement("strong");name.textContent=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Telegram user";
-        const meta=document.createElement("span");meta.textContent=(u.username?"@"+u.username+" · ":"")+"ID "+u.id;ident.append(name,meta);
-        const badge=document.createElement("span");badge.className="admin-user-state"+(u.banned?" is-banned":"");badge.textContent=u.banned?"Blocked":"Active";top.append(ident,badge);card.append(top);
-        const stats=document.createElement("div");stats.className="admin-user-stats";stats.textContent=String(u.rank||"member").toUpperCase()+" · "+Number(u.coins||0).toFixed(3)+" coins";card.append(stats);
+        const card=document.createElement("article");card.className="admin-user-card";
+        const top=document.createElement("div");top.className="admin-user-top";
+        const identity=document.createElement("div");identity.className="admin-user-heading";
+        const avatar=document.createElement("div");avatar.className="admin-avatar-frame";
+        const initials=document.createElement("span");initials.textContent=([u.first_name,u.last_name].filter(Boolean).map(x=>x[0]).join("").slice(0,2)||"水").toUpperCase();avatar.append(initials);
+        const photo=document.createElement("img");photo.className="admin-user-avatar";photo.alt="";photo.loading="lazy";photo.decoding="async";photo.dataset.uid=String(u.id);photo.setAttribute("aria-hidden","true");avatar.append(photo);
+        const ident=document.createElement("div");ident.className="admin-user-ident";
+        const name=document.createElement("strong");name.textContent=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Telegram user";
+        const username=document.createElement("span");username.textContent=u.username?"@"+u.username:"Username unavailable";
+        const telegramId=document.createElement("code");telegramId.textContent="ID "+u.id;
+        ident.append(name,username,telegramId);identity.append(avatar,ident);
+        const states=document.createElement("div");states.className="admin-user-badges";
+        const online=document.createElement("span");online.className="admin-user-state "+(u.active_now?"is-online":"is-offline");online.textContent=u.active_now?"ONLINE":"OFFLINE";states.append(online);
+        if(u.is_admin){const role=document.createElement("span");role.className="admin-user-state is-admin";role.textContent="ADMIN";states.append(role);}
+        if(u.banned){const blocked=document.createElement("span");blocked.className="admin-user-state is-banned";blocked.textContent="BLOCKED";states.append(blocked);}
+        top.append(identity,states);card.append(top);
+        const facts=document.createElement("div");facts.className="admin-user-facts";
+        const first=document.createElement("div");first.innerHTML="<span>FIRST SEEN</span>";
+        const firstValue=document.createElement("strong");firstValue.textContent=formatAdminDate(u.first_seen_at);first.append(firstValue);
+        const last=document.createElement("div");last.innerHTML="<span>LAST ACTIVITY</span>";
+        const lastValue=document.createElement("strong");lastValue.textContent=u.active_now?"Active now":formatAdminDate(u.last_seen_at);last.append(lastValue);
+        facts.append(first,last);card.append(facts);
+        const stats=document.createElement("div");stats.className="admin-user-stats";stats.textContent=String(u.rank||"member").toUpperCase()+"  /  "+Number(u.coins||0).toFixed(3)+" COINS";card.append(stats);
         const controls=document.createElement("div");controls.className="admin-user-controls";
-        const currentTelegramId=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
-        const isFounder=String(u.id)===String(currentTelegramId);
-        const ban=document.createElement("button");ban.type="button";ban.textContent=isFounder?"Founder account":(u.banned?"Unblock":"Block");ban.disabled=isFounder&&!u.banned;ban.title=isFounder?"The founder account cannot be blocked.":"";ban.addEventListener("click",async()=>{if(isFounder&&!u.banned)return;try{await adminCommand(u.id,u.banned?"unban":"ban");}catch(e){adminStatus(e.message,true);}});
-        const rank=document.createElement("select");["member","trusted","vip"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.toUpperCase();rank.append(o);});rank.value=["member","trusted","vip"].includes(u.rank)?u.rank:"member";rank.addEventListener("change",async()=>{try{await adminCommand(u.id,"set_rank",rank.value);}catch(e){adminStatus(e.message,true);}});
-        const add=document.createElement("button");add.type="button";add.textContent="+1 coin";add.addEventListener("click",async()=>{try{await adminCommand(u.id,"coin_add");}catch(e){adminStatus(e.message,true);}});
-        const remove=document.createElement("button");remove.type="button";remove.textContent="−1 coin";remove.addEventListener("click",async()=>{try{await adminCommand(u.id,"coin_remove");}catch(e){adminStatus(e.message,true);}});
+        const protectedAdmin=!!u.is_admin;
+        const ban=document.createElement("button");ban.type="button";ban.textContent=protectedAdmin?"Protected admin":(u.banned?"Unblock user":"Block user");ban.disabled=protectedAdmin;ban.title=protectedAdmin?"Administrator accounts are protected from blocking.":"";ban.addEventListener("click",async()=>{if(protectedAdmin)return;ban.disabled=true;try{await adminCommand(u.id,u.banned?"unban":"ban");}catch(e){adminStatus(e.message,true);ban.disabled=false;}});
+        const rank=document.createElement("select");rank.setAttribute("aria-label","Rank for "+(name.textContent||u.id));["member","trusted","vip"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v.toUpperCase();rank.append(o);});rank.value=["member","trusted","vip"].includes(u.rank)?u.rank:"member";rank.disabled=protectedAdmin;rank.addEventListener("change",async()=>{rank.disabled=true;try{await adminCommand(u.id,"set_rank",rank.value);}catch(e){adminStatus(e.message,true);rank.disabled=false;}});
+        const add=document.createElement("button");add.type="button";add.textContent="+1 coin";add.addEventListener("click",async()=>{add.disabled=true;try{await adminCommand(u.id,"coin_add");}catch(e){adminStatus(e.message,true);add.disabled=false;}});
+        const remove=document.createElement("button");remove.type="button";remove.textContent="−1 coin";remove.addEventListener("click",async()=>{remove.disabled=true;try{await adminCommand(u.id,"coin_remove");}catch(e){adminStatus(e.message,true);remove.disabled=false;}});
         controls.append(ban,rank,add,remove);card.append(controls);
-        const notify=document.createElement("div");notify.className="admin-notify-row";const input=document.createElement("input");input.maxLength=400;input.placeholder="Send a message to this user";
-        const send=document.createElement("button");send.type="button";send.textContent="Send";send.addEventListener("click",async()=>{try{if(!input.value.trim())throw new Error("Enter a message first.");await adminCommand(u.id,"notify",input.value.trim());}catch(e){adminStatus(e.message,true);}});
+        const notify=document.createElement("div");notify.className="admin-notify-row";
+        const input=document.createElement("input");input.maxLength=400;input.placeholder="Message this user";input.setAttribute("aria-label","Message "+name.textContent);
+        const send=document.createElement("button");send.type="button";send.textContent="Send";send.addEventListener("click",async()=>{send.disabled=true;try{if(!input.value.trim())throw new Error("Enter a message first.");await adminCommand(u.id,"notify",input.value.trim());}catch(e){adminStatus(e.message,true);send.disabled=false;}});
         notify.append(input,send);card.append(notify);list.append(card);
+        if(adminPhotoObserver)adminPhotoObserver.observe(photo);else loadPhoto(photo);
       });
     }
     async function loadAdminDashboard(){
@@ -2662,11 +2725,14 @@
         let rewardData={rewards:[]};try{rewardData=await callAPI({action:"admin_game_rewards"});}catch(rewardError){rewardData.error=rewardError.message;}
         if(!Array.isArray(users.users))throw new Error("The server returned an invalid user directory.");
         adminUsersCache=users.users;adminGamesCache=config.games||{};renderAdminUsers();
+        document.getElementById("admin-kpi-users").textContent=String(users.total??users.users.length);
+        document.getElementById("admin-kpi-online").textContent=String(users.online??users.users.filter(u=>u.active_now).length);
+        document.getElementById("admin-kpi-blocked").textContent=String(users.users.filter(u=>u.banned).length);
         const games=[["color-rush","Color Rush","◉"],["sudoku","Sudoku","▦"],["t-rex","T-Rex Runner","⌁"],["puzzle","Reactor Challenge","◎"]];
         const wrap=document.getElementById("admin-games-list");wrap.replaceChildren();
         games.forEach(([id,label,icon])=>{const row=document.createElement("label");row.className="admin-game-toggle";const title=document.createElement("span");title.textContent=icon+"  "+label;const input=document.createElement("input");input.type="checkbox";input.checked=!!adminGamesCache[id];input.dataset.game=id;input.setAttribute("aria-label",label+" availability");row.append(title,input);wrap.append(row);});
         const rewardWrap=document.getElementById("admin-rewards-list");rewardWrap.replaceChildren();
-        const rewards=Array.isArray(rewardData.rewards)?rewardData.rewards:[];document.getElementById("admin-rewards-total").textContent=rewards.length+" pending";
+        const rewards=Array.isArray(rewardData.rewards)?rewardData.rewards:[];document.getElementById("admin-rewards-total").textContent=rewards.length+" pending";document.getElementById("admin-kpi-rewards").textContent=String(rewards.length);
         if(!rewards.length)rewardWrap.textContent=rewardData.error?"Reward review controls are waiting for the updated backend. "+rewardData.error:"No game rewards awaiting review.";
         rewards.forEach(r=>{const card=document.createElement("article");card.className="admin-reward-card";const who=document.createElement("strong");who.textContent=[r.first_name,r.last_name].filter(Boolean).join(" ")||"Telegram user";const id=document.createElement("span");id.textContent=(r.username?"@"+r.username+" · ":"")+"ID "+r.uid+" · "+r.game;const score=document.createElement("p");score.textContent="Score "+r.score+" · Distance "+r.distance_m+" m · Proposed "+(Number(r.reward_milli||0)/1000).toFixed(3)+" coins"+(r.flagged?" · Flag: "+r.flagged:"");const actions=document.createElement("div");actions.className="admin-user-controls";for(const decision of ["approve","reject"]){const b=document.createElement("button");b.type="button";b.textContent=decision==="approve"?"Approve":"Reject";b.addEventListener("click",async()=>{b.disabled=true;try{await callAPI({action:"admin_game_review",reward_id:Number(r.id),decision});await loadAdminDashboard();}catch(e){adminStatus(e.message,true);b.disabled=false;}});actions.append(b);}card.append(who,id,score,actions);rewardWrap.append(card);});
         adminStatus("Connected · "+users.total+" registered users loaded from the server."+(rewardData.error?" · Reward review API awaiting backend update.":""));
@@ -2679,6 +2745,9 @@
       catch(error){adminStatus(error.message,true);}finally{button.disabled=false;}
     }
     async function openAdminModal(){
+      const currentId=String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"");
+      if(!DAIKO_ADMIN_IDS.has(currentId)){showToast("Administrator access is restricted.");return;}
+      if(!needAuth())return;
       playTapFeedback("light");const orders=JSON.parse(localStorage.getItem(STORAGE_KEYS.orders)||"[]");
       document.getElementById("admin-api-base").textContent=window.AK_CONFIG.apiBase||"https://akatsuki-new.fly.dev";
       document.getElementById("admin-order-count").textContent=orders.length;
@@ -2697,6 +2766,8 @@
         }
       } catch (e) {}
 
+      const adminButton=document.getElementById("daiko-admin-btn");
+      if(adminButton)adminButton.hidden=!DAIKO_ADMIN_IDS.has(String(window.Telegram?.WebApp?.initDataUnsafe?.user?.id||""));
       setTheme(state.theme);
       localStorage.setItem("daiko_theme_version", "3");
       setLanguage(state.lang, false);
