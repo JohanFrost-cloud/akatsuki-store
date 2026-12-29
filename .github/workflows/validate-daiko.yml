@@ -30,6 +30,10 @@ jobs:
               ('commerce-ui.css', 'backups/commerce-ui.css'),
               ('commerce-ui.js', 'backups/commerce-ui.js'),
               ('daiko-refinements.css', 'backups/daiko-refinements.css'),
+              ('color rush.html', 'backups/color rush.html'),
+              ('sudoku.html', 'backups/sudoku.html'),
+              ('t rex.html', 'backups/t rex.html'),
+              ('yfvtug8iyghi79houhn.html', 'backups/yfvtug8iyghi79houhn.html'),
           )
           for source, deployed in mirrors:
               assert Path(source).read_bytes() == Path(deployed).read_bytes(), (
@@ -90,3 +94,4 @@ jobs:
           for f in /tmp/daiko-*.js /tmp/daiko-*.mjs /tmp/commerce-ui.js; do
             [ -f "$f" ] && node --check "$f"
           done
+          node tests/t-rex-simulation.cjs
