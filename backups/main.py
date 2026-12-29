@@ -571,13 +571,13 @@ async def reset_test_prompt(c:CallbackQuery,state:FSMContext):
 
 @dp.callback_query(F.data=='reset_cancel')
 async def reset_test_cancel(c:CallbackQuery):
- if c.from_user.id!=ADMIN or c.message.chat.type!='private':
+ if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
  _reset_challenges.pop(ADMIN,None); await c.answer('Reset cancelled.'); await panel_message(c.message)
 
 @dp.callback_query(F.data.startswith('reset_confirm:'))
 async def reset_test_confirm(c:CallbackQuery,state:FSMContext):
- if c.from_user.id!=ADMIN or c.message.chat.type!='private':
+ if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
  challenge=_reset_challenges.get(ADMIN)
  token=c.data.split(':',1)[1]
@@ -727,7 +727,7 @@ async def membership(uid):
  return result
 
 async def channel_access(uid):
- if uid==ADMIN: return {'allowed':True,'status':'member'}
+ if uid in ADMIN_IDS: return {'allowed':True,'status':'member'}
  try:
   member=await bot.get_chat_member(CHANNEL_ID,uid)
   if member.status in ('creator','administrator','member') or (member.status=='restricted' and getattr(member,'is_member',False)):
@@ -780,7 +780,7 @@ async def api(request):
    cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    return web.json_response(cfg)
   if action=='admin_config':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
    cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    if isinstance(d.get('games'),dict):
@@ -811,14 +811,14 @@ async def api(request):
    db.execute("INSERT OR REPLACE INTO daiko_web_config(key,value) VALUES('public',?)",(json.dumps(cfg),)); db.commit()
    return web.json_response({'status':'saved','config':cfg})
   if action=='admin_game_rewards':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    rows=db.execute("""SELECT g.id,g.uid,g.game,g.score,g.distance_m,g.reward_milli,g.flagged,g.created_at,
      COALESCE(s.first_name,'') first_name,COALESCE(s.last_name,'') last_name,COALESCE(s.username,'') username
      FROM game_rewards g LEFT JOIN support_customers s ON s.uid=g.uid
      WHERE g.status='pending' ORDER BY g.id ASC LIMIT 100""").fetchall()
    return web.json_response({'rewards':[dict(x) for x in rows],'total':len(rows)})
   if action=='admin_game_review':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    reward_id=d.get('reward_id'); decision=d.get('decision')
    if type(reward_id) is not int or reward_id<=0 or decision not in ('approve','reject'): raise ValueError('Invalid game review request.')
    db.execute('BEGIN IMMEDIATE')
@@ -874,7 +874,7 @@ async def api(request):
     logging.warning('Admin profile photo unavailable for %s',target_id,exc_info=True)
     return web.json_response({'photo':None})
   if action=='admin_command':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
    if not isinstance(target,str) or not target.isdigit() or len(target)>20: raise ValueError('Invalid target user.')
    target_id=int(target); ensure_account(target_id)
@@ -1376,7 +1376,7 @@ async def ban_command(m:Message):
  if not private_admin(m): return
  try: _,raw=m.text.split(maxsplit=1); uid=int(raw)
  except Exception: await m.answer("Usage: /ban TELEGRAM_ID"); return
- if uid==ADMIN: await m.answer("The founder account cannot be blocked."); return
+ if uid in ADMIN_IDS: await m.answer("The founder account cannot be blocked."); return
  ensure_account(uid); db.execute("UPDATE commerce_accounts SET banned=1,ban_reason='Administrator action' WHERE uid=?",(uid,)); db.commit()
  await m.answer(f"User {uid} banned.")
 
