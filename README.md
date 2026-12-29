@@ -11,7 +11,7 @@ DAIKO is a Telegram-connected digital studio and mini-app storefront. This repos
 - `backups/telegram_login.py` — Telegram OpenID Connect browser sign-in.
 - `backups/delivery.py` — project delivery and revision workflow.
 - `backups/index.html` and matching `backups/*` assets — files served by the Fly.io app.
-- Root game HTML files — source copies; `backups/` contains the Fly-served copies.
+- Root game HTML files — source copies; `backups/` contains the game files actually served by Fly and loaded by the app.
 - `.github/workflows/validate-daiko.yml` — Python compilation, HTML ID checks, frontend mirror checks, and JavaScript syntax validation.
 - `.github/workflows/deploy-daiko.yml` — guarded Fly.io deployment.
 
