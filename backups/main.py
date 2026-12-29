@@ -1403,6 +1403,7 @@ async def main():
  app.router.add_get('/index.html',index)
  app.router.add_get('/commerce-ui.css',lambda request:web.FileResponse(ROOT/'commerce-ui.css'))
  app.router.add_get('/commerce-ui.js',lambda request:web.FileResponse(ROOT/'commerce-ui.js'))
+ app.router.add_get('/daiko-refinements.css',lambda request:web.FileResponse(ROOT/'daiko-refinements.css'))
  app.router.add_post('/api/submit',api); app.router.add_route('OPTIONS','/api/submit',options)
  app.router.add_get('/backups/color rush.html',lambda request:web.FileResponse(ROOT/'color rush.html'))
  app.router.add_get('/backups/sudoku.html',lambda request:web.FileResponse(ROOT/'sudoku.html'))
