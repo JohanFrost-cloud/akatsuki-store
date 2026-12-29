@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('backups/t rex.html', 'utf8');
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(match, 'T-Rex game script must exist');
 
 const canvas = {
@@ -55,7 +55,7 @@ globalThis.__testHarness = {
   }
 };
 `;
-vm.runInContext(match[1] + '\\n' + harness, sandbox);
+vm.runInContext(match[1] + '\n' + harness, sandbox);
 const game = sandbox.__testHarness;
 
 // An obstacle already on the lane must prevent the hunter from entering.
