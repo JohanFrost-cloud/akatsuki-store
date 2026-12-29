@@ -11,7 +11,8 @@ const canvas = {
   width: 800,
   height: 220,
   getContext: () => context2d,
-  getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 220 })
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 220 }),
+  addEventListener() {}
 };
 const context2d = new Proxy({}, {
   get(target, key) { return key in target ? target[key] : () => {}; },
