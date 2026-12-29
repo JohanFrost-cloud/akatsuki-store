@@ -848,6 +848,7 @@ async def api(request):
    target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
    if not isinstance(target,str) or not target.isdigit() or len(target)>20: raise ValueError('Invalid target user.')
    target_id=int(target); ensure_account(target_id)
+   # Founder safeguard: never allow any administrator action to block the configured owner.
    if command=='ban' and target_id==ADMIN: return web.json_response({'error':'The founder account cannot be blocked.'},status=403)
    if command in ('ban','unban'):
     banned=1 if command=='ban' else 0
