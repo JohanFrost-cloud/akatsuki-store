@@ -354,6 +354,21 @@ function showMessage(text, color = '#90e0ef') {
   messageEl.classList.add('show');
 }
 
+function startTimer() {
+  clearInterval(timerInterval);
+  if (gameOver || document.hidden) return;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const sec = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${sec}`;
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInterval(timerInterval);
+  else if (!gameOver) startTimer();
+});
+
 function newGame() {
   clearInterval(timerInterval);
   confettiEl.innerHTML = '';
@@ -368,12 +383,7 @@ function newGame() {
   board = p.map(row => row.slice());
   renderBoard();
   Sound.newGame();
-  timerInterval = setInterval(() => {
-    seconds++;
-    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const sec = String(seconds % 60).padStart(2, '0');
-    timerEl.textContent = `${m}:${sec}`;
-  }, 1000);
+  startTimer();
 }
 
 function renderBoard() {
@@ -496,6 +506,7 @@ function checkWin() {
       if (board[r][c] !== solution[r][c]) return;
   gameOver = true;
   clearInterval(timerInterval);
+  try { window.parent.postMessage({type:'daiko-game-result',game:'sudoku',score:Math.max(100,1000-mistakes*100),distance_m:0,duration_s:Math.max(5,seconds)},location.origin); } catch(e) {}
   showMessage(`🎉 Solved in ${timerEl.textContent} with ${mistakes} mistake(s)!`, '#38ef7d');
   Sound.win();
   boardEl.classList.add('win-glow');
@@ -540,6 +551,7 @@ document.getElementById('new').addEventListener('click', newGame);
 
 document.addEventListener('keydown', e => {
   if (gameOver) return;
+  if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input,textarea,select'))) return;
   if (e.key >= '1' && e.key <= '9') {
     placeNumber(Number(e.key));
   } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
