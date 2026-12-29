@@ -104,3 +104,28 @@
 @media(prefers-reduced-motion:reduce){
  #admin-modal .admin-user-card,#admin-modal .admin-user-avatar{transition:none!important}
 }
+
+/* Consistent architectural geometry across storefront, arcade and commerce surfaces. */
+#view-mbti button[data-mbti-group],
+#view-mbti [data-mbti-filter],
+#view-games .daiko-game-card,
+#view-games #daiko-game-stage,
+#view-games .daiko-game-card button,
+.dc-dialog,
+.dc-toolbar button,
+.dc-account,
+.dc-card,
+.dc-order-card,
+.dc-product-card,
+.daiko-modal-backdrop .daiko-card,
+.nav-pill-btn{border-radius:2px!important}
+#view-games .daiko-game-card{padding:18px;border-color:rgba(220,220,232,.18)}
+#view-games .daiko-game-card:hover{transform:translateY(-2px)}
+#view-games #daiko-game-stage{overflow:hidden;border:1px solid rgba(220,220,232,.2)}
+#view-games #daiko-game-stage>div:first-child{border-radius:0}
+.dc-dialog{border:1px solid #624052}
+.dc-toolbar button{min-height:44px}
+@media(max-width:520px){
+ #view-games .daiko-game-card{padding:14px}
+ #view-games #daiko-game-stage iframe{min-height:360px!important;height:68dvh!important}
+}
