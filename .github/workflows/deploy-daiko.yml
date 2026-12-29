@@ -1,0 +1,48 @@
+name: Deploy DAIKO backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backups/main.py'
+      - 'backups/delivery.py'
+      - 'backups/telegram_login.py'
+      - 'backups/requirements.txt'
+      - 'backups/Dockerfile'
+      - 'backups/fly.toml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daiko-backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Fly CLI
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Require the persistent database volume
+        working-directory: backups
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          flyctl volumes list --app akatsuki-new --json > /tmp/daiko-volumes.json
+          if ! grep -q 'daiko_data' /tmp/daiko-volumes.json; then
+            echo "::error::The existing akatsuki-new app has no daiko_data volume. Create and verify the persistent 1 GB volume in region fra before deploying; this workflow will not replace the running bot with a backend that cannot start."
+            cat /tmp/daiko-volumes.json
+            exit 1
+          fi
+
+      - name: Deploy to the existing Fly app
+        working-directory: backups
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --app akatsuki-new --config fly.toml --remote-only
