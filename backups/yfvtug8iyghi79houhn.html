@@ -811,7 +811,12 @@
         if (document.hidden) {
           if (state.boredTimeout) clearTimeout(state.boredTimeout);
           if (state.boredTimer) clearTimeout(state.boredTimer);
+          if (state.microphone) state.microphone.getTracks().forEach(track => { track.enabled = false; });
+          if (state.audioContext && state.audioContext.state === 'running') state.audioContext.suspend().catch(() => {});
         } else {
+          state.lastTime = performance.now();
+          if (state.microphone) state.microphone.getTracks().forEach(track => { track.enabled = true; });
+          if (state.audioContext && state.audioContext.state === 'suspended') state.audioContext.resume().catch(() => {});
           if (state.micActive && !state.boredomDone) scheduleBoredEvent();
         }
       });
@@ -820,7 +825,8 @@
         if (state.microphone) state.microphone.getTracks().forEach(t => t.stop());
         if (state.boredTimer) clearTimeout(state.boredTimer);
         if (state.boredTimeout) clearTimeout(state.boredTimeout);
-        state.atomRunning = false;
+        stopAtoms();
+        if (state.audioContext && state.audioContext.state !== 'closed') state.audioContext.close().catch(() => {});
       });
     })();
   </script>

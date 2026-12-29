@@ -56,3 +56,9 @@
 @media(prefers-reduced-motion:reduce){.dc-toolbar button{transition:none}}
 
 .dc-card,.dc-toolbar button{background:rgba(18,18,20,.82);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px rgba(255,255,255,.05),0 12px 30px #0005}.dc-toolbar button>span,.dc-price,.dc-icon{color:#e4e4e7}.dc-card button{background:linear-gradient(145deg,#27272a,#111113);border-color:#ffffff33;color:#fafafa}.dc-card button:hover{border-color:#22c55e;background:#14532d44}.dc-game-wrap iframe{background:#080808}
+
+/* Accessible keyboard focus and compact, scrollable store navigation. */
+.daiko-commerce-dialog .dc-toolbar{display:flex;align-items:center;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px}
+.daiko-commerce-dialog .dc-toolbar button{flex:0 0 auto;min-height:38px;white-space:nowrap}
+.daiko-commerce-dialog :is(button,input,textarea,select,a):focus-visible{outline:2px solid #d4d4d8;outline-offset:3px}
+.daiko-commerce-dialog .dc-card button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}

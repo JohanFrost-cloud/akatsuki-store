@@ -47,7 +47,14 @@
  }
  function setTab(tab){
   currentTab=tab;
-  document.querySelectorAll('[data-dc-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dcTab===tab)));
+  const tabs=[...document.querySelectorAll('[data-dc-tab]')];
+  tabs.forEach(b=>{
+   const active=b.dataset.dcTab===tab;
+   b.setAttribute('aria-selected',String(active));
+   b.tabIndex=active?0:-1;
+  });
+  const activeTab=tabs.find(b=>b.dataset.dcTab===tab);
+  if(activeTab)content.setAttribute('aria-labelledby',activeTab.id);
   form.hidden=true;$('dcGameWrap').hidden=true;content.replaceChildren();
   if(tab==='services'){
    content.append(intro('Build something useful.','Select a service to start a structured project request. The final scope, timeline and price are confirmed before work begins.'));
@@ -68,7 +75,7 @@
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
    gameList.forEach(g=>{
-    const enabled=commerce?.games?.[g.id]!==false;
+    const enabled=commerce?.games?.[g.id]===true;
     const c=card({icon:g.icon,title:g.name,desc:g.desc,price:enabled?'Reward subject to review':'Disabled by administrator'},enabled?'Start game':'Unavailable',()=>{if(enabled)startGame(g);});
     if(!enabled){const b=c.querySelector('button');if(b)b.disabled=true;}
     content.append(c);
@@ -81,9 +88,8 @@
   form.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  }
  function needAuth(){
-  if(typeof hasAuth==='function'&&hasAuth())return true;
-  if(typeof showBrowserLogin==='function')showBrowserLogin();
-  $('dcFormStatus').textContent='Connect your Telegram account before submitting. If you are using a browser, sign in first.';
+  if(typeof window.needAuth==='function'&&window.needAuth())return true;
+  $('dcFormStatus').textContent='Open DAIKO inside Telegram to connect your account before continuing.';
   return false;
  }
  async function loadCommerce(){
@@ -151,18 +157,28 @@
   }catch(err){$('dcGameStatus').textContent='Result could not be accepted: '+err.message;activeGame=null;}
  });
  document.querySelectorAll('[data-dc-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.dcTab)));
+ const tabList=document.querySelector('[role="tablist"]');
+ tabList?.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const tabs=[...tabList.querySelectorAll('[data-dc-tab]')];
+  const current=tabs.indexOf(document.activeElement);
+  if(current<0)return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(current+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[next].focus();setTab(tabs[next].dataset.dcTab);
+ });
  $('daikoCommerceOpen')?.addEventListener('click',()=>{setTab('services');dialog.showModal();loadCommerce();});
- $('daikoGamesOpen')?.addEventListener('click',()=>{setTab('games');dialog.showModal();loadCommerce();});
+ // The header Games button is owned by the main Games view; do not bind it twice here.
  $('dcClose').addEventListener('click',()=>{dialog.close();if(activeGame){activeGame=null;$('dcGameFrame').src='about:blank';$('dcGameWrap').hidden=true;}});
  dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.close();if(activeGame){activeGame=null;$('dcGameFrame').src='about:blank';$('dcGameWrap').hidden=true;}}});
  window.addEventListener('ak-profile-refresh',()=>{
-  if(!hasAuth())return;
+  if(!window.needAuth?.())return;
   callAPI({action:'commerce'}).then(r=>{
    commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';
    const settingsBadge=$('akSettingsVerified');if(settingsBadge)settingsBadge.textContent='TELEGRAM SESSION';
    let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins';
   }).catch(()=>{});
  });
- if(hasAuth())window.dispatchEvent(new Event('ak-profile-refresh'));
+ if(window.needAuth?.())window.dispatchEvent(new Event('ak-profile-refresh'));
  setTab('services');
 })();

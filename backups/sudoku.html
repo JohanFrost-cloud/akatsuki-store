@@ -354,6 +354,21 @@ function showMessage(text, color = '#90e0ef') {
   messageEl.classList.add('show');
 }
 
+function startTimer() {
+  clearInterval(timerInterval);
+  if (gameOver || document.hidden) return;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const sec = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${sec}`;
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInterval(timerInterval);
+  else if (!gameOver) startTimer();
+});
+
 function newGame() {
   clearInterval(timerInterval);
   confettiEl.innerHTML = '';
@@ -368,12 +383,7 @@ function newGame() {
   board = p.map(row => row.slice());
   renderBoard();
   Sound.newGame();
-  timerInterval = setInterval(() => {
-    seconds++;
-    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const sec = String(seconds % 60).padStart(2, '0');
-    timerEl.textContent = `${m}:${sec}`;
-  }, 1000);
+  startTimer();
 }
 
 function renderBoard() {
@@ -541,6 +551,7 @@ document.getElementById('new').addEventListener('click', newGame);
 
 document.addEventListener('keydown', e => {
   if (gameOver) return;
+  if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input,textarea,select'))) return;
   if (e.key >= '1' && e.key <= '9') {
     placeNumber(Number(e.key));
   } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {

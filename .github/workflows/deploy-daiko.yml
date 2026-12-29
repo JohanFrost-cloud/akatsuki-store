@@ -2,6 +2,14 @@ name: Deploy DAIKO backend
 
 on:
   workflow_dispatch:
+    inputs:
+      acknowledge_ephemeral_database:
+        description: 'Confirm that the Fly Machine filesystem database can be lost on replacement'
+        required: true
+        type: choice
+        options:
+          - 'no'
+          - 'yes'
   push:
     branches: [main]
     paths:
@@ -13,6 +21,8 @@ on:
       - 'backups/fly.toml'
       - 'backups/index.html'
       - 'backups/commerce-ui.css'
+      - 'backups/commerce-ui.js'
+      - 'backups/daiko-refinements.css'
       - 'backups/color rush.html'
       - 'backups/sudoku.html'
       - 'backups/t rex.html'
@@ -27,6 +37,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.acknowledge_ephemeral_database == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ephemeral-db-ok]')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -40,8 +51,14 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          EVENT_NAME: ${{ github.event_name }}
+          MANUAL_ACK: ${{ inputs.acknowledge_ephemeral_database }}
         run: |
-          if [[ "$COMMIT_MESSAGE" != *"[ephemeral-db-ok]"* ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$MANUAL_ACK" != "yes" ]]; then
+            echo "::error::Manual deployment requires explicit acknowledgement of the ephemeral database risk."
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "push" && "$COMMIT_MESSAGE" != *"[ephemeral-db-ok]"* ]]; then
             echo "::error::No persistent volume is configured. This deployment stores SQLite in /app/daiko.db and data can be lost on machine replacement. Only deploy with [ephemeral-db-ok] in the commit message after reviewing that limitation."
             exit 1
           fi

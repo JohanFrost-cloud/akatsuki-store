@@ -14,7 +14,7 @@
     overflow: hidden;
     font-family: monospace;
   }
-  canvas { image-rendering: pixelated; }
+  canvas { image-rendering: pixelated; width: min(100vw, 800px); height: auto; max-height: 72vh; touch-action: none; }
 </style>
 </head>
 <body>
@@ -131,6 +131,7 @@ const CACTUS_DEFS = [
 const keys = {};
 addEventListener('keydown', e => {
   if (['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
   keys[e.code] = true;
   ensureAudio();
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -140,12 +141,18 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-canvas.addEventListener('pointerdown', () => {
+addEventListener('blur', () => { Object.keys(keys).forEach(code => { keys[code] = false; }); });
+canvas.addEventListener('pointerdown', e => {
   ensureAudio();
+  const rect=canvas.getBoundingClientRect();
+  const localY=rect.height?((e.clientY-rect.top)/rect.height):0;
+  if(state==='running'&&localY>0.68){keys['ArrowDown']=true;return;}
   if (state === 'ready') { SFX.start(); start(); }
   else if (state === 'over' && dino.deathTimer > 40) { SFX.start(); start(); }
   else if (state === 'running') jump();
 });
+addEventListener('pointerup', () => { keys['ArrowDown']=false; });
+addEventListener('pointercancel', () => { keys['ArrowDown']=false; });
 
 function start() {
   state = 'running';
@@ -169,7 +176,7 @@ function start() {
   dino.deathRot = 0;
   night = 0; nightTarget = 0;
   nextNightToggle = 600;
-  shootCooldown = 0;
+  shootCooldown = 240;
   lastMeterMilestone = 0;
 }
 
@@ -186,6 +193,7 @@ function jump() {
 function gameOver(hitType) {
   if (state !== 'running') return;
   state = 'over';
+  try { window.parent.postMessage({type:'daiko-game-result',game:'t-rex',score:Math.floor(meters),distance_m:Math.floor(meters),duration_s:Math.max(5,Math.floor(meters/8))},location.origin); } catch(e) {}
   dino.dead = true;
   dino.deathTimer = 0;
   dino.deathVy = -6;
@@ -312,19 +320,25 @@ function update() {
     setTimeout(() => { dino.blink = false; }, 90);
   }
 
-  spawnTimer--;
-  if (spawnTimer <= 0) {
-    spawnObstacle();
-    const minGap = Math.max(48, 105 - speed * 4.5);
-    const maxGap = Math.max(85, 175 - speed * 6);
-    spawnTimer = minGap + Math.random() * (maxGap - minGap);
+  // Hunter encounters reserve the entire obstacle lane. Never mix a shot with a cactus or bird.
+  const hunterEncounter = humans.length > 0 || obstacles.some(o => o.type === 'shell');
+  if (!hunterEncounter) {
+    spawnTimer--;
+    if (spawnTimer <= 0) {
+      spawnObstacle();
+      const minGap = Math.max(58, 118 - speed * 4.2);
+      const maxGap = Math.max(102, 190 - speed * 5.8);
+      spawnTimer = minGap + Math.random() * (maxGap - minGap);
+    }
+    if (shootCooldown > 0) shootCooldown--;
+    // Only introduce the hunter after every previous obstacle has fully cleared.
+    if (meters > 150 && shootCooldown <= 0 && obstacles.length === 0 && humans.length === 0) {
+      spawnHuman();
+      shootCooldown = 420;
+      // Keep a clean runway after the projectile and hunter have left.
+      spawnTimer = Math.max(spawnTimer, 90);
+    }
   }
-
-  if (meters > 150 && shootCooldown <= 0 && Math.random() < 0.006) {
-    spawnHuman();
-    shootCooldown = 120 + Math.random() * 150; // slightly longer cooldown now
-  }
-  shootCooldown--;
 
   for (const o of obstacles) {
     o.x -= speed;
@@ -342,17 +356,17 @@ function update() {
   for (const h of humans) {
     h.x -= speed;
     h.timer++;
-    if (h.phase === 'walk' && !h.hasShot && h.timer > 20) {
+    if (h.phase === 'walk' && !h.hasShot && h.timer > 24) {
       h.phase = 'aim'; h.timer = 0;
-    } else if (h.phase === 'aim' && h.timer > 18) {
+    } else if (h.phase === 'aim' && h.timer > 36) {
       h.phase = 'shoot'; h.timer = 0;
       h.hasShot = true;
       obstacles.push({
         type: 'shell',
-        x: h.x - 10,
-        y: GROUND_Y - 22,
+        x: h.x - 14,
+        y: GROUND_Y - 38,
         w: 16, h: 10,
-        vx: -12
+        vx: -8
       });
       SFX.shoot();
     } else if (h.phase === 'shoot' && h.timer > 14) {
@@ -377,8 +391,9 @@ function dinoBox() {
   return { x: dino.x + 8, y: dino.y - 44, w: 32, h: 44 };
 }
 function obstacleBox(o) {
-  if (o.type === 'cactus') return { x: o.x + 3, y: o.y + 2, w: o.w - 6, h: o.h - 2 };
-  if (o.type === 'bird')   return { x: o.x + 6, y: o.y + 8 + (o.bob || 0), w: 40, h: 20 };
+  if (o.type === 'cactus') return { x: o.x - 2, y: o.y + 2, w: o.w + 4, h: o.h - 2 };
+  if (o.type === 'bird') return { x: o.x + 6, y: o.y + (o.wingFrame === 0 ? 0 : 10) + (o.bob || 0), w: 46, h: 28 };
+  if (o.type === 'shell') return { x: o.x + 1, y: o.y + 2, w: o.w - 2, h: 6 };
   return { x: o.x + 1, y: o.y + 1, w: o.w - 2, h: o.h - 2 };
 }
 function overlap(a, b) {
@@ -661,6 +676,18 @@ function drawHumans() {
 }
 function drawHuman(h) {
   const x = Math.floor(h.x), y = Math.floor(h.y);
+  if(h.phase==='aim'){
+    ctx.save();
+    ctx.strokeStyle='rgba(255,72,72,0.62)';
+    ctx.lineWidth=1;
+    ctx.setLineDash([5,6]);
+    ctx.beginPath();
+    ctx.moveTo(dino.x+28,GROUND_Y-33);
+    ctx.lineTo(x-10,GROUND_Y-33);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
   h.legTimer++;
   if (h.legTimer > 6) { h.legTimer = 0; h.legFrame = (h.legFrame + 1) % 2; }
 
@@ -746,12 +773,25 @@ function drawGameOver() {
   }
 }
 
-function loop() {
-  update();
+let lastFrameTime=0,frameAccumulator=0;
+function loop(now) {
+  if(!lastFrameTime)lastFrameTime=now;
+  const elapsed=Math.min(0.1,Math.max(0,(now-lastFrameTime)/1000));
+  lastFrameTime=now;
+  frameAccumulator+=elapsed*60;
+  let steps=0;
+  while(frameAccumulator>=1&&steps<6){
+    update();
+    frameAccumulator-=1;
+    steps++;
+  }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+document.addEventListener('visibilitychange',()=>{
+  lastFrameTime=0;frameAccumulator=0;
+});
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>

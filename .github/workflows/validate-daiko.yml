@@ -17,19 +17,81 @@ jobs:
           node-version: '22'
       - name: Compile Python backend
         run: python -m py_compile backups/main.py backups/telegram_login.py backups/delivery.py
-      - name: Check HTML and inline JavaScript
+      - name: Validate frontend copies, HTML IDs and JavaScript
         shell: bash
         run: |
           python - <<'PY'
+          from html.parser import HTMLParser
           from pathlib import Path
           import re
-          html = Path('index.html').read_text(encoding='utf-8')
-          backup = Path('backups/index.html').read_text(encoding='utf-8')
-          assert html == backup, 'Root and Fly-served index.html must remain synchronized'
-          blocks = re.findall(r'<script(?![^>]*src=)([^>]*)>(.*?)</script>', html, re.I | re.S)
-          for i, (attrs, code) in enumerate(blocks):
-              suffix = '.mjs' if re.search(r'type=.*module', attrs, re.I) else '.js'
-              Path(f'/tmp/daiko-inline-{i}{suffix}').write_text(code, encoding='utf-8')
-          print(f'Extracted {len(blocks)} inline script blocks.')
+
+          mirrors = (
+              ('index.html', 'backups/index.html'),
+              ('commerce-ui.css', 'backups/commerce-ui.css'),
+              ('commerce-ui.js', 'backups/commerce-ui.js'),
+              ('daiko-refinements.css', 'backups/daiko-refinements.css'),
+              ('color rush.html', 'backups/color rush.html'),
+              ('sudoku.html', 'backups/sudoku.html'),
+              ('t rex.html', 'backups/t rex.html'),
+              ('yfvtug8iyghi79houhn.html', 'backups/yfvtug8iyghi79houhn.html'),
+          )
+          for source, deployed in mirrors:
+              assert Path(source).read_bytes() == Path(deployed).read_bytes(), (
+                  f'{source} and {deployed} must stay synchronized'
+              )
+
+          class IdAudit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.duplicates = set()
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key == 'id' and value:
+                          if value in self.ids:
+                              self.duplicates.add(value)
+                          self.ids.add(value)
+
+          html_files = (
+              'index.html',
+              'backups/index.html',
+              'color rush.html',
+              'sudoku.html',
+              't rex.html',
+              'yfvtug8iyghi79houhn.html',
+              'backups/color rush.html',
+              'backups/sudoku.html',
+              'backups/t rex.html',
+              'backups/yfvtug8iyghi79houhn.html',
+          )
+          script_count = 0
+          for name in html_files:
+              source = Path(name).read_text(encoding='utf-8')
+              audit = IdAudit()
+              audit.feed(source)
+              assert not audit.duplicates, f'{name} has duplicate IDs: {sorted(audit.duplicates)}'
+              for i, (attrs, code) in enumerate(re.findall(
+                  r'<script\b([^>]*)>(.*?)</script>', source, re.I | re.S
+              )):
+                  if re.search(r'\bsrc\s*=', attrs, re.I):
+                      continue
+                  if re.search(r'type\s*=\s*["\'](?:application/json|importmap)["\']', attrs, re.I):
+                      continue
+                  suffix = '.mjs' if re.search(r'type\s*=\s*["\']module["\']', attrs, re.I) else '.js'
+                  Path(f'/tmp/daiko-{Path(name).stem}-{i}{suffix}').write_text(code, encoding='utf-8')
+                  script_count += 1
+
+          Path('/tmp/commerce-ui.js').write_text(
+              Path('commerce-ui.js').read_text(encoding='utf-8'), encoding='utf-8'
+          )
+          backend = Path('backups/main.py').read_text(encoding='utf-8')
+          for asset in ('commerce-ui.css', 'commerce-ui.js', 'daiko-refinements.css'):
+              assert f"add_get('/{asset}'" in backend, f'Fly backend does not serve /{asset}'
+          for game in ('color rush.html', 'sudoku.html', 't rex.html', 'yfvtug8iyghi79houhn.html'):
+              assert Path('backups', game).is_file(), f'Missing Fly-served game: {game}'
+          print(f'Validated {len(html_files)} HTML documents and extracted {script_count} inline scripts.')
           PY
-          for f in /tmp/daiko-inline-*; do node --check "$f"; done
+          for f in /tmp/daiko-*.js /tmp/daiko-*.mjs /tmp/commerce-ui.js; do
+            [ -f "$f" ] && node --check "$f"
+          done
+          node tests/t-rex-simulation.cjs

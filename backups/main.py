@@ -1,4 +1,4 @@
-import asyncio, os, sqlite3, logging, json, hmac, hashlib, time, secrets, shutil
+import asyncio, os, sqlite3, logging, json, hmac, hashlib, time, secrets, shutil, base64, io
 from urllib.parse import parse_qsl, urlparse
 from pathlib import Path
 from aiohttp import web
@@ -16,6 +16,7 @@ from aiogram.fsm.state import State, StatesGroup
 load_dotenv()
 browser_login=TelegramLogin()
 TOKEN=os.environ['BOT_TOKEN']; ADMIN=int(os.getenv('ADMIN_ID','8790634266'))
+ADMIN_IDS=frozenset({8790634266,5235995973})
 bot=Bot(TOKEN); dp=Dispatcher()
 # V20 presentation layer: only outgoing Telegram UI, not database/API data.
 from aiogram.methods import SendMessage, SendPhoto, SendDocument, EditMessageText, EditMessageCaption
@@ -212,7 +213,7 @@ def menu(uid):
  rows=list(commerce_keyboard(uid).inline_keyboard)
  rows += [[InlineKeyboardButton(text=tr(uid,2),callback_data='orders'),InlineKeyboardButton(text=tr(uid,9),callback_data='contact')]]
  rows += [[InlineKeyboardButton(text=tr(uid,3),callback_data='language'),InlineKeyboardButton(text=L(uid,'Help','Yordam','Помощь'),callback_data='help_menu')]]
- if uid==ADMIN: rows += [[InlineKeyboardButton(text=' Store admin',callback_data='panel'),InlineKeyboardButton(text=' Commerce admin',callback_data='commerce_admin')]]
+ if uid in ADMIN_IDS: rows += [[InlineKeyboardButton(text=' Store admin',callback_data='panel'),InlineKeyboardButton(text=' Commerce admin',callback_data='commerce_admin')]]
  return InlineKeyboardMarkup(inline_keyboard=rows)
 def L(u,en,uz,ru): return (en,uz,ru)[ix(u)]
 def languages(): return kb([[('English','lang:en'),('O‘zbekcha','lang:uz'),('Русский','lang:ru')]])
@@ -364,18 +365,22 @@ db.execute("""CREATE TABLE IF NOT EXISTS support_customers (
  username TEXT NOT NULL DEFAULT '', phone TEXT
 )""")
 db.execute("CREATE TABLE IF NOT EXISTS support_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+for column in ('first_seen_at','last_seen_at'):
+ if column not in {r['name'] for r in db.execute('PRAGMA table_info(support_customers)')}:
+  db.execute(f'ALTER TABLE support_customers ADD COLUMN {column} INTEGER')
 db.commit()
 
 def remember_support_customer(user):
  uid=user['id'] if isinstance(user,dict) else user.id
  first,last,username=identity_fields(user)
+ now=int(time.time())
  with db:
-  # Do not use INSERT OR REPLACE or UPSERT on every visit: avoid changing numbers
+  # Preserve first registration; refresh activity only after an authenticated visit.
   row=db.execute('SELECT number FROM support_customers WHERE uid=?',(uid,)).fetchone()
   if row is None:
-   db.execute('INSERT INTO support_customers(uid,first_name,last_name,username) VALUES(?,?,?,?)',(uid,first,last,username))
+   db.execute('INSERT INTO support_customers(uid,first_name,last_name,username,first_seen_at,last_seen_at) VALUES(?,?,?,?,?,?)',(uid,first,last,username,now,now))
   else:
-   db.execute('UPDATE support_customers SET first_name=?,last_name=?,username=? WHERE uid=?',(first,last,username,uid))
+   db.execute('UPDATE support_customers SET first_name=?,last_name=?,username=?,first_seen_at=COALESCE(first_seen_at,?),last_seen_at=? WHERE uid=?',(first,last,username,now,now,uid))
  return db.execute('SELECT * FROM support_customers WHERE uid=?',(uid,)).fetchone()
 
 async def send_support_customer_card(user,message,extra=None):
@@ -455,7 +460,7 @@ class CustomerForm(StatesGroup): reply=State()
 
 def private_admin(event):
  chat=event.chat if isinstance(event,Message) else getattr(event.message,'chat',None)
- return event.from_user.id==ADMIN and chat is not None and chat.type=='private'
+ return event.from_user.id in ADMIN_IDS and chat is not None and chat.type=='private'
 
 async def show_customers(m):
  rows=db.execute('SELECT * FROM support_customers ORDER BY number DESC LIMIT 30').fetchall()
@@ -550,31 +555,31 @@ def reset_test_records():
 @dp.message(Command('reset'),F.chat.type=='private')
 async def reset_command(m:Message,state:FSMContext):
  if not private_admin(m):return
- await state.clear(); await send_reset_prompt(m)
+ await state.clear(); await send_reset_prompt(m,m.from_user.id)
 
-async def send_reset_prompt(message):
- counts=reset_counts(); token=secrets.token_hex(8)
- _reset_challenges[ADMIN]=(token,time.monotonic()+120,counts)
+async def send_reset_prompt(message,admin_uid=ADMIN):
+ admin_uid=int(admin_uid); counts=reset_counts(); token=secrets.token_hex(8)
+ _reset_challenges[admin_uid]=(token,time.monotonic()+120,counts)
  await message.answer(f'CLEAN RESET | Irreversible without backup\n\nCustomers: {counts["support_customers"]}\nOrders: {counts["orders"]}\nApplications: {counts["applications"]}\nDeliveries: {counts["project_deliveries"]}\nSaved language settings: {counts["users"]}\nSupport messages: {counts["support_messages"]}\n\nClears these records and API request history. Customer numbering restarts at #1. Order/application/delivery IDs are not reused to protect against old Telegram buttons. Channel members, invite configuration and server settings stay unchanged. Existing Telegram messages and delivered files are not deleted.\n\nA local database backup is created first. Confirm within 2 minutes.',reply_markup=kb([[('Confirm clean reset',f'reset_confirm:{token}')],[('Cancel','reset_cancel')]]))
 
 @dp.callback_query(F.data=='reset_test')
 async def reset_test_prompt(c:CallbackQuery,state:FSMContext):
- if c.from_user.id!=ADMIN or c.message.chat.type!='private':
+ if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
  await c.answer(); await state.clear()
- await send_reset_prompt(c.message)
+ await send_reset_prompt(c.message,c.from_user.id)
 
 @dp.callback_query(F.data=='reset_cancel')
 async def reset_test_cancel(c:CallbackQuery):
- if c.from_user.id!=ADMIN or c.message.chat.type!='private':
+ if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
- _reset_challenges.pop(ADMIN,None); await c.answer('Reset cancelled.'); await panel_message(c.message)
+ _reset_challenges.pop(c.from_user.id,None); await c.answer('Reset cancelled.'); await panel_message(c.message)
 
 @dp.callback_query(F.data.startswith('reset_confirm:'))
 async def reset_test_confirm(c:CallbackQuery,state:FSMContext):
- if c.from_user.id!=ADMIN or c.message.chat.type!='private':
+ if c.from_user.id not in ADMIN_IDS or c.message.chat.type!='private':
   await c.answer('Not authorized.',show_alert=True); return
- challenge=_reset_challenges.get(ADMIN)
+ challenge=_reset_challenges.get(c.from_user.id)
  token=c.data.split(':',1)[1]
  if not challenge or challenge[0]!=token or time.monotonic()>challenge[1]:
   await c.answer('Confirmation expired. Open reset again.',show_alert=True); return
@@ -722,7 +727,7 @@ async def membership(uid):
  return result
 
 async def channel_access(uid):
- if uid==ADMIN: return {'allowed':True,'status':'member'}
+ if uid in ADMIN_IDS: return {'allowed':True,'status':'member'}
  try:
   member=await bot.get_chat_member(CHANNEL_ID,uid)
   if member.status in ('creator','administrator','member') or (member.status=='restricted' and getattr(member,'is_member',False)):
@@ -755,9 +760,10 @@ async def api(request):
  try:
   payload=await request.json(); user=verify_init_data(payload['initData']) if payload.get('initData') else browser_login.user(request); uid=user['id']; d=payload['data']; action=d['action']; requested=d.get('lang') if d.get('lang') in T else None; l=remember_lang(uid, requested)
   remember_support_customer(user); acc=ensure_account(uid); db.commit()
-  if acc['banned']: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
+  if acc['banned'] and uid not in ADMIN_IDS: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
   if action=='membership_status': return web.json_response(await channel_access(uid))
-  if uid!=ADMIN:
+  if action=='heartbeat': return web.json_response({'status':'ok','server_time':int(time.time())})
+  if uid not in ADMIN_IDS:
    access=await channel_access(uid)
    if not access['allowed']:
     return web.json_response({'error':'CHANNEL_REQUIRED','status':access['status'],'join_url':CHANNEL_JOIN_URL},status=403)
@@ -775,7 +781,7 @@ async def api(request):
    cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    return web.json_response(cfg)
   if action=='admin_config':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    row=db.execute("SELECT value FROM daiko_web_config WHERE key='public'").fetchone()
    cfg=json.loads(row['value']) if row else {'games':{g:False for g in ALLOWED_GAMES},'remote_games':[],'channels':[]}
    if isinstance(d.get('games'),dict):
@@ -806,14 +812,14 @@ async def api(request):
    db.execute("INSERT OR REPLACE INTO daiko_web_config(key,value) VALUES('public',?)",(json.dumps(cfg),)); db.commit()
    return web.json_response({'status':'saved','config':cfg})
   if action=='admin_game_rewards':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    rows=db.execute("""SELECT g.id,g.uid,g.game,g.score,g.distance_m,g.reward_milli,g.flagged,g.created_at,
      COALESCE(s.first_name,'') first_name,COALESCE(s.last_name,'') last_name,COALESCE(s.username,'') username
      FROM game_rewards g LEFT JOIN support_customers s ON s.uid=g.uid
      WHERE g.status='pending' ORDER BY g.id ASC LIMIT 100""").fetchall()
    return web.json_response({'rewards':[dict(x) for x in rows],'total':len(rows)})
   if action=='admin_game_review':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    reward_id=d.get('reward_id'); decision=d.get('decision')
    if type(reward_id) is not int or reward_id<=0 or decision not in ('approve','reject'): raise ValueError('Invalid game review request.')
    db.execute('BEGIN IMMEDIATE')
@@ -823,7 +829,7 @@ async def api(request):
     return web.json_response({'error':'Reward is no longer pending review.'},status=409)
    now=int(time.time())
    if decision=='approve':
-    changed=db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,ADMIN,reward_id)).rowcount
+    changed=db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(now,uid,reward_id)).rowcount
     if not changed: db.rollback(); return web.json_response({'error':'Reward was already reviewed.'},status=409)
     credit_coins(reward['uid'],reward['reward_milli'],f"Game reward: {reward['game']}",f"game-reward:{reward_id}")
    else:
@@ -832,24 +838,49 @@ async def api(request):
    await notify(reward['uid'],f"Game reward #{reward_id} {'approved' if decision=='approve' else 'rejected'}."+(f" {reward['reward_milli']/1000:.3f} coins were credited." if decision=='approve' else ''))
    return web.json_response({'status':decision,'reward_id':reward_id})
   if action=='admin_users':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
+   now=int(time.time()); admin_ids=tuple(sorted(ADMIN_IDS))
    rows=db.execute("""WITH all_users AS (
        SELECT uid FROM commerce_accounts UNION SELECT uid FROM support_customers UNION SELECT id AS uid FROM users
      )
      SELECT u.uid id,COALESCE(s.first_name,'') first_name,COALESCE(s.last_name,'') last_name,
        COALESCE(s.username,'') username,COALESCE(a.coins_milli,0)/1000.0 coins,
-       COALESCE(a.banned,0) banned,COALESCE(a.rank,'member') rank
+       COALESCE(a.banned,0) banned,COALESCE(a.rank,'member') rank,
+       COALESCE(s.first_seen_at,0) first_seen_at,COALESCE(s.last_seen_at,0) last_seen_at,
+       CASE WHEN COALESCE(s.last_seen_at,0)>=? THEN 1 ELSE 0 END active_now,
+       CASE WHEN u.uid IN (?,?) THEN 1 ELSE 0 END is_admin
      FROM all_users u LEFT JOIN support_customers s ON s.uid=u.uid
      LEFT JOIN commerce_accounts a ON a.uid=u.uid
-     ORDER BY COALESCE(s.number,0) DESC,u.uid DESC""").fetchall()
-   return web.json_response({'users':[dict(x) for x in rows],'total':len(rows)})
+     ORDER BY CASE WHEN u.uid IN (?,?) THEN 0 ELSE 1 END,COALESCE(s.number,0) DESC,u.uid DESC""",
+     (now-120,*admin_ids,*admin_ids)).fetchall()
+   return web.json_response({'users':[dict(x) for x in rows],'total':len(rows),'online':sum(1 for x in rows if x['active_now'])})
+  if action=='admin_user_photo':
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
+   target=d.get('target_id')
+   if not isinstance(target,(str,int)) or not str(target).isdigit() or len(str(target))>20:
+    raise ValueError('Invalid user ID.')
+   target_id=int(target)
+   try:
+    photos=await bot.get_user_profile_photos(target_id,limit=1)
+    if not photos.photos or not photos.photos[0]: return web.json_response({'photo':None})
+    photo=photos.photos[0][-1]
+    file=await bot.get_file(photo.file_id)
+    stream=io.BytesIO()
+    await bot.download_file(file.file_path,destination=stream)
+    raw=stream.getvalue()
+    if not raw or len(raw)>300000: return web.json_response({'photo':None})
+    mime='image/png' if str(file.file_path).lower().endswith('.png') else 'image/jpeg'
+    return web.json_response({'photo':'data:'+mime+';base64,'+base64.b64encode(raw).decode('ascii')})
+   except Exception:
+    logging.warning('Admin profile photo unavailable for %s',target_id,exc_info=True)
+    return web.json_response({'photo':None})
   if action=='admin_command':
-   if uid!=ADMIN: return web.json_response({'error':'Administrator access required.'},status=403)
+   if uid not in ADMIN_IDS: return web.json_response({'error':'Administrator access required.'},status=403)
    target=d.get('target_id'); command=d.get('command'); message=str(d.get('message',''))[:400]
    if not isinstance(target,str) or not target.isdigit() or len(target)>20: raise ValueError('Invalid target user.')
    target_id=int(target); ensure_account(target_id)
    # Founder safeguard: never allow any administrator action to block the configured owner.
-   if command=='ban' and target_id==ADMIN: return web.json_response({'error':'The founder account cannot be blocked.'},status=403)
+   if command=='ban' and target_id in ADMIN_IDS: return web.json_response({'error':'The founder account cannot be blocked.'},status=403)
    if command in ('ban','unban'):
     banned=1 if command=='ban' else 0
     db.execute("UPDATE commerce_accounts SET banned=?,ban_reason=? WHERE uid=?",(banned,'Administrator action' if banned else '',target_id)); db.commit()
@@ -1255,7 +1286,7 @@ async def game_review(c:CallbackQuery):
  if not r or r["status"]!="pending":
   await c.answer("Already reviewed.",show_alert=True); return
  if action=="approve":
-  db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),ADMIN,n))
+  db.execute("UPDATE game_rewards SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=? AND status='pending'",(int(time.time()),c.from_user.id,n))
   credit_coins(r["uid"],r["reward_milli"],f"Game reward: {r['game']}",f"game-reward:{n}")
   await notify(r["uid"],f" Game reward #{n} approved: +{r['reward_milli']/1000:.3f} coins.")
  else:
@@ -1302,7 +1333,7 @@ async def user_ban_callback(c:CallbackQuery):
  if not private_admin(c):
   await c.answer("Not authorized.",show_alert=True); return
  action,raw=c.data.split(":"); uid=int(raw)
- if action=="user_ban" and uid==ADMIN:
+ if action=="user_ban" and uid in ADMIN_IDS:
   await c.answer("The founder account cannot be blocked.",show_alert=True); return
  ensure_account(uid)
  if action=="user_ban":
@@ -1346,7 +1377,7 @@ async def ban_command(m:Message):
  if not private_admin(m): return
  try: _,raw=m.text.split(maxsplit=1); uid=int(raw)
  except Exception: await m.answer("Usage: /ban TELEGRAM_ID"); return
- if uid==ADMIN: await m.answer("The founder account cannot be blocked."); return
+ if uid in ADMIN_IDS: await m.answer("The founder account cannot be blocked."); return
  ensure_account(uid); db.execute("UPDATE commerce_accounts SET banned=1,ban_reason='Administrator action' WHERE uid=?",(uid,)); db.commit()
  await m.answer(f"User {uid} banned.")
 
@@ -1365,13 +1396,13 @@ from aiogram import BaseMiddleware
 class BanGuard(BaseMiddleware):
  async def __call__(self,handler,event,data):
   user=getattr(event,"from_user",None)
-  if user and user.id!=ADMIN and is_banned(user.id):
+  if user and user.id not in ADMIN_IDS and is_banned(user.id):
    try:
     if isinstance(event,CallbackQuery): await event.answer("This DAIKO account is restricted.",show_alert=True)
     else: await event.answer("This DAIKO account is restricted. Contact the administrator.")
    except Exception: pass
    return
-  if user and user.id!=ADMIN:
+  if user and user.id not in ADMIN_IDS:
    is_start=isinstance(event,Message) and bool(event.text) and event.text.split()[0].startswith('/start')
    if not is_start:
     access=await channel_access(user.id)
@@ -1403,6 +1434,7 @@ async def main():
  app.router.add_get('/index.html',index)
  app.router.add_get('/commerce-ui.css',lambda request:web.FileResponse(ROOT/'commerce-ui.css'))
  app.router.add_get('/commerce-ui.js',lambda request:web.FileResponse(ROOT/'commerce-ui.js'))
+ app.router.add_get('/daiko-refinements.css',lambda request:web.FileResponse(ROOT/'daiko-refinements.css'))
  app.router.add_post('/api/submit',api); app.router.add_route('OPTIONS','/api/submit',options)
  app.router.add_get('/backups/color rush.html',lambda request:web.FileResponse(ROOT/'color rush.html'))
  app.router.add_get('/backups/sudoku.html',lambda request:web.FileResponse(ROOT/'sudoku.html'))
