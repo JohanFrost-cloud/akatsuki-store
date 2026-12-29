@@ -5,11 +5,13 @@
  let commerce=null,selectedService='',activeGame=null,loading=false,currentTab='services';
  const catalogue={
   services:[
-   {icon:'◈',title:'Store admin bot',desc:'A Telegram storefront with an organised admin workspace.',bullets:['Product catalogue and inventory','Order intake, statuses and notifications','Payment-proof review and customer controls'],price:'Custom project quote'},
-   {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'From $20'},
-   {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'From $30'},
-   {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'From $50'},
-   {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'From $50'}
+   {icon:'◈',title:'Telegram bot development',desc:'Practical bots for communities, businesses and workflows.',bullets:['Store / shop bots','Customer support and ticket bots','Order and booking bots','Channel and membership management','Custom commands, roles and automation'],price:'$3–$15'},
+   {icon:'◈',title:'Website development',desc:'Responsive websites built around the goal of your business or project.',bullets:['Business and company websites','Portfolio and personal websites','Landing pages and campaign pages','Online catalogues and storefronts','Blogs and content websites','Booking and appointment websites','Dashboards and web applications','Custom multi-page websites'],price:'$30–$60'},
+   {icon:'◈',title:'Telegram Mini Apps',desc:'Interactive web experiences connected to a Telegram bot and backend.',bullets:['Mini App storefronts','Membership and application portals','Booking and order systems','User profiles and dashboards'],price:'$10–$25'},
+   {icon:'◈',title:'Automation & integrations',desc:'Connect services and remove repetitive manual work.',bullets:['API integrations','Workflow automation','Notifications and reporting','Data processing and admin tools'],price:'Custom quote'},
+   {icon:'◈',title:'Android APK build',desc:'A real installable Android APK with scope, signing and delivery confirmed first.',price:'Custom quote'},
+   {icon:'◈',title:'App promo video editing',desc:'CapCut-style promotional editing for an app; this is video editing, not APK modification.',price:'Custom quote'},
+   {icon:'◈',title:'Cloud deployment',desc:'Deploy and configure an application, bot or backend. Provider usage is separate.',price:'Custom quote'}
   ],
   hosting:[
    {icon:'◈',title:'Kerit Cloud · bot hosting',desc:'Deployment setup in your own Kerit Cloud account. You contract with and pay Kerit Cloud directly; current provider terms and resource limits apply.',bullets:['Python / Node.js bot deployment','Environment and process setup','Restart and log configuration','Backup and monitoring options'],price:'Monthly hosting · quoted separately',link:'https://kerit.cloud/tos/'},
@@ -18,11 +20,14 @@
    {icon:'◈',title:'Website hosting & domain',desc:'Choose a suitable hosting setup for a static site, API-backed site or full web application.',bullets:['Domain and DNS setup','HTTPS and deployment','Backups and monitoring','Handover documentation'],price:'Monthly infrastructure · quoted separately'}
   ],
   cash:[
-   {icon:'◈',title:'Website',desc:'A custom responsive website for your business, portfolio or idea.',price:'From $30',service:'Website development'},
-   {icon:'◈',title:'Telegram bot',desc:'A bot with a real backend, database and admin workflow.',price:'From $20',service:'Telegram bot development'},
-   {icon:'◈',title:'Mini App',desc:'An interactive Telegram application with API integration.',price:'From $50',service:'Telegram Mini App'},
-   {icon:'◈',title:'Automation',desc:'Automate repetitive tasks and connect your tools.',price:'From $50',service:'Workflow automation'},
-   {icon:'◈',title:'Custom project',desc:'A tailored digital solution. Scope and quote are agreed before work begins.',price:'Request a quote',service:'Custom digital project'}
+   {icon:'◈',title:'Telegram Bot',desc:'A custom bot for commands, forms, notifications, order intake or customer support.',price:'$3–$15',service:'Telegram Bot'},
+   {icon:'◈',title:'Telegram Mini App',desc:'An interactive web app that opens inside Telegram and connects to a bot or backend.',price:'$10–$25',service:'Telegram Mini App'},
+   {icon:'◈',title:'Website',desc:'A responsive landing page, portfolio or small business website.',price:'$30–$60',service:'Website'},
+   {icon:'◈',title:'Android APK Build',desc:'A real installable Android APK. Scope, signing and delivery are confirmed first.',price:'Custom quote',service:'Android APK Build'},
+   {icon:'◈',title:'App Promo Video Editing',desc:'CapCut-style app promotional video editing. This does not modify the APK.',price:'Custom quote',service:'App Promo Video Editing'},
+   {icon:'◈',title:'AI Automation',desc:'Custom AI workflows, integrations and automation.',price:'Custom quote',service:'AI Automation'},
+   {icon:'◈',title:'Cloud Deployment',desc:'Deploy and configure your application, bot or backend. Provider usage is separate.',price:'Custom quote',service:'Cloud Deployment'},
+   {icon:'◈',title:'Custom Project',desc:'Describe what you need. Scope and quote are agreed before work begins.',price:'Custom quote',service:'Custom Project'}
   ]
  };
  const gameList=[
@@ -47,7 +52,6 @@
   if(tab==='services'){
    content.append(intro('Build something useful.','Select a service to start a structured project request. The final scope, timeline and price are confirmed before work begins.'));
    catalogue.services.forEach(x=>content.append(card(x,'Request project ',v=>openOrder(v.title))));
-   content.append(el('div','dc-note','The Store admin bot is a service we can build for your shop. It is separate from the private DAIKO owner/admin controls.'));
   }else if(tab==='hosting'){
    content.append(intro('Hosting & deployment','Infrastructure costs are separate from development costs. Deployment is configured in your own provider account; you pay that provider directly. We confirm the plan, region, resource needs and recurring charge before setup.'));
    catalogue.hosting.forEach(x=>content.append(card(x,'Request hosting ',v=>openOrder(v.title))));
@@ -61,16 +65,6 @@
    content.append(card({icon:'◈',title:'One free digital service',desc:'Redeem 60 approved coins for one eligible starter service. The studio will confirm the scope and delivery terms with you.',price:'60 coins'},'Redeem 60 coins',redeem));
    const wallet=el('button','dc-action','Refresh wallet history');wallet.type='button';wallet.addEventListener('click',loadWallet);content.append(wallet);
    content.append(el('div','dc-note','Your current approved balance is '+Number(bal).toFixed(3)+' coins. Virtual coins have no cash value and cannot be withdrawn.'));
-  }else if(tab==='premium'){
-   content.append(intro('DAIKO Premium','A separate membership subscription—not a project fee and not hosting. Premium access is manually verified after payment.'));
-   const premium=commerce?.account?.premium;
-   const c=el('article','dc-card');c.append(el('span','dc-icon','✦'),el('h4','','DAIKO Premium Access'),el('p','','Unlock premium service tiers, priority project review and a DAIKO Premium profile badge for 30 days.'));
-   const ul=el('ul');['Premium service access','Priority review queue','DAIKO Premium checkmark badge','30-day access period'].forEach(t=>ul.append(el('li','',t)));c.append(ul);
-   c.append(el('div','dc-price',premium?'Active subscription':'$2 / 30 days'));
-   const pay=el('button','','Pay $2 to @xF50EuhKy ');pay.type='button';pay.addEventListener('click',()=>telegramLink('https://t.me/xF50EuhKy'));c.append(pay);
-   const verify=el('button','secondary','I have paid · open verification');verify.type='button';verify.addEventListener('click',submitPremium);c.append(verify);
-   content.append(c);
-   content.append(el('div','dc-note','After payment, open the DAIKO bot, tap “I have paid”, then send a transaction reference or screenshot. Premium activates only after the administrator verifies the payment. The badge is issued by DAIKO and is not Telegram’s official verification mark.'));
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
    gameList.forEach(g=>{
@@ -99,8 +93,6 @@
    if(currentTab==='games')setTab('games');
    $('dcCoins').textContent=Number(commerce.account.coins||0).toFixed(3)+' ◈';
    $('dcPending').textContent=(commerce.pending_game_rewards||0)+' game reward(s) pending review';
-   $('dcPremiumBadge').hidden=!commerce.account.premium;
-   $('dcPremiumBadge').textContent=commerce.account.premium?'✓ DAIKO PREMIUM':'';
   }catch(e){$('dcPending').textContent='Account data unavailable: '+e.message;}
  }
  async function loadWallet(){
@@ -117,14 +109,6 @@
    const r=await callAPI({action:'redeem',item:'free-service'});
    $('dcPending').textContent=r.message||'Redemption submitted.';
    await loadCommerce();
-  }catch(e){$('dcPending').textContent=e.message;}
- }
- async function submitPremium(){
-  if(!needAuth())return;
-  try{
-   const r=await callAPI({action:'premium_request'});
-   $('dcPending').textContent=r.message||'Payment verification request created.';
-   if(r.bot_url)telegramLink(r.bot_url);
   }catch(e){$('dcPending').textContent=e.message;}
  }
  $('dcOrderForm').addEventListener('submit',async e=>{
@@ -174,10 +158,9 @@
  window.addEventListener('ak-profile-refresh',()=>{
   if(!hasAuth())return;
   callAPI({action:'commerce'}).then(r=>{
-   commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';$('dcPremiumBadge').hidden=!r.account.premium;
-   const name=$('akName');if(name){let badge=document.getElementById('dcProfileBadge');if(r.account.premium){if(!badge){badge=el('span','dc-verified','✓ DAIKO PREMIUM');badge.id='dcProfileBadge';badge.title='DAIKO-issued premium membership badge; not Telegram verification.';name.append(badge);}}else badge?.remove();}
+   commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';
    const settingsBadge=$('akSettingsVerified');if(settingsBadge)settingsBadge.textContent='TELEGRAM SESSION';
-   let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins · '+(r.account.premium?'DAIKO Premium active':'Standard account');
+   let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins';
   }).catch(()=>{});
  });
  if(hasAuth())window.dispatchEvent(new Event('ak-profile-refresh'));
