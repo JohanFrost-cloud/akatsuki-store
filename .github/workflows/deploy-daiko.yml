@@ -12,7 +12,6 @@ on:
       - 'backups/Dockerfile'
       - 'backups/fly.toml'
       - 'backups/index.html'
-      - 'backups/commerce-ui.js'
       - 'backups/commerce-ui.css'
       - 'backups/color rush.html'
       - 'backups/sudoku.html'
