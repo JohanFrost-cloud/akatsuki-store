@@ -24,3 +24,83 @@
   color:#a1a1aa!important;font-size:10px!important;font-weight:500!important;
   letter-spacing:.12em!important;text-shadow:0 0 12px rgba(212,212,216,.12)!important;
 }
+
+/* DAIKO control-room and MBTI geometry: precise square-corner system. */
+#view-mbti #mbti-grid>button,
+#view-mbti .mbti-group-btn,
+#view-mbti #mbti-search-input,
+#mbti-lock-banner,
+#mbti-modal .daiko-card,
+#mbti-modal button,
+#admin-modal .daiko-card,
+#admin-modal button,
+#admin-modal input,
+#admin-modal select,
+#admin-modal .admin-live-status,
+#admin-modal .admin-user-card,
+#admin-modal .admin-kpi,
+#admin-modal .admin-games-section,
+#admin-modal .admin-rewards-section{border-radius:2px!important}
+#view-mbti #mbti-grid>button{min-height:116px;padding:17px!important}
+#view-mbti .mbti-group-btn{min-height:36px}
+#admin-modal .daiko-card{width:min(1120px,calc(100vw - 24px));max-width:1120px;max-height:94dvh;overflow:auto;padding:clamp(16px,2.4vw,28px)!important;background:linear-gradient(145deg,#111115 0%,#09090c 75%)!important;border:1px solid rgba(220,220,232,.2)!important;box-shadow:0 32px 100px #000d!important}
+#admin-modal .admin-live-panel{gap:16px;padding-top:18px}
+#admin-modal .admin-console-kicker{display:block;color:#9ca3af;font:700 9px/1.5 ui-monospace,monospace;letter-spacing:.2em}
+#admin-modal .admin-console-heading strong{font-size:19px;letter-spacing:-.02em}
+#admin-modal .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#admin-modal .admin-kpi{display:grid;gap:5px;min-width:0;padding:13px;border:1px solid rgba(220,220,232,.14);background:linear-gradient(145deg,#ffffff0b,#ffffff03)}
+#admin-modal .admin-kpi span{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#a1a1aa;text-transform:uppercase}
+#admin-modal .admin-kpi strong{font:800 25px/1.1 ui-monospace,monospace;color:#f4f4f5;font-variant-numeric:tabular-nums}
+#admin-modal .admin-kpi small{font-size:10px;color:#71717a}
+#admin-modal .admin-live-status{padding:11px 13px;background:#ffffff05;border:1px solid #ffffff18;font-size:11px}
+#admin-modal .admin-directory-section,#admin-modal .admin-games-section,#admin-modal .admin-rewards-section{min-width:0;padding:14px;border:1px solid rgba(220,220,232,.13);background:#ffffff03}
+#admin-modal .admin-users-tools{display:grid;grid-template-columns:auto minmax(180px,360px);align-items:center;gap:12px;margin:12px 0}
+#admin-modal .admin-users-tools label{font:700 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#a1a1aa}
+#admin-modal .admin-users-tools input{min-height:39px;padding:9px 11px;border:1px solid #ffffff24;background:#08080b;color:#f4f4f5}
+#admin-modal .admin-users-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:460px;padding:2px 3px 2px 0}
+#admin-modal .admin-user-card{display:grid;gap:10px;padding:12px;border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff08,#ffffff02);transition:border-color .18s,background .18s}
+#admin-modal .admin-user-card:hover{border-color:#d4d4dc66;background:#ffffff0a}
+#admin-modal .admin-user-top{align-items:flex-start;gap:10px}
+#admin-modal .admin-user-heading{display:flex;align-items:center;gap:10px;min-width:0}
+#admin-modal .admin-avatar-frame{position:relative;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;overflow:hidden;border:1px solid #ffffff24;background:#19191f;color:#d4d4dc;font:800 14px ui-monospace,monospace}
+#admin-modal .admin-user-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .16s}
+#admin-modal .admin-user-avatar.is-loaded{opacity:1}
+#admin-modal .admin-user-ident{display:grid;gap:3px;min-width:0}
+#admin-modal .admin-user-ident strong{font-size:12px;color:#f4f4f5;overflow-wrap:anywhere}
+#admin-modal .admin-user-ident span{font-size:10px;color:#a1a1aa}
+#admin-modal .admin-user-ident code{font:10px ui-monospace,monospace;color:#71717a}
+#admin-modal .admin-user-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+#admin-modal .admin-user-state{padding:4px 6px;border:1px solid #ffffff22;font:700 8px ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap}
+#admin-modal .admin-user-state.is-online{color:#86efac;border-color:#22c55e55}
+#admin-modal .admin-user-state.is-offline{color:#a1a1aa}
+#admin-modal .admin-user-state.is-admin{color:#c4b5fd;border-color:#8b5cf655}
+#admin-modal .admin-user-state.is-banned{color:#fca5a5;border-color:#ef444477}
+#admin-modal .admin-user-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+#admin-modal .admin-user-facts>div{display:grid;gap:4px;min-width:0}
+#admin-modal .admin-user-facts span{font:700 8px ui-monospace,monospace;letter-spacing:.1em;color:#71717a}
+#admin-modal .admin-user-facts strong{font-size:9px;font-weight:600;color:#c4c4cc;overflow-wrap:anywhere}
+#admin-modal .admin-user-stats{margin:0;font:700 9px ui-monospace,monospace;letter-spacing:.04em;color:#a1a1aa}
+#admin-modal .admin-user-controls{display:flex;flex-wrap:wrap;gap:5px}
+#admin-modal .admin-user-controls button,#admin-modal .admin-user-controls select,#admin-modal .admin-notify-row input,#admin-modal .admin-notify-row button,#admin-modal .admin-small-btn,#admin-modal .admin-save-btn{min-height:34px;padding:7px 9px;border:1px solid #ffffff24;background:#ffffff08;color:#e4e4e7;font-size:10px}
+#admin-modal .admin-user-controls button:disabled{opacity:.42;cursor:not-allowed}
+#admin-modal .admin-user-controls select{background:#101014}
+#admin-modal .admin-notify-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+#admin-modal .admin-notify-row input{width:100%;min-width:0;background:#08080b}
+#admin-modal .admin-notify-row button,#admin-modal .admin-save-btn{font-weight:800;border-color:#ffffff35;background:#e4e4e7;color:#111114}
+#admin-modal .admin-management-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#admin-modal .admin-games-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+#admin-modal .admin-game-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #ffffff18;background:#ffffff05;font-size:10px}
+#admin-modal .admin-game-toggle input{accent-color:#e4e4e7}
+#admin-modal .admin-rewards-list{display:grid;gap:7px;max-height:330px;overflow:auto;margin-top:12px}
+#admin-modal .admin-reward-card{padding:10px;border:1px solid #ffffff18;background:#ffffff05}
+#admin-modal .admin-empty-state{padding:18px;border:1px dashed #ffffff22;color:#a1a1aa;font-size:11px;text-align:center}
+#admin-modal .admin-small-btn{background:#ffffff0a;color:#f4f4f5}
+@media(max-width:760px){
+ #admin-modal .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-modal .admin-users-list{grid-template-columns:1fr;max-height:420px}
+ #admin-modal .admin-management-grid{grid-template-columns:1fr}
+ #admin-modal .admin-users-tools{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ #admin-modal .admin-user-card,#admin-modal .admin-user-avatar{transition:none!important}
+}
