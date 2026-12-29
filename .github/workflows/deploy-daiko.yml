@@ -11,6 +11,13 @@ on:
       - 'backups/requirements.txt'
       - 'backups/Dockerfile'
       - 'backups/fly.toml'
+      - 'backups/index.html'
+      - 'backups/commerce-ui.js'
+      - 'backups/commerce-ui.css'
+      - 'backups/color rush.html'
+      - 'backups/sudoku.html'
+      - 'backups/t rex.html'
+      - 'backups/yfvtug8iyghi79houhn.html'
 
 permissions:
   contents: read
@@ -29,17 +36,20 @@ jobs:
       - name: Install Fly CLI
         uses: superfly/flyctl-actions/setup-flyctl@master
 
-      - name: Require the persistent database volume
+      - name: Verify explicit ephemeral database approval
         working-directory: backups
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          flyctl volumes list --app akatsuki-new --json > /tmp/daiko-volumes.json
-          if ! grep -q 'daiko_data' /tmp/daiko-volumes.json; then
-            echo "::error::The existing akatsuki-new app has no daiko_data volume. Create and verify the persistent 1 GB volume in region fra before deploying; this workflow will not replace the running bot with a backend that cannot start."
-            cat /tmp/daiko-volumes.json
+          if [[ "$COMMIT_MESSAGE" != *"[ephemeral-db-ok]"* ]]; then
+            echo "::error::No persistent volume is configured. This deployment stores SQLite in /app/daiko.db and data can be lost on machine replacement. Only deploy with [ephemeral-db-ok] in the commit message after reviewing that limitation."
             exit 1
           fi
+          flyctl volumes list --app akatsuki-new --json > /tmp/daiko-volumes.json
+          echo "No paid volume will be created. The app will use its existing local SQLite path."
+          cat /tmp/daiko-volumes.json
+          echo "::warning::SQLite is stored on the Machine filesystem, not a persistent volume. Back up user data before any future image replacement."
 
       - name: Deploy to the existing Fly app
         working-directory: backups
