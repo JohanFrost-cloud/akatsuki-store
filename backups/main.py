@@ -762,6 +762,7 @@ async def api(request):
   remember_support_customer(user); acc=ensure_account(uid); db.commit()
   if acc['banned'] and uid not in ADMIN_IDS: return web.json_response({'error':'This DAIKO account is restricted.'},status=403)
   if action=='membership_status': return web.json_response(await channel_access(uid))
+  if action=='heartbeat': return web.json_response({'status':'ok','server_time':int(time.time())})
   if uid not in ADMIN_IDS:
    access=await channel_access(uid)
    if not access['allowed']:
