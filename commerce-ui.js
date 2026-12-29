@@ -68,7 +68,7 @@
   }else if(tab==='games'){
    content.append(intro('Games & rewards','Start a server-issued session, play, then submit your result for review. Coins are credited only after admin approval.'));
    gameList.forEach(g=>{
-    const enabled=commerce?.games?.[g.id]!==false;
+    const enabled=commerce?.games?.[g.id]===true;
     const c=card({icon:g.icon,title:g.name,desc:g.desc,price:enabled?'Reward subject to review':'Disabled by administrator'},enabled?'Start game':'Unavailable',()=>{if(enabled)startGame(g);});
     if(!enabled){const b=c.querySelector('button');if(b)b.disabled=true;}
     content.append(c);
@@ -81,9 +81,8 @@
   form.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  }
  function needAuth(){
-  if(typeof hasAuth==='function'&&hasAuth())return true;
-  if(typeof showBrowserLogin==='function')showBrowserLogin();
-  $('dcFormStatus').textContent='Connect your Telegram account before submitting. If you are using a browser, sign in first.';
+  if(typeof window.needAuth==='function'&&window.needAuth())return true;
+  $('dcFormStatus').textContent='Open DAIKO inside Telegram to connect your account before continuing.';
   return false;
  }
  async function loadCommerce(){
@@ -152,17 +151,17 @@
  });
  document.querySelectorAll('[data-dc-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.dcTab)));
  $('daikoCommerceOpen')?.addEventListener('click',()=>{setTab('services');dialog.showModal();loadCommerce();});
- $('daikoGamesOpen')?.addEventListener('click',()=>{setTab('games');dialog.showModal();loadCommerce();});
+ // The header Games button is owned by the main Games view; do not bind it twice here.
  $('dcClose').addEventListener('click',()=>{dialog.close();if(activeGame){activeGame=null;$('dcGameFrame').src='about:blank';$('dcGameWrap').hidden=true;}});
  dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.close();if(activeGame){activeGame=null;$('dcGameFrame').src='about:blank';$('dcGameWrap').hidden=true;}}});
  window.addEventListener('ak-profile-refresh',()=>{
-  if(!hasAuth())return;
+  if(!window.needAuth?.())return;
   callAPI({action:'commerce'}).then(r=>{
    commerce=r;$('dcCoins').textContent=Number(r.account.coins||0).toFixed(3)+' ◈';$('dcPending').textContent=(r.pending_game_rewards||0)+' game reward(s) pending review';
    const settingsBadge=$('akSettingsVerified');if(settingsBadge)settingsBadge.textContent='TELEGRAM SESSION';
    let meta=document.getElementById('dcProfileMeta');if(!meta&&$('akProfile')){meta=el('p','dc-profile-meta');meta.id='dcProfileMeta';$('akProfile').append(meta);}if(meta)meta.textContent=Number(r.account.coins||0).toFixed(3)+' approved coins';
   }).catch(()=>{});
  });
- if(hasAuth())window.dispatchEvent(new Event('ak-profile-refresh'));
+ if(window.needAuth?.())window.dispatchEvent(new Event('ak-profile-refresh'));
  setTab('services');
 })();
