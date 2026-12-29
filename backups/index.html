@@ -2841,8 +2841,8 @@ if(!localStorage.getItem('daiko_language_setup_done')){if(document.readyState===
    document.querySelectorAll(".daiko-view").forEach(v=>v.classList.toggle("is-active",v.id==="view-games"));
    document.querySelectorAll(".nav-pill-btn").forEach(b=>b.classList.toggle("is-active",b.dataset.nav==="games"));
    $("view-games")?.scrollIntoView({behavior:"smooth",block:"start"});
+   window.loadDaikoGames();
   }
-  window.loadDaikoGames();
  }
  const open=$("daikoGamesOpen");open?.addEventListener("click",showGamesView);
  document.addEventListener("pointermove",e=>{
