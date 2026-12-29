@@ -31,10 +31,10 @@
   ]
  };
  const gameList=[
-  {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',src:'./backups/color%20rush.html',icon:'◈'},
-  {id:'sudoku',name:'Sudoku',desc:'Logic puzzle. Complete the board to submit a result.',src:'./backups/sudoku.html',icon:'◈'},
-  {id:'t-rex',name:'T-Rex Runner',desc:'Avoid obstacles and build your distance.',src:'./backups/t%20rex.html',icon:'◈'},
-  {id:'puzzle',name:'Reactor Challenge',desc:'Complete the interactive reactor event.',src:'./backups/yfvtug8iyghi79houhn.html',icon:'◈'}
+  {id:'color-rush',name:'Color Rush',desc:'Reflex and colour-switch challenge.',src:'./backups/color%20rush.html',icon:'◉'},
+  {id:'sudoku',name:'Sudoku',desc:'Logic puzzle. Complete the board to submit a result.',src:'./backups/sudoku.html',icon:'▦'},
+  {id:'t-rex',name:'T-Rex Runner',desc:'Avoid obstacles and build your distance.',src:'./backups/t%20rex.html',icon:'⌁'},
+  {id:'puzzle',name:'Reactor Challenge',desc:'Complete the interactive reactor event.',src:'./backups/yfvtug8iyghi79houhn.html',icon:'◎'}
  ];
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
  function intro(title,desc){const x=el('div','dc-section-intro');x.append(el('h3','',title),el('p','',desc));return x;}
